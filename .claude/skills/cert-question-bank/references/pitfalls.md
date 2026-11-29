@@ -167,7 +167,7 @@
 ## CCDV-P の作問で見つかったもの(2026-11-29)
 
 - 資格 ID が別の資格 ID を含むと(`developer` と `developer-pro`、`architect` と `architect-pro`)、`length-bias.mjs` などの `path.includes(cert)` が両方に一致していた。`startsWith(`questions/${cert}/`)` に直した。それまでの CCAR-F の長さの集計には CCAR-P の問題が混ざっていた(直した後の CCAR-F は 1 位 22%)。
-- architect-pro の `rate-limits` トピックの points に「Message Batches API は(ランプ制限の)対象」とあるが、Rate limits のページは「isn’t subject to ramp limits」。developer-pro に流用した版では「対象外」に直した。architect-pro の版は未修正。
+- `rate-limits` トピックのランプ制限の点は「Message Batches API は対象外」とだけ書いていて、何の対象外かが読み取りにくかった。CCDV-P への流用時の手直しで「対象外外」という誤字も入った。両方の資格で「ランプ制限の対象外」と明記し、入力と出力を別に数えること、開始量、fast mode の別枠も Rate limits のページに合わせて足した(2026-11-29)。
 - 書いた直後の CCDV-P は、単一選択の 89% で正解が最長だった。解説の根拠を正解の文に書き込みがちなので、誤答にも条件や理由を足して長さをそろえる。
 - Rate limits のページには「OTPM は max_tokens に影響されない」とあるが、「ITPM が max_tokens から見積もられる」という記述はない。誤答の why で出典にない仕組みを書かない。
 - 本文の「256 MB」の間はノーブレークスペースで、正規表現の空白に一致しない。`\s` か `.` でつなぐ。
