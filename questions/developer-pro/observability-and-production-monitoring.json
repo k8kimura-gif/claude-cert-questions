@@ -403,5 +403,288 @@
    "usage-cost-analytics-api",
    "workload-identity-federation"
   ]
+ },
+ {
+  "id": "dvp-obs-011",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "CI のジョブで claude -p --output-format json を実行し、結果の total_cost_usd を毎回の費用として集計している。最近、同じ会話を --resume で続ける段階的なジョブに変えたところ、集計した費用が請求の額を大きく上回った。ドキュメントに照らして考えられる原因はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "--resume で続けた実行では、total_cost_usd が会話全体の合計を、前の実行の費用も含めて報告する。毎回の値を足すと、前の実行の費用を重ねて数えることになる。",
+    "why": "ヘッドレス実行のドキュメントのとおり。--continue や --resume で続けると、前の実行の費用を含む会話全体の合計が報告される。"
+   },
+   {
+    "id": "b",
+    "text": "--resume で続けると、前の会話のプロンプトキャッシュが使えなくなり、毎回すべての入力が書き込みの料金で課金される。集計の方法ではなく、実際の費用が増えている。",
+    "why": "ドキュメントは、--resume の実行が会話全体の合計を報告すると述べている。集計の差の説明として、まずこの点を確かめるべきである。"
+   },
+   {
+    "id": "c",
+    "text": "total_cost_usd は API の請求と同じ値を返すので、差が出たのは請求の側の集計の遅れによる。数日待てば請求の額が CI の集計に追いつく。",
+    "why": "ドキュメントによると、この値はクライアント側の見積もりで、実際の請求とは異なることがある。請求と同じ値ではない。"
+   },
+   {
+    "id": "d",
+    "text": "--output-format json の total_cost_usd は、サブエージェントの費用を 2 回数えて報告する。サブエージェントを使うジョブでは、値を 2 で割って集計する必要がある。",
+    "why": "サブエージェントの費用を 2 回数えるという記述はドキュメントにない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のヘッドレス実行のドキュメントによると、--output-format json の応答には total_cost_usd とモデルごとの費用の内訳が入ります。--continue や --resume で前の会話を続けた実行では、前の実行の費用も含めた会話全体の合計が報告されます。毎回の値を足すと、前の実行分を重ねて数えます。また、この値はクライアント側の見積もりで、実際の請求とは異なることがあります。\n\n見分け方: まず集計の方法の問題を疑うべきで、キャッシュが原因だとする根拠はありません (b)。値は請求と同じではなく見積もりです (c)。サブエージェントの費用を 2 回数えるという記述はありません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/headless"
+  ],
+  "topics": [
+   "claude-code-headless"
+  ]
+ },
+ {
+  "id": "dvp-obs-012",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Priority Tier の契約が残っている組織で、service_tier: \"auto\" のリクエストが実際にどのティアで処理されたかを監視したい。ドキュメントに沿った方法はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "リクエストの service_tier を \"priority\" に変え、エラーにならなければ Priority Tier で処理されたとみなす。\"auto\" では、どのティアで処理されたかは応答から分からない。",
+    "why": "service_tier に指定できる値は \"auto\" と \"standard_only\" である。\"auto\" でも応答の usage にティアが入る。"
+   },
+   {
+    "id": "b",
+    "text": "Usage and Cost Analytics API で、1 日ごとの Priority Tier の利用量をモデル別に集計する。リクエストごとに割り当てられたティアは応答に含まれないので、日単位の集計と契約の枠を突き合わせて推測するしかない。",
+    "why": "応答の usage にリクエストごとのティアが入るので、リクエスト単位で記録できる。"
+   },
+   {
+    "id": "c",
+    "text": "応答の usage にある service_tier を記録する。Priority Tier の対象となるモデルでは、anthropic-priority- で始まるレスポンスヘッダーの有無で、上限を超えていても対象だったかを判断できる。",
+    "why": "ドキュメントのとおり。usage.service_tier に割り当てられたティアが入り、anthropic-priority-* のヘッダーの有無で対象かどうかが分かる。"
+   },
+   {
+    "id": "d",
+    "text": "レスポンスヘッダーの anthropic-ratelimit-tokens-remaining を記録する。この値が減っていれば、リクエストは標準のティアではなく Priority Tier の枠から処理されている。",
+    "why": "anthropic-ratelimit-* のヘッダーは通常のレート制限の値である。Priority Tier の値は anthropic-priority-* のヘッダーで返る。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。サービスティアのドキュメントによると、応答の usage オブジェクトにはリクエストに割り当てられたサービスティア (例: \"priority\") が入ります。また、Priority Tier の契約があるモデルに service_tier: \"auto\" で送ると、anthropic-priority- で始まるヘッダーが返り、その有無で、上限を超えていても Priority Tier の対象だったかを判断できます。なお、Priority Tier の契約は今は新しく購入できず、既存の契約が終わるまで使えます。\n\n見分け方: service_tier に指定できるのは \"auto\" と \"standard_only\" です (a)。ティアはリクエストごとに応答から分かります (b)。anthropic-ratelimit-* は通常のレート制限のヘッダーです (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/service-tiers"
+  ],
+  "topics": [
+   "service-tiers"
+  ]
+ },
+ {
+  "id": "dvp-obs-013",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織内の多数のアプリケーションが、廃止予定(deprecated)と告知されたモデルをまだ呼んでいないかを、引退日の前に洗い出したい。モデルの廃止についてのドキュメントに沿った進め方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "引退日を過ぎてから、エラーを返すようになったアプリケーションを順に直す。廃止予定のモデルは引退日まで動き続けるので、事前に探す必要はない。",
+    "why": "ドキュメントは、引退日の前に後継のモデルへ移し、十分に前もってテストするよう勧めている。引退後はリクエストが失敗する。"
+   },
+   {
+    "id": "b",
+    "text": "Claude Console の Usage のページで Export を使い、API の利用の監査の記録を取り出して、廃止予定のモデルの利用箇所を探す。引退日より十分前に後継のモデルで試験する。",
+    "why": "ドキュメントの「Auditing model usage」の手順と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "各アプリケーションの応答に、廃止予定のモデルを示すレスポンスヘッダーが付くので、ゲートウェイでそれを記録して集計する。ヘッダーが付いたリクエストを送ったアプリケーションだけを、引退日までに直せばよい。",
+    "why": "ドキュメントが示す監査の方法は、Console の Usage のページからの Export である。廃止を示すレスポンスヘッダーについての記述はない。"
+   },
+   {
+    "id": "d",
+    "text": "廃止予定のモデルは告知の日から 30 日で引退するので、30 日以内に全アプリケーションのモデルを一斉に切り替える。試験の時間はないので、移行の後に問題を直す。",
+    "why": "ドキュメントは、公開されたモデルについて引退の少なくとも 60 日前に通知するとしている。30 日で引退するとは書かれていない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。モデルの廃止についてのドキュメントによると、廃止予定のモデルの利用を見つけるには、Claude Console の Usage のページで Export をクリックして API の利用の監査の記録を取り出します。廃止予定のモデルは引退日まで動きますが、後継のモデルへの移行と試験は引退日より十分前に行うよう勧められています。引退したモデルへのリクエストは失敗し、Claude API では 404 の not_found_error が返ります。\n\n見分け方: 引退後はリクエストが失敗するので、事前に探すべきです (a)。廃止を示すヘッダーの記述はありません (c)。公開されたモデルの引退は少なくとも 60 日前に通知されます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/about-claude/model-deprecations"
+  ],
+  "topics": [
+   "model-deprecations"
+  ]
+ },
+ {
+  "id": "dvp-obs-014",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Messages API の 429 をすべて「レート制限」として同じアラートに流し、SDK の自動の再試行に任せている。ある月の途中から 429 が止まらなくなり、再試行も成功しなくなった。調べると、組織の月の利用の上限(spend cap)に達していた。この 2 種類の 429 の見分けについて、ドキュメントと一致するものはどれか。2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "spend cap による 429 では、error.details.error_code が enforced_spend_limit_reached になる。この値で通常のレート制限と区別できる。",
+    "why": "Rate limits のドキュメントのとおり。Messages API では error_code でこの応答を区別できる。"
+   },
+   {
+    "id": "b",
+    "text": "spend cap による 429 のエラーの type は spend_limit_error で、rate_limit_error とは違う。type で分ければ見分けられる。",
+    "why": "ドキュメントによると、spend cap の 429 も type は rate_limit_error で、通常のレート制限と同じである。"
+   },
+   {
+    "id": "c",
+    "text": "spend cap による 429 には retry-after ヘッダーが付かず、SDK の自動の再試行を含め、利用が再開するまで再試行は失敗する。",
+    "why": "ドキュメントのとおり。spend cap の 429 には retry-after がなく、再試行は利用の再開まで失敗する。"
+   },
+   {
+    "id": "d",
+    "text": "spend cap による 429 でも retry-after ヘッダーは付き、その秒数を待てば成功する。再試行の間隔を延ばせば解消する。",
+    "why": "spend cap の 429 には retry-after が付かない。待っても、利用が再開するまで失敗する。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Rate limits のドキュメントによると、組織が月の利用の上限 (spend cap) に達したときの 429 は、エラーの type が通常のレート制限と同じ rate_limit_error です。区別には、Messages API の error.details.error_code の enforced_spend_limit_reached を使います。この応答には retry-after ヘッダーがなく、SDK の自動の再試行を含め、利用が再開するまで再試行は失敗します。上位のティアに移ると利用が戻ります。\n\n見分け方: type は rate_limit_error のままで、spend_limit_error という type はありません (b)。retry-after は付かず、待っても成功しません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/rate-limits"
+  ],
+  "topics": [
+   "rate-limits",
+   "api-errors"
+  ]
+ },
+ {
+  "id": "dvp-obs-015",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織にはワークスペースごとのトークン毎分の制限を設けている。監視のダッシュボードが anthropic-ratelimit-tokens-remaining を「組織の残りの枠」として表示しているが、ワークスペースの制限に近いときには、組織の上限よりずっと小さい値になる。ドキュメントに照らした解釈はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "このヘッダーは常に組織全体の値を返すので、小さい値になるのはヘッダーの不具合である。ダッシュボードは Console の Rate limits のページの値に置き換える。",
+    "why": "ドキュメントによると、このヘッダーは今効いている最も厳しい制限の値を示す。常に組織全体の値を返すわけではない。"
+   },
+   {
+    "id": "b",
+    "text": "このヘッダーは入力トークンだけの残りを示しているので、出力トークンの分だけ小さく見える。出力の残りは anthropic-ratelimit-requests-remaining で見る。",
+    "why": "requests-* はリクエスト数の制限である。出力トークンの値は anthropic-ratelimit-output-tokens-* で返る。"
+   },
+   {
+    "id": "c",
+    "text": "ワークスペースの制限が効いているときでも、ヘッダーはワークスペースの値ではなく組織全体の値を優先して返す。値が小さく見えるのは、同じ組織の別のワークスペースの利用がその時点で反映されたためである。",
+    "why": "ドキュメントの例とは逆である。ワークスペースの毎分のトークンの制限を超えた場合、ヘッダーはワークスペースの制限の値を示す。"
+   },
+   {
+    "id": "d",
+    "text": "anthropic-ratelimit-tokens-* のヘッダーは、今効いている最も厳しい制限の値を示す。ワークスペースの制限が効いていれば、その値が入る。ワークスペースの制限がなければ、入力と出力を合わせた残りが返る。",
+    "why": "Rate limits のドキュメントのとおり。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Rate limits のドキュメントによると、anthropic-ratelimit-tokens-* のヘッダーは、今効いている最も厳しい制限の値を示します。たとえばワークスペースの毎分のトークンの制限を超えた場合は、ワークスペースの制限の値が入ります。ワークスペースの制限が当てはまらないときは、入力と出力を合わせた合計の残りが返ります。ダッシュボードではこのヘッダーを「組織の残りの枠」と名付けるのは誤りです。\n\n見分け方: ヘッダーの不具合ではありません (a)。出力トークンの値は output-tokens-* で、requests-* はリクエスト数です (b)。ワークスペースの制限が効いていれば、その値が入ります (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/rate-limits"
+  ],
+  "topics": [
+   "rate-limits",
+   "workspaces"
+  ]
+ },
+ {
+  "id": "dvp-obs-016",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude API で speed: \"fast\" を付けたリクエストを送る機能を作った。fast mode のリクエストが実際に高速で処理されたかを、監視で確かめたい。ドキュメントに沿った方法はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "応答までの時間(time to first token)を計測し、通常より短ければ fast mode で処理されたとみなす。fast mode の効果は主に最初のトークンまでの時間に現れる。",
+    "why": "ドキュメントは、fast mode の効果は出力トークン毎秒に集中し、最初のトークンまでの時間ではないと述べている。"
+   },
+   {
+    "id": "b",
+    "text": "speed: \"fast\" を送って 200 が返れば、どのモデルでも fast mode で処理されている。対応しないモデルやレート制限の超過は必ずエラーになるので、成功は fast mode を意味する。",
+    "why": "ドキュメントによると、Claude Opus 4.6 は例外で、ベータヘッダー付きの speed: \"fast\" が成功しても標準の速度で処理され、usage.speed は \"standard\" になる。"
+   },
+   {
+    "id": "c",
+    "text": "応答の usage の speed を記録する。値は \"fast\" か \"standard\" で、成功しても標準の速度で処理されることがあるモデルがあるので、応答の値で確かめる。",
+    "why": "ドキュメントのとおり。usage.speed で使われた速度が分かり、Claude Opus 4.6 では成功しても \"standard\" になる場合がある。"
+   },
+   {
+    "id": "d",
+    "text": "レスポンスヘッダーの anthropic-ratelimit-output-tokens-remaining の減り方を見る。fast mode のリクエストは通常のレート制限から差し引かれるので、減り方で判断できる。",
+    "why": "fast mode には通常とは別のレート制限があり、その状態は fast mode 用のヘッダーで返る。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。fast mode のドキュメントによると、応答の usage オブジェクトの speed には、使われた速度が \"fast\" か \"standard\" で入ります。fast mode に対応しないモデルやレート制限の超過はエラーになりますが、Claude Opus 4.6 は例外で、ベータヘッダー付きの speed: \"fast\" が成功しても標準の速度で処理され、usage.speed は \"standard\" になります。そのため、成功したかどうかではなく usage.speed で確かめます。\n\n見分け方: fast mode の効果は出力トークン毎秒に集中し、最初のトークンまでの時間ではありません (a)。成功しても標準の速度のことがあります (b)。fast mode には別のレート制限があります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/fast-mode"
+  ],
+  "topics": [
+   "fast-mode"
+  ]
+ },
+ {
+  "id": "dvp-obs-017",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "自動の評価スイートは充実したが、本番で予想外の失敗が見つかることがある。リリースの後も品質を把握し続ける体制を作りたい。記事「Demystifying evals for AI agents」の記述に沿った組み合わせはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "自動の評価のテストケースを増やし続け、本番のすべての失敗を事前に捕まえる。評価が十分に網羅的なら、本番の監視や人による確認は必要なくなる。",
+    "why": "記事は、スイスチーズモデルのように、どの評価の層もすべての問題は捕まえられないと述べている。"
+   },
+   {
+    "id": "b",
+    "text": "利用者のフィードバックだけを指標にする。苦情が来た件だけを調べれば、本番の問題は漏れなく把握でき、トランスクリプトを読む手間も省ける。",
+    "why": "記事は、フィードバックの分類とあわせて、毎週トランスクリプトを抜き出して読むことを勧めている。フィードバックだけでは足りない。"
+   },
+   {
+    "id": "c",
+    "text": "すべての変更で、体系的な人による評価を行う。人の判断が最も確かなので、自動の評価や LLM の採点器は補助的にだけ使い、リリースの判定は人の評価で行う。",
+    "why": "記事は、体系的な人による調査は、LLM の採点器の較正や、人の合意が基準となる主観的な出力の評価に取っておくよう述べている。"
+   },
+   {
+    "id": "d",
+    "text": "速い改善には自動の評価、実際の状況の把握には本番の監視、較正には定期的な人の確認を使う。フィードバックは常に分類し、トランスクリプトは毎週抜き出して読む。",
+    "why": "記事の、方法を組み合わせる考え方と、フィードバックとトランスクリプトの確認の頻度と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。記事「Demystifying evals for AI agents」は、安全工学のスイスチーズモデルのように、どの評価の層もすべての問題は捕まえられないと述べています。効果的なチームは、速い改善には自動の評価、実際の状況の把握には本番の監視、較正には定期的な人の確認を組み合わせます。本番の監視はリリースの後に分布のずれや予想外の失敗を見つけ、フィードバックの分類とトランスクリプトの確認は継続して行います。\n\n見分け方: 自動の評価だけですべては捕まえられません (a)。フィードバックだけでは漏れが出ます (b)。体系的な人の評価は、採点器の較正や主観的な出力の評価に取っておきます (c)。",
+  "refs": [
+   "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  ],
+  "topics": [
+   "human-review-and-monitoring"
+  ]
  }
 ]

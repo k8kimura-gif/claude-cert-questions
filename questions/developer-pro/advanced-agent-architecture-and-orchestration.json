@@ -526,5 +526,451 @@
   "topics": [
    "agent-sdk-permissions"
   ]
+ },
+ {
+  "id": "dvp-agt-014",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code で、指摘ごとに検証用のサブエージェントを起動するレビュー担当のサブエージェント reviewer を作った。一方、読み取り専用で使う auditor というサブエージェントには、ほかのサブエージェントを起動させたくない。入れ子の起動は既定のままにしておく。ドキュメントに沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "auditor の定義で、tools の一覧から Agent を外すか、disallowedTools に Agent を加える。入れ子の起動を有効にしたまま、そのサブエージェントだけが起動できなくなる。",
+    "why": "ドキュメントは、入れ子を有効にしたまま特定のサブエージェントに起動させないには、tools から Agent を外すか disallowedTools に加えるよう述べている。"
+   },
+   {
+    "id": "b",
+    "text": "settings.json の env で CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH を 1 にする。これで auditor だけが入れ子の起動をできなくなり、reviewer は検証用のサブエージェントを起動し続けられる。",
+    "why": "この変数を 1 にすると入れ子の起動そのものが無効になり、reviewer も検証用のサブエージェントを起動できなくなる。"
+   },
+   {
+    "id": "c",
+    "text": "サブエージェントは仕様上ほかのサブエージェントを起動できないので、何もしなくてよい。reviewer の検証の分担も、メインの会話から検証用のサブエージェントを起動し直して行う。",
+    "why": "現在のドキュメントでは、サブエージェントは既定でメインの会話から 3 層下まで自分のサブエージェントを起動できる。"
+   },
+   {
+    "id": "d",
+    "text": "auditor の description に「ほかのサブエージェントは起動しないこと」と書き足す。description はそのサブエージェントの動作の制約として扱われるので、起動の禁止として働く。",
+    "why": "description は Claude が委任の判断に使う説明である。特定のサブエージェントに起動させない方法として示されているのは、tools や disallowedTools で Agent を外すことである。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のサブエージェントのドキュメントによると、サブエージェントは既定で、メインの会話から 3 層下まで自分のサブエージェントを起動できます。入れ子を有効にしたまま、読み取り専用のレビュー担当などに起動させたくないときは、そのサブエージェントの tools の一覧から Agent を外すか、disallowedTools に加えます。\n\n見分け方: CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH は全体の層の数を決める変数で、1 にすると入れ子そのものが無効になり、reviewer も困ります (b)。サブエージェントが入れ子で起動できないというのは現在の仕様と違います (c)。description は委任の判断に使う説明で、起動を禁止する設定ではありません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/sub-agents"
+  ],
+  "topics": [
+   "claude-code-subagents"
+  ]
+ },
+ {
+  "id": "dvp-agt-015",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK の in-process MCP サーバーに、在庫、価格、配送予定を調べる 3 つのカスタムツールを登録した。どれも読み取りだけで副作用はない。トレースを見ると、Claude はこれらを 1 回ずつ順番に呼んでおり、並列に呼ばれることがない。Agent SDK のドキュメントに沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "3 つのツールを 1 つのツールにまとめ、内部で 3 つの照会を並列に実行させる。SDK のカスタムツールは仕様として並列には呼ばれないので、並列化はハンドラーの中で行うしかない。",
+    "why": "ドキュメントは、副作用のないツールに readOnlyHint: true を付けると並列に呼べると述べている。カスタムツールが並列に呼ばれない仕様だとは書かれていない。"
+   },
+   {
+    "id": "b",
+    "text": "3 つのツールの annotations に readOnlyHint: true を付ける。既定値は false で、この値がほかの読み取り専用のツールと並列に呼べるかどうかを決める。",
+    "why": "ドキュメントの注釈の表のとおり。readOnlyHint の既定は false で、並列に呼べるかどうかを決める。"
+   },
+   {
+    "id": "c",
+    "text": "3 つのツールの annotations に idempotentHint: true を付ける。同じ引数で繰り返し呼んでも結果が変わらないと示すことで、SDK はツールを並列に呼んでよいと判断する。",
+    "why": "idempotentHint は、同じ引数での繰り返しの呼び出しに追加の効果がないことを示す注釈である。並列の可否を決めるのは readOnlyHint である。"
+   },
+   {
+    "id": "d",
+    "text": "システムプロンプトに「独立した照会は並列で呼ぶこと」と書く。注釈は説明用のメタデータにすぎず、並列に呼ぶかどうかには何の影響もないので、プロンプトで指示するしかない。",
+    "why": "ドキュメントは readOnlyHint が並列に呼べるかどうかを制御すると述べている。注釈が強制ではないのは、ハンドラーの実際の動作を縛らないという意味である。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Agent SDK のカスタムツールのドキュメントによると、ツールの注釈 readOnlyHint は既定が false で、そのツールがほかの読み取り専用のツールと並列に呼べるかどうかを制御します。副作用のないツールには readOnlyHint: true を付けます。ただし注釈は強制ではないので、ハンドラーの実際の動作と一致させておく必要があります。\n\n見分け方: カスタムツールが並列に呼ばれない仕様ではありません (a)。idempotentHint は繰り返しの呼び出しに追加の効果がないことを示す注釈で、並列の可否ではありません (c)。注釈は並列の可否に影響します (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+  ],
+  "topics": [
+   "agent-sdk-custom-tools",
+   "parallel-tool-use"
+  ]
+ },
+ {
+  "id": "dvp-agt-016",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "長時間かけてアプリを作るコーディングエージェントに、各作業の区切りで自分の成果を評価させている。ところが、人が見ると明らかに質が低い画面でも、エージェントは自信を持って「完成度は高い」と報告する。記事「Harness design for long-running application development」の考え方に沿った改善はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "生成するエージェントのプロンプトに「自分の成果には厳しく採点すること」と書き足し、評価は同じエージェントに続けさせる。作った本人が一番詳しいので、批判的にさせるのが最も扱いやすい。",
+    "why": "記事は、生成するエージェントに自分の成果を批判させるより、独立した評価者を懐疑的に調整するほうがはるかに扱いやすいと述べている。"
+   },
+   {
+    "id": "b",
+    "text": "評価をやめ、生成するエージェントには作業時間をできるだけ長く与える。時間をかければ質は上がるので、評価のための往復はトークンの無駄になる。",
+    "why": "記事は、外部からの評価があることで生成するエージェントが改善の手がかりを得ると述べている。評価をなくすことは勧めていない。"
+   },
+   {
+    "id": "c",
+    "text": "生成と評価を別のエージェントに分け、評価者を懐疑的に調整する。主観的な質は採点できる具体的な基準に落とし、評価者は実際に動くアプリを操作して確かめる。",
+    "why": "記事のジェネレーターとエバリュエーターの分離、具体的な採点基準、Playwright で実際のページを操作する評価と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "評価者を別に分けるが、評価者にも生成者と同じシステムプロンプトと作業の文脈を与え、同じ視点で判断させる。視点がそろっていれば、評価の結果が生成者の意図とずれず、指摘がそのまま生かせる。",
+    "why": "記事は、評価者を分けたうえで懐疑的に調整し、few-shot の例などで較正している。生成者と同じ視点にそろえることは勧めていない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。記事「Harness design for long-running application development」によると、エージェントは自分が作ったものを評価させると、人から見て質が低くても自信を持って褒める傾向があります。著者は生成するエージェントと評価するエージェントを分け、評価者を懐疑的に調整しました。主観的な質は採点できる基準に落とし、評価者には Playwright の MCP で実際のページを操作させています。\n\n見分け方: 生成者に自分の成果を批判させるより、独立した評価者を懐疑的にするほうが扱いやすいと記事は述べています (a)。評価をなくすと改善の手がかりがなくなります (b)。評価者を生成者と同じ視点にそろえることは勧められていません (d)。",
+  "refs": [
+   "https://www.anthropic.com/research/harness-design-long-running-apps"
+  ],
+  "topics": [
+   "harness-design-long-running"
+  ]
+ },
+ {
+  "id": "dvp-agt-017",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "社内の大きなリポジトリを調べるエージェントを作る。今は起動時に、関係しそうなファイルの中身を検索で集めて、すべてコンテキストに入れてから作業を始めさせている。ファイルが多いほど回答の精度が落ちている。記事「Effective context engineering for AI agents」に沿った設計はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ファイルのパスや保存した検索条件のような軽い識別子だけを持たせ、glob や grep などのツールで必要になったときに中身を読み込ませる。",
+    "why": "記事が述べる「just in time」の戦略と一致する。識別子を持たせ、実行時にツールで必要なデータを読み込む。"
+   },
+   {
+    "id": "b",
+    "text": "コンテキストウィンドウの大きいモデルに替え、関係しそうなファイルをさらに多く起動時に入れる。入れた情報が多いほど、モデルは正しい答えにたどり着きやすくなる。",
+    "why": "記事は context rot として、トークン数が増えるほど文脈の情報を正確に思い出す力が下がると述べている。"
+   },
+   {
+    "id": "c",
+    "text": "すべてのファイルの要約を事前にバッチで作ってシステムプロンプトに入れ、ファイルそのものは読ませない。要約なら量が減るので、精度の低下は起きない。",
+    "why": "記事は、事前にすべてを処理する方法ではなく、軽い識別子を持たせて実行時に読み込む方法を挙げている。事前の要約は古くなる問題もある。"
+   },
+   {
+    "id": "d",
+    "text": "検索で集めたファイルを、重要度の順に並べ替えてからすべて入れる。並べ方を工夫すれば、量が多くてもモデルは重要なファイルに注意を向けられる。",
+    "why": "並べ方を変えても入れる量は減らない。記事の指針は、望む結果を得るための最小限の高い信号のトークンを探すことである。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。記事「Effective context engineering for AI agents」によると、トークン数が増えるほど文脈の情報を正確に思い出す力は下がります (context rot)。記事は、すべてを事前に処理する代わりに、ファイルのパスや保存した検索条件などの軽い識別子を持たせ、ツールで必要なときに読み込む「just in time」の戦略を挙げています。Claude Code も glob や grep でファイルをその場で取りに行きます。\n\n見分け方: 入れる量を増やすと context rot が悪化します (b)。事前の要約をすべて入れる方法は記事の勧めではありません (c)。並べ替えても量は減らず、最小限の高い信号のトークンという指針に反します (d)。",
+  "refs": [
+   "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+  ],
+  "topics": [
+   "context-engineering"
+  ]
+ },
+ {
+  "id": "dvp-agt-018",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "顧客管理システムの API をそのままエージェントのツールにした。list_contacts は全件を返し、各レコードには内部の UUID や mime_type が並ぶ。エージェントは結果の読み違いが多く、コンテキストもすぐに埋まる。記事「Writing effective tools for AI agents」に沿った改善はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "API の構造をそのまま反映し、list_contacts に加えて get_contact と list_fields も用意する。ツールが API と 1 対 1 で対応していれば、エージェントは必要な呼び出しを自分で組み立てられる。",
+    "why": "記事は、API をそのまま包むより、search_contacts のように目的に合ったツールにまとめることを勧めている。"
+   },
+   {
+    "id": "b",
+    "text": "list_contacts は残し、返す件数の上限を 25,000 件に決めておく。Claude Code でもツールの応答は 25,000 件に制限されているので、それに合わせるのがよい。",
+    "why": "記事の 25,000 は Claude Code でのツールの応答のトークン数の既定の上限であり、件数ではない。"
+   },
+   {
+    "id": "c",
+    "text": "UUID はエージェントが取り違えないよう、そのまま正確に返す。人が読みやすい名前は表記が揺れるので、識別子は常に英数字の UUID にそろえるほうがよい。",
+    "why": "記事は、任意の英数字の UUID を意味のある言葉に置き換えると、取り出しの精度が大きく上がり、幻覚が減ったと述べている。"
+   },
+   {
+    "id": "d",
+    "text": "search_contacts のような目的に合ったツールにし、UUID などの低レベルの識別子より意味のある情報を返す。応答の詳しさは response_format で選ばせ、切り詰めたときは絞り込み方を案内する。",
+    "why": "記事の、目的に合ったツールへの統合、低レベルの識別子を避けること、response_format、切り詰めたときの案内と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。記事「Writing effective tools for AI agents」は、住所録なら list_contacts ではなく search_contacts のような目的に合ったツールを作るよう勧めています。ツールの応答は uuid や mime_type などの低レベルの識別子を避け、意味のある情報を返します。詳しさは response_format の列挙値で選ばせ、応答を切り詰めたときは、絞り込みやページ送りを促す案内を返します。\n\n見分け方: API と 1 対 1 のツールは記事の勧めと逆です (a)。25,000 は Claude Code の応答のトークン数の既定の上限で、件数ではありません (b)。UUID を意味のある言葉に置き換えると精度が上がると記事は述べています (c)。",
+  "refs": [
+   "https://www.anthropic.com/research/writing-tools-for-agents"
+  ],
+  "topics": [
+   "writing-tools-for-agents"
+  ]
+ },
+ {
+  "id": "dvp-agt-019",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "数時間かけて動くコーディングエージェントが、コンテキストの上限に近づくと、まだ作業が残っているのに作業を早めに切り上げてしまう。会話の要約(コンパクション)を入れても改善しなかった。記事「Harness design for long-running application development」の記述に沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "コンパクションの頻度を上げ、要約をより早い段階で何度も行う。要約を細かく繰り返せば、エージェントはコンテキストの残りに余裕があると感じ、早く切り上げなくなる。",
+    "why": "記事は、コンパクションは継続性を保つがまっさらな状態にはしないので、context anxiety が残りうると述べている。"
+   },
+   {
+    "id": "b",
+    "text": "コンテキストウィンドウを完全に消して新しいエージェントを始め、前のエージェントの状態と次の手順を構造化した引き継ぎで渡す。",
+    "why": "記事の context reset と一致する。コンテキストを消して新しいエージェントを始め、構造化した引き継ぎで状態を渡す。"
+   },
+   {
+    "id": "c",
+    "text": "システムプロンプトに「コンテキストの残量を気にせず最後まで作業すること」と書き足す。早く切り上げるのはプロンプトの指示不足が原因なので、明示すれば解消する。",
+    "why": "記事は、この現象をモデルが持つ傾向(context anxiety)として扱い、対処として context reset を挙げている。プロンプトの一文で解消するとは書かれていない。"
+   },
+   {
+    "id": "d",
+    "text": "max_tokens を大きくし、1 回の応答でより多くの作業を終えさせる。応答の回数を減らせば、エージェントがコンテキストの上限に近づく前に作業が終わる。",
+    "why": "max_tokens は 1 回の応答の出力の上限であり、コンテキストの上限に近づいたときの振る舞いには対処しない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。記事「Harness design for long-running application development」によると、一部のモデルには、コンテキストの上限に近づいたと考えると作業を早めに切り上げる「context anxiety」があります。コンパクションは継続性を保ちますが、まっさらな状態にはしないので、この傾向が残りえます。記事は、コンテキストを完全に消して新しいエージェントを始め、前の状態と次の手順を構造化した引き継ぎで渡す context reset を対処として挙げています。\n\n見分け方: 要約の頻度を上げても、まっさらな状態にはなりません (a)。プロンプトの一文で解消するとは書かれていません (c)。max_tokens は 1 回の応答の上限です (d)。",
+  "refs": [
+   "https://www.anthropic.com/research/harness-design-long-running-apps"
+  ],
+  "topics": [
+   "harness-design-long-running",
+   "compaction"
+  ]
+ },
+ {
+  "id": "dvp-agt-020",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "計画、生成、評価の 3 つのエージェントと、作業を区切るスプリントの仕組みを持つハーネスを運用している。より計画が得意な新しいモデルが出たので、ハーネスを簡単にしたい。記事「Harness design for long-running application development」の進め方に沿うものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "新しいモデルは前のモデルより何でもできるので、評価者もスプリントもまとめて外し、1 つのエージェントにする。部品を減らすほど、性能も保守性も上がる。",
+    "why": "記事の著者は最初にハーネスを大きく削ったが、元の性能を再現できなかった。その経験から 1 つずつ外す方法に移っている。"
+   },
+   {
+    "id": "b",
+    "text": "ハーネスは今の性能が出ているので変えない。部品を外すと何が起きるか予測できないため、新しいモデルでも同じハーネスをそのまま使い続けるのが安全である。",
+    "why": "記事は、ハーネスの部品はモデルにできないことについての仮定を表し、モデルが良くなると古くなりうるので、検証する価値があると述べている。"
+   },
+   {
+    "id": "c",
+    "text": "部品を 1 つずつ外し、外すたびに最終の成果への影響を確かめる。各部品は「モデルが自力でできないこと」についての仮定を表しており、その仮定は古くなりうる。",
+    "why": "記事の、部品を 1 つずつ外して影響を確かめる方法と、各部品はモデルにできないことの仮定を表すという原則と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "新しいモデルでは評価者が不要になるので、評価者だけを外す。生成するエージェントが自分の誤りに気付けるようになったので、自己評価だけで質は保てる。",
+    "why": "記事は、新しいモデルでスプリントの仕組みを外したが、評価者は実行の最後の 1 回に移して残している。評価者を不要としてはいない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。記事「Harness design for long-running application development」によると、ハーネスの各部品は「モデルが自力ではできないこと」についての仮定を表しており、その仮定は誤っていることも、モデルの改善で古くなることもあるので、検証する価値があります。著者は最初に大きく削って元の性能を再現できず、部品を 1 つずつ外して影響を確かめる方法に移りました。新しいモデルでスプリントの仕組みを外し、評価は最後の 1 回にしています。\n\n見分け方: 一度に大きく削ると性能が戻らなかったと記事は述べています (a)。仮定は古くなるので、変えないのは原則に反します (b)。記事では評価者は残っています (d)。",
+  "refs": [
+   "https://www.anthropic.com/research/harness-design-long-running-apps"
+  ],
+  "topics": [
+   "harness-design-long-running"
+  ]
+ },
+ {
+  "id": "dvp-agt-021",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents で、エージェントのシステムプロンプトとツールの新しい版を、一部のセッションで試してから全体に広げたい。現在は、セッションの作成時にエージェントの ID を文字列で渡している。ドキュメントに沿った進め方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "新しい版を試す間は、エージェントを更新する代わりに、新しいエージェントを別に作って試すセッションだけを切り替える。エージェントの更新は既存の設定を上書きし、前の版には戻せないからである。",
+    "why": "エージェントは版を持つリソースで、設定が変わる更新で新しい版ができ、版の履歴も一覧できる。更新で前の版が失われるわけではない。"
+   },
+   {
+    "id": "b",
+    "text": "エージェントを更新し、試験の間は既存の版をアーカイブしておく。アーカイブした版は新しいセッションから参照されず、実行中のセッションも止まるので、混在を避けられる。",
+    "why": "アーカイブはエージェントを読み取り専用にし、新しいセッションから参照できなくする。既存のセッションは動き続ける。版単位で切り替える仕組みでもない。"
+   },
+   {
+    "id": "c",
+    "text": "更新するときは、変えたいツールだけを tools に入れて送る。省いたフィールドは保たれるので、tools も送ったツールが既存の一覧に足される。",
+    "why": "ドキュメントでは、省いたフィールドは保たれるが、tools のような配列は送った配列で丸ごと置き換えられる。"
+   },
+   {
+    "id": "d",
+    "text": "エージェントを更新して新しい版を作り、試すセッションだけ agent に type、id、version を持つオブジェクトを渡して版を指定する。ID の文字列で作ると最新の版が使われる。",
+    "why": "ドキュメントのとおり。ID の文字列は最新の版を使い、オブジェクトで version を指定すると版を固定でき、新しい版の展開を段階的に進められる。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Managed Agents のドキュメントによると、エージェントは版を持つリソースで、設定が変わる更新で新しい版ができます。セッションを作るときにエージェントの ID を文字列で渡すと最新の版が使われ、type、id、version を持つオブジェクトを渡すと特定の版に固定できます。これで新しい版の展開を段階的に進められます。\n\n見分け方: 更新で前の版が失われることはなく、版の履歴は一覧できます (a)。アーカイブは新しいセッションから参照できなくしますが、既存のセッションは動き続けます (b)。tools のような配列は送った配列で丸ごと置き換えられます (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/sessions",
+   "https://platform.claude.com/docs/en/managed-agents/agent-setup"
+  ],
+  "topics": [
+   "managed-agents-sessions"
+  ]
+ },
+ {
+  "id": "dvp-agt-022",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Agent SDK の query() の agents オプションで、コードレビュー用のサブエージェントを AgentDefinition として定義する。AgentDefinition についての記述のうち、ドキュメントと一致するものはどれか。2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "tools にツールを並べても、そのツールの呼び出しが事前に承認されるわけではない。承認は別に、許可ルールなどで行う。",
+    "why": "ドキュメントの表のとおり。tools に並べても事前の承認にはならない。"
+   },
+   {
+    "id": "b",
+    "text": "tools を省くと、そのサブエージェントはツールを 1 つも使えない。必要なツールは必ず tools に並べる必要がある。",
+    "why": "tools を省くと、サブエージェントが使えるツールをすべて引き継ぐ。"
+   },
+   {
+    "id": "c",
+    "text": "maxTurns に達するとエージェントは止まり、出力は途中までのものとして返される。そのサブエージェントは再開して続けさせられる。",
+    "why": "ドキュメントの表のとおり。上限に達すると出力は partial として返り、再開できる。"
+   },
+   {
+    "id": "d",
+    "text": "サブエージェントの途中のツール呼び出しとその結果は、親のエージェントの文脈にすべて返される。親は最終の報告とあわせて途中の経過も読める。",
+    "why": "ドキュメントによると、途中のツール呼び出しと結果はサブエージェントの中にとどまり、親に返るのは最終のメッセージだけである。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Agent SDK のサブエージェントのドキュメントの AgentDefinition の表によると、tools に並べたツールは事前に承認されたことにはならず、tools を省くとサブエージェントが使えるツールをすべて引き継ぎます。maxTurns に達するとエージェントは止まり、出力は途中までのもの (partial) として返され、そのサブエージェントを再開して続けさせられます。\n\n見分け方: tools を省くとツールがなくなるのではなく、すべてを引き継ぎます (b)。サブエージェントの文脈は分離されており、途中のツール呼び出しと結果はサブエージェントの中にとどまり、親に返るのは最終のメッセージだけです (d)。",
+  "topics": [
+   "claude-code-subagents"
+  ],
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/subagents"
+  ]
+ },
+ {
+  "id": "dvp-agt-023",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code のサブエージェント release-helper には、Bash で git の操作やテストを実行させたいが、git push だけは禁止したい。そこでフロントマターに disallowedTools: Bash(git push *) と書いたところ、このサブエージェントは Bash そのものを使えなくなった。ドキュメントに沿った直し方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "disallowedTools の指定を Bash(git push) のように * を外した形に直す。* が付くとツール全体に一致するので、Bash 全体が外れていた。",
+    "why": "ドキュメントによると、disallowedTools の項目に指定子を付けても、そのツール全体が外れる。* の有無の問題ではない。"
+   },
+   {
+    "id": "b",
+    "text": "disallowedTools に Bash を残さず、コマンド名だけを git push と書く。disallowedTools はツール名だけでなくコマンド名も受け付け、そのコマンドだけを外す。",
+    "why": "disallowedTools はツールを外す項目である。Bash を残して特定のコマンドだけを止める方法としてドキュメントが示すのは、permissions.deny の Bash の拒否ルールである。"
+   },
+   {
+    "id": "c",
+    "text": "disallowedTools から外し、settings の permissions.deny に Bash(git push *) の拒否ルールを加える。このルールはメインの会話とサブエージェントの両方に効く。",
+    "why": "ドキュメントのとおり。Bash を残して特定のコマンドだけを止めるには、permissions.deny に Bash の拒否ルールを加える。"
+   },
+   {
+    "id": "d",
+    "text": "disallowedTools はそのままにし、release-helper の permissionMode を acceptEdits にする。編集を自動で受け入れるモードでは、disallowedTools の指定子がコマンド単位で評価される。",
+    "why": "permissionMode で disallowedTools の評価の仕方は変わらない。指定子付きの項目は、どのモードでもツール全体を外す。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Claude Code のサブエージェントのドキュメントによると、disallowedTools の項目に Bash(git push *) のような指定子を付けても、一致するコマンドだけでなく、そのツール全体がサブエージェントから外れます。Bash を残して特定のコマンドだけを止めるには、settings の permissions.deny に Bash(git push *) のような拒否ルールを加えます。このルールはメインの会話とサブエージェントの両方に適用されます。\n\n見分け方: * を外しても、指定子付きの項目がツール全体を外すことは変わりません (a)。disallowedTools はツールを外す項目で、コマンド名を受け付けるという記述はありません (b)。permissionMode で disallowedTools の扱いは変わりません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/sub-agents"
+  ],
+  "topics": [
+   "claude-code-subagents",
+   "claude-code-permissions"
+  ]
+ },
+ {
+  "id": "dvp-agt-024",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK のアプリで、in-process MCP サーバーに 60 個のカスタムツールを登録している。ツール検索は既定のまま有効である。そのうち lookup_customer だけは、ほぼ毎ターン使うので、最初からスキーマを読み込んだ状態にしたい。TypeScript の Agent SDK のドキュメントに沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ツール検索を無効にする。無効にすれば、すべてのツールのスキーマが最初から読み込まれ、lookup_customer も毎回すぐに使える。",
+    "why": "ツール検索を無効にすると、60 個すべてのツールが毎ターン、コンテキストを使う。1 つのツールのために全体の遅延の読み込みを捨てることになる。"
+   },
+   {
+    "id": "b",
+    "text": "lookup_customer の説明と入力のスキーマを、システムプロンプトにもそのまま書き写しておく。説明がプロンプトにあれば、Claude はツール検索でスキーマを読み込まなくても、最初のターンからそのツールを正しい引数で呼べる。",
+    "why": "ドキュメントが示す、特定のツールのスキーマを最初から読み込ませる方法は、alwaysLoad: true である。"
+   },
+   {
+    "id": "c",
+    "text": "lookup_customer だけを別の MCP サーバーに移す。サーバーが 1 つのツールしか持たない場合、ツール検索はそのサーバーのツールを遅延させない。",
+    "why": "ツールの数が 1 つのサーバーなら遅延されない、という記述はドキュメントにない。指定の方法は alwaysLoad: true である。"
+   },
+   {
+    "id": "d",
+    "text": "tool() の extras 引数で lookup_customer に alwaysLoad: true を渡す。そのツールの完全なスキーマは最初のプロンプトに入り、ほかのツールは引き続き必要なときに読み込まれる。",
+    "why": "ドキュメントのとおり。TypeScript では tool() の extras か createSdkMcpServer() のオプションで alwaysLoad: true を渡す。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Agent SDK のカスタムツールのドキュメントによると、ツール検索は既定で有効で、SDK の MCP ツールを遅延させます。Claude はツール名の一覧だけを見て、必要なときに完全なスキーマを読み込みます。TypeScript では、tool() の extras 引数か createSdkMcpServer() のオプションで alwaysLoad: true を渡すと、そのツールの完全なスキーマが最初のプロンプトに入ります。\n\n見分け方: ツール検索を無効にすると、すべてのツールが毎ターンのコンテキストを使います (a)。プロンプトに説明を書いてもスキーマの読み込みは変わりません (b)。1 つのツールのサーバーなら遅延されない、という記述はありません (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/custom-tools"
+  ],
+  "topics": [
+   "agent-sdk-custom-tools",
+   "tool-search"
+  ]
  }
 ]
