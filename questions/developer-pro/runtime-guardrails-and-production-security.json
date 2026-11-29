@@ -281,5 +281,88 @@
   "topics": [
    "claude-code-sandboxing"
   ]
+ },
+ {
+  "id": "dvp-sec-008",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のエージェントに、CRM の API キーを Vault に入れて使わせている。環境の networking は limited にし、allowed_hosts には CRM のホストだけを入れた。チームは「これで、どんな指示を読まされても、データは外に出ない」と考えている。ドキュメント(Security risks and sandbox boundaries)に照らした評価はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "正しい。Claude はプロンプトインジェクションへの耐性を本来持っているので、ホストを絞ったうえでは、モデルの判断を最後の安全策とみなしてよい。",
+    "why": "ドキュメントは、Claude は本来プロンプトインジェクションに強いとしつつ、モデルの振る舞いはセキュリティの制御ではないと明記している。"
+   },
+   {
+    "id": "b",
+    "text": "正しい。Vault に保存したキーは、Managed Agents がキーの権限そのものも必要な範囲に絞るので、CRM のホストへの呼び出しであっても、悪用できる範囲は自動で小さくなる。",
+    "why": "ドキュメントによると、これらの設定はキーの権限を絞らない。キーの権限は、そのキーを発行したサービスの側で絞る。"
+   },
+   {
+    "id": "c",
+    "text": "ホストの制限は bash だけに効き、web_search と web_fetch には一切効かない。まずそれらのツールを外せば、データが外に出る経路はなくなる。",
+    "why": "ドキュメントによると、limited のクラウドの環境では、環境の許可したホストが web_search と web_fetch も制限する。またツールを外しても、エージェントは読めるデータを返答に入れられる。"
+   },
+   {
+    "id": "d",
+    "text": "十分ではない。ホストを絞っても、許可したホストでキーを使うことは止められず、エージェントは読めるデータを自分の返答やツールの出力に入れられる。キーの権限は発行元のサービスで絞り、外に出てはならないデータはサンドボックスに置かない。",
+    "why": "ドキュメントの記述(設定はリスクを下げるが無くさない、許可したホストでの認証情報の使用は止められない、返答に入れられる、キーの権限は発行元で絞る)と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Managed Agents の Security risks and sandbox boundaries のページによると、セキュリティの設定はリスクを下げますが、無くしはしません。外に出てはならないデータはサンドボックスに置かないよう求めています。エージェントは、読むことを許されたデータを自分の返答やツールの出力に入れられます。また、それぞれの制限は互いの代わりにならず、環境のホストを絞っても、許可したホストでエージェントが認証情報を使うことは止められません。キーの権限はこれらの設定では絞られないので、発行元のサービスで絞ります。\n\n見分け方: モデルの振る舞いはセキュリティの制御ではありません(a)。Vault の設定はキーの権限を絞りません(b)。limited のクラウドの環境では、許可したホストが web_search と web_fetch も制限します(c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks"
+  ],
+  "topics": [
+   "managed-agents-secure-deployment"
+  ]
+ },
+ {
+  "id": "dvp-sec-009",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "組織の managed settings で、permissions.deny に \"Read(./.env)\" を入れ、permissions.allow に承認済みのコマンドを並べ、model に claude-sonnet-5-5 を指定した。ところが、開発者が自分の ~/.claude/settings.json に allow ルールを足して、確認なしで動くコマンドを増やしている。--model で別のモデルを使う開発者もいる。Claude Code のドキュメントに沿った対応を2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "managed settings に allowManagedPermissionRulesOnly: true を加え、頼りにしている deny と ask のルールも managed settings に置く。",
+    "why": "ドキュメントによると、permissions.allow のような一覧は設定の範囲をまたいで統合されるので、開発者が項目を足せる。allowManagedPermissionRulesOnly で、権限のルールの出どころを managed settings だけにできる。"
+   },
+   {
+    "id": "b",
+    "text": "managed settings の model は固定の設定なので、--model が効いているのは設定の配布の失敗である。配布の仕組みを確かめ直し、すべての端末に設定を届け直す。",
+    "why": "ドキュメントによると、managed settings の model は既定値であって、固定ではない。--model や ANTHROPIC_MODEL で、そのセッションのモデルを選べる。"
+   },
+   {
+    "id": "c",
+    "text": "使えるモデルを制限するために、managed settings に availableModels を置く。managed settings の model は既定値であって、利用者の選択を固定するものではない。",
+    "why": "ドキュメントは、managed settings の model は既定値なので、選択を制限するには availableModels を配るよう案内している。"
+   },
+   {
+    "id": "d",
+    "text": "allow ルールの一覧は managed settings の値でつねに置き換えられるので、開発者が足した allow ルールは無視されているはずである。permissions.allow を書き直して配り直せばよい。",
+    "why": "ドキュメントによると、permissions.allow などの一覧は置き換えではなく統合される。開発者が足した項目も有効になる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Claude Code の managed settings のドキュメントによると、permissions.allow や allowedMcpServers のような一覧は、設定の範囲をまたいで統合されます。そのため、開発者は自分の設定で項目を足せます。権限のルールの出どころを managed settings だけにするには allowManagedPermissionRulesOnly を使い、頼りにしている deny と ask のルールも managed settings に移します。また、managed settings の model は既定値であって固定ではなく、--model や ANTHROPIC_MODEL でセッションのモデルを選べます。選べるモデルを制限するには availableModels を配ります。\n\n見分け方: managed settings の model は既定値なので、--model が効くのは配布の失敗ではありません(b)。一覧は置き換えではなく統合されるので、開発者の allow ルールも有効です(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/managed-settings",
+   "https://code.claude.com/docs/en/permissions"
+  ],
+  "topics": [
+   "claude-code-managed-settings",
+   "claude-code-permissions"
+  ]
  }
 ]

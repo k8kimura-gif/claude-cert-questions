@@ -405,5 +405,126 @@
   "topics": [
    "managed-agents-permission-policies"
   ]
+ },
+ {
+  "id": "dvp-agt-011",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Memory tool(memory_20250818)を使うサポートのエージェントを本番に出し、メモリは利用者ごとのディレクトリに保存している。監査のログに、Claude の tool_use で path が \"/memories/../../app/config/.env\" の view が記録されていた。ハンドラーは今、パスが /memories で始まるかどうかだけを確かめている。Memory tool のドキュメントに沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Memory tool は Anthropic が提供するツールなので、パスの検証は API の側で行われる。tool_use の path は API が実行の前に確かめており、/memories の外を指す要求は拒否されているはずなので、ログに残っていてもハンドラーを変える必要はない。",
+    "why": "Memory tool はクライアント側で動くツールで、Claude はファイル操作を要求するだけである。要求を実行するのはアプリケーションで、ドキュメントは安全策をアプリケーションの責任としている。"
+   },
+   {
+    "id": "b",
+    "text": "Claude は機微な情報をメモリに書くことを通常は拒否するので、.env の中身が漏れる心配は小さい。システムプロンプトに「/memories の外のパスは読まず、../ を含むパスは使わないこと」と書き足し、モデルの判断でディレクトリの外への要求を防ぐ。",
+    "why": "ドキュメントが「通常は拒否する」と書いているのは、機微な情報をメモリに書き込む場面のことである。ここで問題になっているのは、パスを辿ってメモリの外を読む要求である。ドキュメントは、すべてのコマンドのすべてのパスを実装の側で検証するよう求めている。"
+   },
+   {
+    "id": "c",
+    "text": "各コマンドのパスを正規の形に解決して、メモリのディレクトリの中に収まるかを確かめ、../ や ..\\ 、URL エンコードされた %2e%2e%2f のような並びを拒否する。拒否したことは、is_error: true を付けた tool_result で Claude に返す。",
+    "why": "Path traversal protection の節が挙げる安全策と、エラーの返し方(is_error: true の tool_result)に一致する。"
+   },
+   {
+    "id": "d",
+    "text": "/memories で始まるかの確認は今もできているので、それで十分である。加えて、view が返す文字数に上限を設ければ、仮にディレクトリの外のファイルを読まれても、漏れる量を小さく抑えられる。",
+    "why": "ログに残ったパスも /memories で始まっているので、接頭辞の確認だけでは防げない。view の文字数の上限は、ファイルの大きさを管理するための安全策として書かれており、ディレクトリの外を読まれることへの対策ではない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Memory tool のドキュメントによると、Memory tool はクライアント側で動きます。Claude がファイル操作を要求し、アプリケーションがそれを自分の保存先で実行します。Path traversal protection の節は、/memories/../../secrets.env のようなパスでメモリの外のファイルに届きうると警告しています。そのうえで、すべてのコマンドのすべてのパスを検証するよう求めています。挙げられている安全策は、パスが /memories で始まるかの確認、正規の形に解決して範囲内に収まるかの確認、../ や URL エンコードされた %2e%2e%2f の拒否などです。エラーは is_error: true の tool_result で返します。\n\n見分け方: パスの検証は API ではなくアプリケーションの責任です(a)。Claude が通常は拒否するのは、機微な情報を書き込むことです。プロンプトでモデルに任せても、パスの検証の代わりにはなりません(b)。ログに残ったパスは /memories で始まっているので、接頭辞の確認だけでは防げません(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool"
+  ],
+  "topics": [
+   "memory-tool"
+  ]
+ },
+ {
+  "id": "dvp-agt-012",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "対話型のエージェントの会話が長くなり、コンテキストウィンドウの上限に近づいている。このエージェントは preserved thinking に対応したモデルで動き、thinking ブロックを会話に送り返している。要件は次の3つである。(1) 要約を書いている間も、利用者との会話を止めない。(2) 直近の数ターンは、一語一句そのまま Claude に届ける。(3) 残したターンの thinking ブロックも保つ。Compaction overview の比較の表に沿った選び方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Compaction on demand を使い、Compaction that keeps recent turns と Compaction in the background を組み合わせる。残したターンの thinking は、Compaction and preserved thinking のページの条件を満たすようにして保つ。",
+    "why": "比較の表では、on demand は直近のターンをそのまま残せ、バックグラウンドで動き、条件を満たせば残したターンの thinking も保てる。3つの要件すべてに合う。"
+   },
+   {
+    "id": "b",
+    "text": "Compaction at a token threshold を使う。入力トークンが設定したしきい値に達したリクエストの中で API が自動で古いターンを要約するので、アプリケーションの側で要約のループを書かずに済み、会話を止めることもなく、残したターンの thinking ブロックもそのまま保たれる。",
+    "why": "比較の表では、しきい値による方式はバックグラウンドで動かず、しきい値に達したリクエストの中で動く。残して入れ直すターンの thinking も保てず、取り除く必要がある。"
+   },
+   {
+    "id": "c",
+    "text": "自前の要約の仕組みを作る。古いターンを自分で書いた要約のメッセージに置き換え、直近のターンと thinking ブロックはそのまま後ろに残す。自前で作れば、要約の内容も時機も自由に決められ、要約を書く間も別の処理で会話を続けられる。",
+    "why": "比較の表では、自前の要約で残したターンの thinking は、プレフィックスの検査を通らない。要件(3)を満たせない。"
+   },
+   {
+    "id": "d",
+    "text": "Context editing を使い、古いツールの結果と古い thinking ブロックを規則に従って消す。要約を書く処理がないので会話は止まらず、直近のターンもそのまま残る。",
+    "why": "Context editing は、要約せずに、規則に従って古いツールの結果や thinking ブロックを消す機能である。thinking ブロックを消すので、要件(3)に反する。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Compaction overview の比較の表によると、使える場面では on demand の方式が勧められています。on demand は、Compaction that keeps recent turns で直近のターンをそのまま残せます。Compaction in the background を使えば、要約を書く間も作業を続けられます。preserved thinking のモデルでも、Compaction and preserved thinking の条件を満たせば、残したターンの thinking が保たれます。\n\n見分け方: しきい値による方式は、しきい値に達したリクエストの中で動くので、バックグラウンドでは動きません。残したターンの thinking も保てません(b)。自前の要約では、残したターンの thinking がプレフィックスの検査を通りません(c)。Context editing は要約ではなく消去で、thinking ブロックを消してしまいます(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/compaction"
+  ],
+  "topics": [
+   "compaction"
+  ]
+ },
+ {
+  "id": "dvp-agt-013",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "TypeScript の Agent SDK で、Bash の呼び出しごとに利用者の承認を求める画面を canUseTool のコールバックで作った。permissionMode は default で、allowedTools には [\"Read\", \"Grep\", \"Bash\"] を指定している。ところが Bash のコマンドは承認の画面を出さずに実行され、起動時に CLAUDE_SDK_CAN_USE_TOOL_SHADOWED の警告が出ている。原因と対応として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "canUseTool は、bypassPermissions のモードのときにだけ呼ばれるコールバックである。permissionMode を default から bypassPermissions に変えれば、allowedTools の設定に関係なく、すべての Bash の呼び出しで承認の画面が出るようになる。",
+    "why": "bypassPermissions では、ほとんどの呼び出しが canUseTool より前に承認される。ドキュメントは、この組み合わせも同じ警告の対象として挙げている。"
+   },
+   {
+    "id": "b",
+    "text": "Bash を disallowedTools にも加える。deny ルールに一致した呼び出しは、拒否される前に canUseTool に送られるので、利用者がその場で承認できるようになる。",
+    "why": "deny ルールに一致した呼び出しは拒否され、canUseTool は呼ばれない。bypassPermissions のモードでも、フックが allow を返しても、拒否は変わらない。"
+   },
+   {
+    "id": "c",
+    "text": "permissionMode を dontAsk に変える。dontAsk では、確認が必要な呼び出しのたびに canUseTool が必ず呼ばれるようになるので、allowedTools に Bash が入っていても、すべての Bash の呼び出しで承認の画面が出るようになる。",
+    "why": "dontAsk では canUseTool の段階が飛ばされ、確認が必要な呼び出しは拒否される。承認の画面を出すことにはならない。"
+   },
+   {
+    "id": "d",
+    "text": "名前だけの \"Bash\" の項目が allow ルールとして働き、canUseTool より前の段階で呼び出しを承認している。allowedTools から \"Bash\" を外すか、Bash(ls *) のように、承認してよいコマンドだけを指定子付きで書く。",
+    "why": "権限の評価は、フック、deny ルール、ask ルール、権限モード、allow ルール、canUseTool の順に進む。名前だけの allowedTools の項目は、canUseTool に届く前に呼び出しを承認し、警告の原因になる。指定子付きの項目は警告の対象にならない。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Agent SDK の Configure permissions のページによると、権限の評価は、フック、deny ルール、ask ルール、権限モード、allow ルール、canUseTool の順に進みます。それより前の段階で決まった呼び出しは canUseTool に届きません。TypeScript SDK は、\"Read\" のような名前だけの allowedTools の項目と canUseTool を組み合わせると、CLAUDE_SDK_CAN_USE_TOOL_SHADOWED の警告を出します。対処として、その項目を allowedTools から外すよう案内しています。Bash(ls *) のような指定子付きの項目は警告の対象になりません。\n\n見分け方: bypassPermissions では、ほとんどの呼び出しが canUseTool の前に承認されます(a)。deny ルールに一致した呼び出しは canUseTool に送られず、拒否されます(b)。dontAsk では canUseTool の段階が飛ばされ、確認が必要な呼び出しは拒否されます(c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/permissions",
+   "https://code.claude.com/docs/en/agent-sdk/user-input"
+  ],
+  "topics": [
+   "agent-sdk-permissions"
+  ]
  }
 ]

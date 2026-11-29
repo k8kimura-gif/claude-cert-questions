@@ -559,9 +559,10 @@
    "managed settings に OTEL_EXPORTER_OTLP_ENDPOINT を設定すると、開発者が設定した信号ごとのエンドポイントは起動時に取り除かれ、1 つの信号だけ別の収集先に向けることはできなくなる",
    "エクスポーターの選択(OTEL_METRICS_EXPORTER など)は通常の優先順位に従うので、開発者の設定で信号をオフにできる。固定したいときは managed settings にも書く。リポジトリの設定でも、エクスポーターを none にして信号をオフにすることはできる",
    "主な指標は claude_code.session.count、claude_code.lines_of_code.count、claude_code.pull_request.count、claude_code.commit.count、claude_code.cost.usage(USD)、claude_code.token.usage、claude_code.code_edit_tool.decision、claude_code.active_time.total",
-   "プロンプトの本文の記録は既定でオフで、OTEL_LOG_USER_PROMPTS=1 で有効にする。ツールの引数(Bash のコマンドなど)は OTEL_LOG_TOOL_DETAILS=1 で記録する",
+   "プロンプトの本文の記録は既定でオフで、OTEL_LOG_USER_PROMPTS=1 で有効にする。応答の本文の OTEL_LOG_ASSISTANT_RESPONSES は、未設定なら OTEL_LOG_USER_PROMPTS の値に従う。ツールの引数(Bash のコマンド、MCP のサーバー名とツール名など)は OTEL_LOG_TOOL_DETAILS=1 で記録する。OTEL_LOG_RAW_API_BODIES は会話の履歴全体を含みうる本文を送り、これらの変数が明かす内容すべてに同意したことになる",
    "Claude Code は OTEL_* の環境変数を、Bash ツール、フック、MCP サーバーなど自分が起動するサブプロセスに渡さない",
-   "指標が届くかは、セッションの開始時に送られる claude_code.session.count で確かめる。届かないときは claude --debug-file <path> のログの [3P telemetry] のエラーを見る"
+   "指標が届くかは、セッションの開始時に送られる claude_code.session.count で確かめる。届かないときは claude --debug-file <path> のログの [3P telemetry] のエラーを見る",
+   "リポジトリの .claude/settings.json と .claude/settings.local.json にある OpenTelemetry の変数は無視されるので、リポジトリからテレメトリを有効にしたり、送り先や内容の記録を変えたりはできない"
   ],
   "sources": [
    {
@@ -573,7 +574,7 @@
     "title": "Manage costs effectively"
    }
   ],
-  "checked": "2026-11-23"
+  "checked": "2026-11-29"
  },
  {
   "id": "api-errors",
@@ -848,7 +849,9 @@
    "チケットなどを読み認証情報付きの bash を持つ場合は、1 つのことだけをするカスタムツールに置き換えるか、always_ask で呼び出しごとに承認する",
    "読む役割と動く役割を分ける(fetcher と writer)、狭いカスタムツールを 1 つだけ渡す、人の承認を求める、の 3 つの設計が示されている。同じセッションのエージェントはサンドボックスと Vault を共有するので、強い分離には別のセッションと環境を使う",
    "セッションとデプロイには予算を設ける。予算に達しても進行中のリクエストは完了しうるので、支出は上限を超えることがある。止めるには user.interrupt を送り、スケジュールのデプロイは一時停止する",
-   "Workload Identity Federation のルールを 1 つのワークスペースだけで有効にするか、1 つのワークスペースに限った API キーを使う"
+   "Workload Identity Federation のルールを 1 つのワークスペースだけで有効にするか、1 つのワークスペースに限った API キーを使う",
+   "Security risks and sandbox boundaries によると、Claude は本来プロンプトインジェクションに強いが、モデルの振る舞いはセキュリティの制御ではない。設定はリスクを下げるが無くさないので、外に出てはならないデータはサンドボックスに置かない。エージェントは読めるデータを自分の返答やツールの出力に入れられる",
+   "それぞれの制限は互いの代わりにならない。環境のホストを絞っても、許可したホストで認証情報を使うことは止められない。キーの権限はこれらの設定では絞られないので、発行元のサービスで絞る。limited のクラウドの環境では、許可したホストが web_search と web_fetch も制限する"
   ],
   "sources": [
    {
@@ -858,6 +861,10 @@
    {
     "url": "https://platform.claude.com/docs/en/managed-agents/vaults",
     "title": "Authenticate with vaults"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks",
+    "title": "Security risks and sandbox boundaries"
    }
   ],
   "checked": "2026-11-29"
@@ -1098,6 +1105,425 @@
    {
     "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
     "title": "LLM05:2025 Improper Output Handling"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "memory-tool",
+  "title": "Memory tool(会話をまたぐ記憶)",
+  "summary": "Memory tool は、Claude がメモリのファイルのディレクトリに情報を保存し、会話をまたいで読み出せるようにするツールです。必要な情報を最初にすべて読み込むのではなく、学んだことをファイルに記録して必要なときに読み戻すので、長時間のセッションでも作業中の文脈を絞れます。クライアント側で動くツールで、Claude はファイル操作を要求するだけで、アプリケーションが自分の保存先で実行し、結果を tool_result で返します。/memories はハンドラーが実際の保存先(利用者ごとのディレクトリやデータベースのキーなど)に対応させる接頭辞です。tools に {\"type\": \"memory_20250818\", \"name\": \"memory\"} を加えるだけで設定でき、view、create、str_replace、insert、delete、rename の各コマンドのハンドラーを実装します。",
+  "points": [
+   "name は memory でなければならず、Anthropic が提供するツールなので入力のスキーマは定義しない",
+   "tools にあると、作業の前にメモリのディレクトリを確認し、コンテキストのリセットに備えて進み具合を記録するよう求める指示を API が自動でシステムプロンプトに加える",
+   "ハンドラーは /memories の外のパスを拒否する。/memories で始まるかの確認、正規の形に解決して範囲内かの確認、../ や URL エンコードされた並び(%2e%2e%2f)の拒否",
+   "安全策はアプリケーションの責任: 機微な情報の除去、ファイルの大きさの上限、長く使われないファイルの削除",
+   "長時間のエージェントでは、コンパクションで文脈を小さく保ち、要約を経ても残すべき情報をメモリに残す併用が勧められている",
+   "複数セッションのパターン: 最初のセッションで進捗のログと機能のチェックリストを作り、以後は最初に読み、終わる前に更新する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+    "title": "Memory tool"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "compaction",
+  "title": "コンパクションと要約で失われる情報",
+  "summary": "Compaction overview によると、コンパクションは会話の古いターンを、Claude がサーバーで書いた要約に置き換える機能で、自前の要約コードは要りません。会話が長くなると応答の質が下がるため、長い会話やエージェントの作業をコンテキストウィンドウに収め、有効なコンテキストを小さく保ちます。方法は、アプリケーションが要求したときに要約する Compaction on demand、入力トークンが設定したしきい値に達したときに API が行う Compaction at a token threshold、自前の要約の 3 つで、使える場面では on demand が勧められています。記事 Effective context engineering for AI agents は、コンパクションを長い作業で一貫性を保つ最初の手段としつつ、何を残し何を捨てるかの選択が要で、削りすぎると後で重要になる細かな文脈を失うと注意しています。Memory tool のページは、長く動くエージェントではコンパクションとメモリを併用し、要約を経ても残すべき情報はメモリで保つよう勧めています。",
+  "points": [
+   "on demand はベータヘッダー compact-2026-09-04 とトップレベルの compaction パラメータを使う。返ってきた compaction ブロックは、signature を含めて返されたとおりに送り返す",
+   "既定の要約が後で必要な内容を落とすときは、instructions で独自の要約プロンプトを書ける(16,384 文字まで)。ドキュメントの例は「合意したすべての実体名とフィールド名を残す」のように、残すものを具体的に指定している",
+   "直近の数ターンを一語一句そのまま Claude に届けたいときは、Compaction that keeps recent turns を使う。要約は古いターンだけを対象にする",
+   "記事の勧め: 要約のプロンプトは複雑なエージェントの記録で調整する。まず再現率を最大にして関係する情報をすべて拾い、そのうえで余分な内容を除いて精度を上げる",
+   "Claude Code のコンパクションは、設計上の決定、未解決のバグ、実装の詳細を残し、重複したツール出力やメッセージを捨て、直近に参照した 5 つのファイルと合わせて作業を続ける",
+   "要約せずに、規則で古いツール結果や思考ブロックを消すのは Context editing",
+   "記事は、要約で会話の流れを保つ方法は、やり取りの多い作業に向くとしている",
+   "比較表では、on demand は Compaction in the background で会話を止めずに要約でき、Compaction and preserved thinking の条件を満たせば残したターンの thinking も保たれる。しきい値方式は閾値に達したリクエストの中で動き、残すターンの thinking は保てない。自前の要約では、残したターンの thinking がプレフィックスの検査を通らない"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+    "title": "Compaction overview"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand",
+    "title": "Compaction on demand"
+   },
+   {
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+    "title": "Effective context engineering for AI agents"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+    "title": "Memory tool"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "agent-sdk-permissions",
+  "title": "Agent SDK の権限の評価(allow ルール・権限モード・canUseTool・フック)",
+  "summary": "Agent SDK では、Claude がツールを呼ぶたびに、決まった順序で呼び出しを確かめます。Configure permissions のページによると、順序はフック、deny ルール、ask ルール、権限モード、allow ルール、canUseTool のコールバックです。それより前の段階で承認された呼び出しは canUseTool に届きません。そのため、allow ルール(allowedTools や settings.json)、acceptEdits、bypassPermissions で承認される呼び出しでは、canUseTool に置いた確認は黙って素通りされます。これらの呼び出しも確かめるには、それらにも実行される PreToolUse フックを使うよう案内されており、フックの deny は bypassPermissions でも効きます。deny ルールに一致した呼び出しは、bypassPermissions でも、フックが allow を返しても拒否されます。",
+  "points": [
+   "allowedTools は列挙したツールを事前に承認するだけで、使えるツールを絞らない。列挙していないツールも使え、承認が要る呼び出しは権限モードと canUseTool に進む",
+   "bypassPermissions では allowedTools が効かず、列挙していないツールの呼び出しも承認される。特定のツールを止めるには disallowedTools を使う",
+   "dontAsk は、確認が必要な呼び出しを canUseTool を呼ばずに拒否するモード。allowedTools、allow ルール、フックで承認された呼び出しは動く。headless のエージェントで確実に拒否したいとき向け",
+   "acceptEdits は、作業ディレクトリ(と追加したディレクトリ)の中の Edit、Write、NotebookEdit による編集と、mkdir、touch、rm、rmdir、mv、cp、sed のファイル操作を自動で承認する",
+   "フックが allow を返しても、deny ルールと ask ルールの段階は飛ばされない",
+   "TypeScript SDK は、canUseTool を bypassPermissions や名前だけの allowedTools の項目(例: \"Read\")と組み合わせると CLAUDE_SDK_CAN_USE_TOOL_SHADOWED の警告を出す。Bash(ls *) のような指定子付きの項目と acceptEdits では出ない",
+   "disallowedTools に Bash のように名前だけを書くと、ツールの定義がリクエストから除かれる。Bash(rm *) のように書くと、一致する呼び出しだけをすべての権限モードで拒否する"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+    "title": "Configure permissions"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "search-results",
+  "title": "検索結果ブロック(search_result)と引用",
+  "summary": "search_result ブロックを使うと、自前の検索(RAG)の結果を、Web 検索と同じように出典付きで Claude に引用させられます。Search results のドキュメントによると、Messages API では、search_result ブロックをツールの結果の中で返す方法と、user メッセージに直接入れる方法があります。各ブロックは source、title、content(text ブロックの配列)を持ち、citations を有効にすると、Claude は回答のうち資料に基づく部分に引用を付けます。特別なプロンプトは要りませんが、プロンプトが JSON だけを求めると、引用がほとんど付かないことがあります。社内の知識ベースの検索ツールが返した記事を、記事の ID と題名を付けて引用させる、といった使い方ができます。",
+  "points": [
+   "source には URL のほか、kb://article-1234 のような社内の識別子など、安定した任意の文字列を使える",
+   "引用は既定で無効で、citations.enabled を true にする。1 つのリクエストの検索結果は、すべて有効かすべて無効にそろえる(混ぜるとエラー)",
+   "引用できる最小の単位は text ブロック。Claude はブロックの一部ではなく全体を引用するので、細かく引用させたいときは内容を小さなブロックに分ける",
+   "search_result ブロックは user メッセージ(ツールの結果を含む)にしか置けず、assistant メッセージに入れると拒否される",
+   "tool_result の中に search_result を入れるときは、すべてのブロックを search_result にする。ほかの種類のブロックと混ぜると検証エラーになる",
+   "Managed Agents では、ツールの結果(user.custom_tool_result など)の中でだけ受け付けられる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/search-results",
+    "title": "Search results"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "cloud-platforms",
+  "title": "クラウドプラットフォーム経由の利用",
+  "summary": "Claude は、Anthropic の Claude API のほか、AWS、Google Cloud、Microsoft Azure のクラウドプラットフォーム経由でも使えます。Anthropic が運用するもの(Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Microsoft Foundry)と、パートナーが運用するもの(Claude Models on Google Cloud (Google managed)、Amazon Bedrock)があります。クラウド経由の利用は、その事業者の課金と IAM に統合され、認証も各事業者の仕組みで行います。機能の提供状況はプラットフォームごとに異なるため、各プラットフォームのページで対応と時期を確かめます。モデル ID もプラットフォームごとに Models overview の表に載っており、たとえば Amazon Bedrock では global.anthropic.claude-fable-5-2 のような形です。",
+  "points": [
+   "Claude Platform on AWS は Anthropic が運用し、Claude API(/v1/{endpoint})を AWS IAM(SigV4)か API キーの認証と AWS Marketplace の課金で提供する。リクエストと応答の形は Claude API と同じで、違うのはベース URL、認証、anthropic-workspace-id ヘッダー",
+   "FedRAMP High、IL4、IL5、HIPAA readiness が要る組織や、AWS を唯一のデータ処理者にしたい組織には Claude in Amazon Bedrock が勧められる。Claude Platform on AWS ではデータ処理者は Anthropic で、HIPAA readiness や fast mode は使えない",
+   "Claude Platform on AWS は Claude API とも Bedrock とも別の容量を使い、新しい組織は Start ティアから始まる",
+   "Amazon Bedrock(bedrock-mantle)は Claude API と同じ形の Messages API を提供するが、Files API と URL の source、サーバーツール(コード実行、web search、web fetch、advisor)、Agent Skills、MCP connector、programmatic tool calling、Message Batches などの API エンドポイント、Claude Managed Agents、サーバー側のフォールバック(fallbacks パラメータ)に対応しない。フォールバックにはクライアント側のフォールバックを使う",
+   "Claude Models on Google Cloud (Google managed) は、Files API、コード実行、web fetch、MCP connector、Message Batches API、Models API などに対応しない",
+   "Google managed の endpoint: global(推奨。容量のある任意のリージョン)、multi-region(\"us\" か \"eu\"。その地域内の任意のリージョン)、regional(指定したリージョンだけ)。multi-region と regional は global より 10% 高い。regional は Claude Sonnet 4.6 以前のモデルだけで、provisioned throughput には regional が必要",
+   "リクエストの大きさの上限は、Bedrock が 20 MB、Claude Models on Google Cloud (Google managed) が 30 MB",
+   "パートナーが運用するプラットフォームは、モデルの提供終了の日付を独自に決める"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/api/overview",
+    "title": "API overview"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "title": "Models overview"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock",
+    "title": "Claude in Amazon Bedrock (bedrock-mantle)"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed",
+    "title": "Claude Models on Google Cloud (Google managed)"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws",
+    "title": "Claude Platform on AWS"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "models-overview",
+  "title": "モデルの一覧、モデル ID と Models API",
+  "summary": "Claude のモデルは、モデル ID で指定します。すべてのモデル ID は固定のスナップショットを指し、4.6 世代以降の日付のない ID(claude-sonnet-4-6、claude-opus-5-5 など)も同じです。ある ID の重みや設定は更新されず、更新版は新しい ID で出ます。よくある誤解として、日付のない ID が最新版に向く別名だと思われがちですが、そうではありません。4.6 世代より前のモデルには、日付付きの ID(claude-sonnet-4-5-20250929 など)に加えて、同じマイナーバージョンの最新の日付付きスナップショットを指す別名(claude-sonnet-4-5 など)があり、ID と違って固定の保証はありません。モデルの能力と上限は、Models API でプログラムから取得できます。応答には、各モデルの max_input_tokens、max_tokens、capabilities オブジェクトが入ります。",
+  "points": [
+   "Models API の capabilities には、thinking の無効化を受け付けるか(thinking.types.disabled)、Web 検索とコード実行を受け付けるか(server_tools)などが入る",
+   "ID の重みは固定でも、ルーターや安全分類器などの提供基盤の更新で、観察される挙動にわずかな違いが出ることがある",
+   "Amazon Bedrock では anthropic.claude-... の形式など、プラットフォームごとに ID の形式が違う",
+   "各モデル ID には、それぞれ提供終了の予定がある",
+   "すべての現行モデルが、テキストと画像の入力、テキストの出力、多言語、ビジョン、ツール使用に対応する",
+   "各モデルの line フィールドは系統を示す(Claude Opus 4.5 と 4.6 はどちらも opus)。系統は id から推測せずに line を読む。系統が追加されうるので値の集合を固定とみなさない。どの系統にも属さないモデルでは null",
+   "capabilities の thinking.types.disabled は thinking: {type: \"disabled\"} を受け付けるかを示し、supported が false のモデルは 400 エラーで拒否する。true でも、effort の値など別の理由で拒否されることがある"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "title": "Models overview"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+    "title": "Model IDs and versioning"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "handle-tool-calls",
+  "title": "ツール呼び出しの処理(tool_result とエラー)",
+  "summary": "Claude がクライアントツールを呼び出すと、応答の stop_reason が tool_use になり、id、name、input を持つ tool_use ブロックが入ります。アプリケーションは各ツールを実行し、次のリクエストで、それまでのメッセージに応答の content をそのまま assistant メッセージとして加え、続けて user メッセージに tool_use ブロックごとの tool_result ブロックを入れます。tool_result には、対応する呼び出しを示す tool_use_id、結果の content(文字列か、text、image、document などのブロックの配列)、失敗を示す is_error を指定します。結果は直前の tool_use の直後に置き、間に別のメッセージを挟めません。また、結果を入れる user メッセージでは、tool_result ブロックをテキストより前に置きます。Claude の API には tool や function のような専用のロールはなく、ツールの結果は user メッセージの中で返します。",
+  "points": [
+   "ツールが失敗したときも、tool_result に is_error: true を付けて返す。Claude は再試行するか、利用者に事情を伝えられる。再試行の回数には上限を設ける",
+   "エラーメッセージは \"failed\" のような汎用の文言ではなく、何が起きたか、次に何を試すべきかを書く",
+   "必須パラメータの欠落などの不正な呼び出しは、説明が足りないことが多い。開発中は description を詳しくして試し直す。strict: true を使うと不正な入力そのものをなくせる",
+   "サーバーツールのエラーには is_error を返さない。エラーは API がツールの結果ブロックの中で返す",
+   "ツールの結果には外部の信頼できない内容が入りうる(間接的なプロンプトインジェクション)。そうした内容はシステムプロンプトではなく tool_result の中に置く",
+   "SDK の tool runner を使うと、ツールの実行と結果の送信を自動で行える"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+    "title": "Handle tool calls"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+    "title": "How tool use works"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "agent-evals-by-type",
+  "title": "エージェントの種類ごとの評価と採点器の種類",
+  "summary": "Anthropic の記事 Demystifying evals for AI agents によると、エージェントの評価は通常、コードによる採点器、モデルによる採点器、人による採点器の 3 種類を組み合わせ、それぞれがトランスクリプトか成果(試行の終わりの環境の最終状態)の一部を評価します。コードによる採点器は速く安価で客観的で再現でき、デバッグしやすい一方、期待するパターンに完全には一致しない妥当な変化に弱く、細かな違いを捉えにくいです。モデルによる採点器は柔軟で規模を広げられ、細かな違いや自由形式の出力を扱えますが、非決定的でコードより高価で、精度のために人の採点者との較正が要ります。人による採点器は最も質が高い一方、高価で遅いです。記事は、コーディング、会話、調査、コンピューター操作の各エージェントの評価の進め方を示しています。",
+  "points": [
+   "タスクごとの得点の付け方には、重み付け(採点器の合計が閾値に達する)、二値(すべての採点器が合格)、その混合がある",
+   "コーディング: 決定的な採点器が自然(コードが動き、テストが通るか)。合否のテストに加えてトランスクリプトも採点するとよい。実際にはユニットテストと、全体のコード品質を見る LLM のルーブリックが中心",
+   "会話: やり取りの質そのものが評価の対象で、多くの場合、利用者を模擬する 2 つ目の LLM が要る。成功は多次元(チケットが解決したか、10 ターン未満か、口調が適切か)。正しい解が複数ありうるので、通常はモデルによる採点で伝え方の質と目標の達成を見る",
+   "調査: 品質は課題に照らしてしか判断できず、専門家の意見が割れる、参照する内容が変わって正解が動く、といった難しさがある。根拠の検査、網羅の検査、情報源の質の検査を組み合わせ、客観的な正解がある質問には完全一致を使う。LLM のルーブリックは専門家の判断で頻繁に較正する",
+   "コンピューター操作: 実際の環境かサンドボックスで動かし、意図した成果を達成したかを確かめる。WebArena は、確認ページの表示ではなく、注文が実際に行われたかをバックエンドの状態で確かめる",
+   "ブラウザのエージェントは、トークン効率とレイテンシの釣り合いが要る。DOM による操作は速いがトークンを多く使い、スクリーンショットは遅いがトークン効率が良い(Wikipedia の要約は DOM、Amazon での商品探しは画面)。Claude for Chrome では、文脈ごとに適切な手段を選べているかを評価した",
+   "記事の評価の例では、採点器に加えて、ターン数、ツール呼び出しの数、合計トークン数、最初のトークンまでの時間、出力の速度などの指標も記録している"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "title": "Demystifying evals for AI agents"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "success-criteria-evals",
+  "title": "成功の基準と評価(eval)の作り方",
+  "summary": "LLM を使うアプリケーションの開発は、成功の基準を明確に定め、それに照らして性能を測る評価を設計することから始まります。公式ドキュメントのプロンプトエンジニアリングの概要は、プロンプトを改良する前提として、成功の基準、それを経験的に試す方法、改良する最初のプロンプトの 3 つを挙げています。良い成功の基準は、具体的(Specific)、測定できる(Measurable)、達成できる(Achievable)、用途に関連する(Relevant)ものです。例として「感情の分類がうまくできること」は悪い基準で、「多様な 10,000 件の投稿からなる held-out のテストセットで F1 スコア 0.85 以上」が良い基準とされています。多くの用途では、品質、一貫性、遅延、費用など、複数の観点で評価する必要があります。",
+  "points": [
+   "評価の設計の原則 1: 課題に即す。実際の入力の分布を反映させ、境界事例を忘れない",
+   "境界事例の例: 関係のない、または存在しない入力、長すぎる入力、(チャットでは)質の悪い・有害な・無関係な入力、人でも判断が分かれる曖昧な事例",
+   "原則 2: できる限り自動で採点できる形にする(多肢選択、文字列の一致、コードによる採点、LLM による採点)",
+   "原則 3: 質より量を優先する。人が採点する少数の質の高い問題より、自動採点のやや粗い多数の問題がよい",
+   "テストケースを手で何百件も書くのは難しいため、基本の事例から Claude に追加の事例を作らせられる",
+   "定量的な方法の例として、基準のモデルや以前の版と性能を比べる A/B テストが挙げられている",
+   "「安全性」のような曖昧に見える話題も定量化できる。悪い例は「安全な出力」、良い例は「10,000 回の試行のうち、コンテンツフィルタが有害性(toxicity)を指摘した出力が 0.1% 未満」",
+   "よく使う基準の例(網羅ではない): タスクの忠実度、一貫性、関連性と一貫した構成(relevance and coherence)、トーンとスタイル、プライバシーの保護、文脈の活用、レイテンシ、価格"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "title": "Define success criteria and build evaluations"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview",
+    "title": "Prompt engineering overview"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "token-counting",
+  "title": "トークンカウント",
+  "summary": "トークンカウントのエンドポイント(/v1/messages/count_tokens)は、メッセージを送る前に入力トークン数を調べる機能です。メッセージの作成と同じ構造の入力(システムプロンプト、ツール、画像、PDF を含む)を受け取り、入力トークンの合計を返します。レート制限や費用の管理、モデルの振り分け、プロンプトの長さの調整に使えます。返る値は推定で、実際の入力トークン数とわずかに異なることがあります。利用は無料ですが、利用ティアに応じた 1 分あたりのリクエスト数の制限があり、メッセージの作成とは別の独立した制限として数えられます。Claude 4.7 以降のモデルは新しいトークナイザーを使うため、同じ文章でおよそ 30% 多くなります。そのため、以前のモデルで測った数を使い回さず、使う予定のモデルで数え直すよう勧められています。",
+  "points": [
+   "Web 検索などのサーバーツール(advisor tool を除く)、MCP connector、url や file を source にした image / document ブロックは invalid_request_error になる。画像と PDF は base64 で送れば数えられる",
+   "システムが自動で加えるトークンが含まれることがあるが、その分は課金されない",
+   "トークンカウントはプロンプトキャッシュの処理を使わない。cache_control を含めることはできるが、キャッシュが働くのは実際のメッセージ作成のときだけ",
+   "サーバーツールや MCP を使うリクエストのトークン数は、Messages API の応答の usage で分かる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+    "title": "Token counting"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "parallel-tool-use",
+  "title": "並列ツール呼び出し",
+  "summary": "Claude は既定で、1 回の応答で複数のツールを呼び出すことがあります。そのとき、1 つの assistant メッセージに複数の tool_use ブロックが入ります。どの順番で実行するかは API が決めるものではなく、アプリケーションが選びます。独立した読み取り専用の操作は並行して実行すると速く、副作用や共有の状態、順序の依存があるツールは順に実行するほうがよい場合があります。どちらの方法でも、tool_use ブロックごとに tool_result を 1 つずつ、tool_use_id で対応付けて、次の 1 つの user メッセージにまとめて返します。結果を別々の user メッセージに分けて返すと、Claude に並列呼び出しを避けることを「教えて」しまい、並列呼び出しが起きなくなる最大の原因になります。",
+  "points": [
+   "並列呼び出しを止めるには、tool_choice オブジェクトの中に disable_parallel_tool_use: true を指定する(トップレベルのパラメータではない)",
+   "tool_choice が auto のとき disable_parallel_tool_use: true にすると、1 回の応答で呼び出すツールは最大 1 つになる。any や tool のとき(これらを受け付けるモデルの場合)は、ちょうど 1 つになる",
+   "実行しなかった呼び出し(逐次に実行して前の呼び出しが失敗した場合など)にも、is_error: true と短い説明を付けた tool_result を返す",
+   "順序の依存があるときは、逐次に実行して最初の失敗で止める方法が妥当とされる。依存する呼び出しが同時に出るのを減らすには、独立した呼び出しだけをまとめるようシステムプロンプトで指示する",
+   "computer use と browser use のまとめた操作は、出てきた順に実行し、最初の失敗で止める必要がある"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use",
+    "title": "Parallel tool use"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+    "title": "Handle tool calls"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-permissions",
+  "title": "Claude Code の権限ルール、設定ファイルとサンドボックス",
+  "summary": "Claude Code では、どのツールを確認なしで使えるか、どれを使えないかを権限ルールで指定します。ルールには allow(確認なしで使える)、ask(使う前に確認する)、deny(使えない)の 3 種類があり、deny、ask、allow の順に評価されて最初に一致したものが結果になります。より具体的な allow ルールでも、一致する deny ルールの例外にはできません。ルールは settings.json の permissions に書き、/permissions の画面でも確認や追加ができます。権限ルールはモデルではなく Claude Code が強制するもので、プロンプトや CLAUDE.md の指示ではルールは変わりません。Read と Edit の拒否ルールは、組み込みのファイルツールと、Claude Code が解析できるリダイレクトや cat、sed などのファイルコマンドに適用されますが、ファイルを名指ししないコマンドや、Python や Node のスクリプトのように間接的に読み書きするサブプロセスには適用されません。OS のレベルで強制するには Bash のサンドボックスを有効にし、権限とサンドボックスを補い合う層として両方を使います。",
+  "points": [
+   "ルールの例: \"Bash(npm run test *)\" を allow に、\"Read(./.env)\" を deny に書く。Edit ルールはファイルを編集するすべての組み込みツールに適用される",
+   "Bash のようにツール名だけの deny ルールは、そのツールを Claude のコンテキストから取り除く。Bash(rm *) のようにパターンを付けると、一致する呼び出しだけを止める",
+   "Read の拒否ルールは同じパスへの Edit と Write も止める。NotebookEdit は対象外なので、どのツールにも変えさせないパスには Edit の拒否ルールを加える",
+   "設定ファイルは、ユーザー(~/.claude/settings.json)、共有のプロジェクト(.claude/settings.json)、個人のプロジェクト(.claude/settings.local.json)、組織の管理設定。優先順位は高い順に、管理設定、コマンドライン、個人のプロジェクト、共有のプロジェクト、ユーザー",
+   ".claude/settings.json をコミットすると、リポジトリを取得した全員が同じ権限、フック、プラグインの設定を使う。権限の確認で \"Yes, and don't ask again\" を選ぶと、allow ルールが .claude/settings.local.json に保存される",
+   "サンドボックスは、シェルコマンド(Bash、PowerShell、Monitor)とその子プロセスのファイルシステムとネットワークへのアクセスを OS のレベルで制限する。既定では無効で、/sandbox か sandbox.enabled で有効にする。既定の書き込み先は作業ディレクトリ、利用者ごとの一時ディレクトリ、追加したディレクトリで、ネットワークは許可したドメインを確かめるプロキシを通る(許可ドメインは最初は空)",
+   "サンドボックスの制限は、プロンプトインジェクションが Claude の判断を回避しても適用される。Claude のファイルツール、MCP サーバー、フックはサンドボックスの外で動く",
+   "Manual モードでは、Bash コマンドやファイルの変更は承認を求める。読み取り専用の操作は作業ディレクトリの中なら承認不要"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/permissions",
+    "title": "Configure permissions"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/settings",
+    "title": "Settings files and precedence"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/sandboxing",
+    "title": "Configure the sandboxed Bash tool"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-plugins",
+  "title": "Claude Code のプラグイン",
+  "summary": "Claude Code のプラグインは、スキル、エージェント(サブエージェント)、フック、MCP サーバーなどの部品を入れたディレクトリで、Claude Code が 1 つの単位としてインストールして読み込みます。多くのプラグインはマーケットプレイス(プラグインの一覧と取得先をまとめたカタログ)から入れますが、受け取ったフォルダから読み込んだり、自分で作ったりもできます。スキルやサブエージェント、フック、MCP サーバーはプラグインなしでも単独で使えます。公式ドキュメントは、複数の部品を 1 つの単位にまとめたいときにプラグインを使うとしています。他の人が作った構成を 1 つのコマンドで入れてマーケットプレイスから更新を受けるとき、自分の構成をチームに渡す、多くのプロジェクトに入れる、版を付けて公開するときに向きます。マニフェストは .claude-plugin/plugin.json に置きます。",
+  "points": [
+   "plugin.json で必須なのは name だけ。version、description、author、dependencies などを任意で書ける。知らない最上位のフィールドは取り除かれる",
+   "version を設定すると、変更するまで利用者はその版に固定される(command ソースのプラグインなど、固定されない例外がある)",
+   "dependencies は、このプラグインが動くために有効でなければならないプラグインの一覧。\"name\"、\"name@marketplace\"、オブジェクトの形で書ける",
+   "インストールのスコープは user(この端末のすべてのプロジェクト)、project(コミットした .claude/settings.json で、リポジトリの全員に有効)、local(自分とこのリポジトリだけ)",
+   "有効なプラグインは、使わないセッションでもスキルなどの名前と説明がコンテキストに入り、MCP サーバーやフックも動く",
+   "プラグインの実行は利用者の権限で行われる",
+   "project スコープの項目は、コミットすると共同作業者に対して有効になるが、各自のマシンには取得されない。各自がクローンごとに claude plugin install <name>@<marketplace> --scope project を実行する",
+   "project の .claude/settings.json でだけ有効にしたプラグインは、手元にインストールするまでセッションの開始時に読み込まれない。マーケットプレイスが手元にあれば、/plugin の Errors タブに isn't installed here で終わる行が出る"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/plugins",
+    "title": "Plugins overview"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/plugins-reference",
+    "title": "Plugin manifest reference"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/plugins/install",
+    "title": "Install and manage plugins"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/plugins/loading",
+    "title": "Plugin loading reference"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "sonnet-5-5-migration",
+  "title": "Claude Sonnet 5.5 への移行",
+  "summary": "Claude Sonnet 5.5 の移行ガイド(Claude Sonnet 5.5 migration guide)は、以前の Sonnet モデルや Claude Haiku 4.5 から Messages API のコードを移すときの変更点を、移行元のモデルごとのチェックリストにまとめています。上の群から順に進め、自分の移行元のモデルを名指す群で止めます。どの移行元にも共通するのは、モデル ID を日付のない claude-sonnet-5-5 に替えること、content のブロックを type で読み thinking ブロックをそのまま送り返すこと、強制のツール指定を auto と strict のツールに置き換えること、会話を追記だけにすること、拒否を処理してフォールバックを設定すること、effort の調整をやり直して費用の基準を取り直すことなどです。Claude Sonnet 5.5 は、tool_choice の type が any や tool のリクエストを 400 エラーで拒否します。",
+  "points": [
+   "強制のツール指定(tool_choice の any と tool)は、トークンカウントのエンドポイントでも 400 エラーになる。代わりに tool_choice: {\"type\": \"auto\"} を送り、ツールを strict: true にする。auto では Claude がツールを呼ばずに答えることもあるので、いつ使うかをプロンプトに書く",
+   "strict tool use は JSON Schema の一部に対応し、すべてのオブジェクトに additionalProperties: false が必要",
+   "thinking ブロックはモデルと会話に結び付く。読めないモデルの thinking ブロックは API が取り除き、リクエストは 200 で返り、取り除いた分は課金されない。プレフィックスの検査を通すため、会話は追記だけにする",
+   "Claude Sonnet 5.5 は Claude Sonnet 5 より多くの分野で拒否し、stop_reason: \"refusal\" の stop_details に cyber、bio、frontier_llm、reasoning_extraction、general_harms などの分類が入りうる",
+   "キャッシュできるプロンプトの最小の長さは 512 トークンで、Claude Sonnet 5、Sonnet 4.6、Sonnet 4.5 の 1,024 トークンから下がった",
+   "effort は low、medium、high、xhigh、max の 5 段階で、Claude API の既定は high。段階は較正し直されているので、移行したら effort の調整をやり直す",
+   "Claude Sonnet 4.6 以前から移る場合は、thinking フィールドのないリクエストでも思考が動くので max_tokens を見直し、temperature、top_p、top_k を外し、トークン数を数え直す"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide",
+    "title": "Claude Sonnet 5.5 migration guide"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-managed-settings",
+  "title": "Claude Code の managed settings の配布と効き方",
+  "summary": "managed settings は、組織がすべての開発者の端末に配る Claude Code の設定です。Deploy managed settings のページによると、Claude Code は managed settings をほかのすべての階層より上に適用し、ユーザー、プロジェクト、ローカル、--settings の値では上書きできません(より厳しい値が下の階層から効く、セキュリティに関わる少数の例外があります)。いちばん手早い配り方は、settings.json と同じ形の managed-settings.json を OS ごとのシステムのディレクトリに置くことで、MDM や claude.ai の管理画面からの server-managed settings でも配れます。ただし、managed settings が固定しないものもあります。permissions.allow のような一覧は統合され、model は既定値にとどまります。",
+  "points": [
+   "ドキュメントの例は、permissions.deny で .env と secrets の読み取りを止め、permissions.disableBypassPermissionsMode を \"disable\" にし、allowManagedPermissionRulesOnly: true で権限のルールの出どころを managed settings だけにしている",
+   "permissions.allow や allowedMcpServers のような一覧には、開発者が項目を足せる。対応する allowManaged*Only のキーがあれば一緒に配る。allowManagedPermissionRulesOnly を使うときは、頼りにする deny と ask のルールも managed settings に移す",
+   "managed settings の model は既定値で、固定ではない。--model や ANTHROPIC_MODEL でそのセッションのモデルを選べるので、選択を制限するには availableModels を配る",
+   "端末の管理者権限を持つ開発者は managed の設定元そのものを編集できる。MDM の仕組みで定期的に配り直せる",
+   "managed settings が縛るのは Claude Code だけで、ほかのツールから API を直接呼ぶ利用は対象外",
+   "設定が効いているかは、その端末の /status でどの managed の設定元が選ばれたかを確かめ、claude doctor で取り除かれた項目を調べる"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/managed-settings",
+    "title": "Deploy managed settings"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/permissions",
+    "title": "Configure permissions"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-llm-gateway",
+  "title": "Claude Code と LLM ゲートウェイ",
+  "summary": "LLM ゲートウェイは、Claude Code とモデルのプロバイダーの間に置く組織のインフラです。Claude Code のドキュメント(Other LLM gateways)によると、ゲートウェイを使うと、資格情報(プロバイダーのキーはゲートウェイの側に置き、開発者はゲートウェイの資格情報を持つ)、利用の追跡(開発者やチームへの帰属)、費用の制御(予算とレート制限)、監査のログ、プロバイダーの切り替えを 1 か所で管理できます。一方で、Claude Code は版ごとに機能を足すので、新しい機能を転送しないゲートウェイでは対応する機能が壊れ、ゲートウェイの製品を更新し続ける必要があります。Anthropic は第三者のゲートウェイ製品を推奨、保守、監査しません。",
+  "points": [
+   "導入の手順: ゲートウェイを置いてプロバイダーの資格情報を持たせる。開発者ごとにゲートウェイの資格情報を発行する(利用が開発者に帰属し、退職のときは 1 つを取り消せば済む)。managed settings と秘密情報の配布の仕組みでベース URL と資格情報の両方を配る。各開発者に Claude Code で設定を確かめてもらう",
+   "ゲートウェイだけを行き先にするには、managed settings で allowedProviders を [\"customEndpoint\"] にし、ゲートウェイの ANTHROPIC_BASE_URL を同じファイルの env に置く。Anthropic への直接の接続や開発者自身のプロキシは拒否される(Claude Code v2.1.285 以降)",
+   "ANTHROPIC_BASE_URL だけを設定しても、サブスクリプションは置き換わらない。保存された claude.ai のログインが有効な資格情報のまま残り、その上限と課金が適用される",
+   "ゲートウェイの資格情報の変数か apiKeyHelper が有効な間は、その資格情報がサブスクリプションのログインの代わりに送られ、サブスクリプションの上限は適用されない。利用は、ゲートウェイが転送する資格情報の持ち主にトークン単位で課金される",
+   "プロバイダーを開発者の端末を変えずに切り替えるには、ゲートウェイが上流にかかわらず Anthropic 形式のエンドポイントを 1 つ公開している必要がある"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/llm-gateway",
+    "title": "Other LLM gateways"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-plugins-org",
+  "title": "組織での Claude Code のプラグインの管理",
+  "summary": "組織は managed settings で、Claude Code がすべての端末でどのプラグインを入れ、どれを許すかを決められます。Manage Claude Code plugins for your organization のページによると、利用者はこれらの設定を上書きできず、配り方は claude.ai の管理画面からの server-managed settings か、MDM や managed-settings.json による endpoint-managed settings です。全端末に入れるには、extraKnownMarketplaces でマーケットプレイスを登録し、enabledPlugins で入れて有効にするプラグインを plugin-name@marketplace-name の形で指定します。利用者が自分で入れられるものを制限するには、許可の一覧 strictKnownMarketplaces と禁止の一覧 blockedMarketplaces を使います。",
+  "points": [
+   "strictKnownMarketplaces と blockedMarketplaces は、プラグインが来るマーケットプレイスの取得先(git のリポジトリ、URL、ローカルのパス)に一致させる。マーケットプレイスの中のプラグインの項目には一致しない",
+   "許可したマーケットプレイスの中の 1 つのプラグインを止めるには、managed の enabledPlugins でそのプラグインを false にする。すべての範囲で止まり、マーケットプレイスの一覧からも隠れる",
+   "許可の一覧は --plugin-dir を対象にしない。disableSideloadFlags が --plugin-dir、--plugin-url、Agent SDK の plugins オプションなどを起動時に拒否する",
+   "一覧は、マーケットプレイスの追加、インストール、更新のたびと、セッションの開始時に適用される。取得先が一覧に合わなくなったインストール済みのプラグインは読み込まれない",
+   "github と git の項目は repo か url、ref、path がすべて一致する必要がある。ref のない項目は ref: \"main\" の取得先に一致しない。複数の URL で取得できるときは hostPattern の項目が勧められる",
+   "リポジトリの .claude/settings.json の extraKnownMarketplaces は、利用者が信頼したフォルダーでだけ適用され、信頼していないフォルダーでは何も表示されずに無視される",
+   "監査には、OpenTelemetry の claude_code.plugin_installed と claude_code.plugin_loaded のイベントを使う。第三者のプラグインとマーケットプレイスの名前は、OTEL_LOG_TOOL_DETAILS=1 でない限り伏せられるか省かれる"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/plugins/org",
+    "title": "Manage Claude Code plugins for your organization"
    }
   ],
   "checked": "2026-11-29"

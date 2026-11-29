@@ -489,5 +489,171 @@
    "citations",
    "reduce-hallucinations"
   ]
+ },
+ {
+  "id": "dvp-int-013",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "請求書から項目を抜き出すパイプラインが、Claude Sonnet 5 で tool_choice: {\"type\": \"tool\", \"name\": \"record_invoice\"} を指定し、必ずツールの入力として JSON を返させている。モデル ID を claude-sonnet-5-5 に替えたところ、すべてのリクエストが 400 エラーになった。Claude Sonnet 5.5 の移行ガイドに沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "tool_choice を {\"type\": \"any\"} に変える。特定のツールの名前を指定しなければ Claude Sonnet 5.5 でも受け付けられ、定義したツールが record_invoice の 1 つしかないなら、結局は毎回同じツールが呼ばれるので、出力の形も変わらない。",
+    "why": "移行ガイドによると、Claude Sonnet 5.5 は tool_choice の type が any の場合も tool の場合も、400 エラーで拒否する。"
+   },
+   {
+    "id": "b",
+    "text": "tool_choice を {\"type\": \"auto\"} にし、ツールに strict: true を付けて、入力がスキーマに合うようにする。Claude はツールを呼ばずに答えることもできるので、いつツールを使うかをプロンプトに書く。",
+    "why": "移行ガイドの「Forced tool use is not supported」の節が示す置き換えの方法と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "強制のツール指定を有効にするベータヘッダーを付けて、同じ tool_choice のまま送り直す。移行の間は、トークン数の見積もりも同じ tool_choice の設定のまま、count_tokens のエンドポイントで行って、以前のモデルの値と比べる。",
+    "why": "移行ガイドは、強制のツール指定を有効にするヘッダーを示していない。トークンカウントのエンドポイントでも、同じ tool_choice は 400 エラーになると書かれている。"
+   },
+   {
+    "id": "d",
+    "text": "移行をやめて Claude Sonnet 5 に戻す。Claude Sonnet 5.5 は強制のツール指定に対応しないので、ツールの入力として JSON を確実に抜き出す処理は、移行の対象から外して、強制の指定を受け付ける以前のモデルに残すしかない。",
+    "why": "移行ガイドは、強制のツール指定の代わりに、auto と strict のツールを組み合わせる方法を示している。以前のモデルに残す必要はない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Claude Sonnet 5.5 の移行ガイドによると、Claude Sonnet 5.5 は tool_choice の type が any の場合も tool の場合も、400 エラーで拒否します。トークンカウントのエンドポイントでも同じです。代わりに tool_choice: {\"type\": \"auto\"} を送り、ツールを strict: true にして、入力がスキーマに合うようにします。auto では Claude がツールを呼ばずに答えることもあるため、いつツールを使うかをプロンプトに書くよう案内されています。strict tool use は JSON Schema の一部に対応し、すべてのオブジェクトに additionalProperties: false が必要です。\n\n見分け方: any も tool と同じく拒否されます(a)。強制の指定を有効にするヘッダーは示されておらず、count_tokens でも拒否されます(c)。auto と strict のツールで置き換えられるので、以前のモデルに残す必要はありません(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide"
+  ],
+  "topics": [
+   "sonnet-5-5-migration"
+  ]
+ },
+ {
+  "id": "dvp-int-014",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude API で動くサービスが、fallbacks: \"default\" によるサーバー側のフォールバック、web search ツール、夜間の Message Batches API を使っている。Claude API の障害に備えて、予備の経路として Claude in Amazon Bedrock(bedrock-mantle)を用意する。ドキュメントに載っているプラットフォームごとの機能の対応に照らして、適切な設計はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "bedrock-mantle は Claude API と同じ形の Messages API を提供するので、リクエストの本文はそのままにして、ベース URL と認証だけを切り替える。フォールバックも web search もバッチも、同じ設定のまま動く。",
+    "why": "リクエストの形は同じでも、Bedrock のページの Features not supported には、サーバー側のフォールバック、web search などのサーバーツール、Message Batches が挙がっている。"
+   },
+   {
+    "id": "b",
+    "text": "Bedrock の経路では、fallbacks はそのまま残し、web search と Message Batches を使う部分だけを外す。サーバー側のフォールバックは Messages API の機能なので、Bedrock でも同じように動く。",
+    "why": "Bedrock のページは、サーバー側のフォールバック(fallbacks パラメータ)を対応しない機能に挙げ、代わりにクライアント側のフォールバックを使うよう案内している。"
+   },
+   {
+    "id": "c",
+    "text": "Bedrock の経路では fallbacks を外し、クライアント側のフォールバックを使う。web search に頼る機能は縮退させる。Message Batches は Bedrock では使えないので、夜間の処理は別に扱う。",
+    "why": "Bedrock のページの Features not supported(サーバー側のフォールバック、サーバーツール、Message Batches)と、そこに示された代わりの方法に合う。"
+   },
+   {
+    "id": "d",
+    "text": "Bedrock の経路では、web search を使う機能を web fetch ツールに置き換えて、同じ情報を集めさせる。フォールバックとバッチは、Claude API の経路と同じ設定のまま使える。",
+    "why": "Bedrock のページは、web fetch も web search と同じく対応しないサーバーツールに挙げている。フォールバックとバッチも対応しない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Claude in Amazon Bedrock(bedrock-mantle)のページは、Claude API と同じ形の Messages API を AWS の基盤で提供すると説明しています。一方で、Features not supported の節には、サーバーツール(コード実行、web search、web fetch、advisor)、Message Batches などの API エンドポイント、サーバー側のフォールバック(fallbacks パラメータ)が挙がっています。サーバー側のフォールバックの代わりには、クライアント側のフォールバックを使うよう案内されています。予備の経路は、この機能の差を前提に作ります。\n\n見分け方: リクエストの形が同じでも、対応する機能は同じではありません(a)。fallbacks パラメータは Bedrock では対応していません(b)。web fetch も対応しないサーバーツールで、フォールバックとバッチも使えません(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock",
+   "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+  ],
+  "topics": [
+   "cloud-platforms",
+   "refusals-and-fallback"
+  ]
+ },
+ {
+  "id": "dvp-int-015",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Build ティアの組織が、毎晩 120 万件の分類のリクエストを Message Batches API で処理したい。1 つのバッチを 100,000 件以下にして 12 個のバッチに分け、夜の始めにすべてを一度に作成したところ、一部のバッチの作成がレート制限のエラーで失敗した。Rate limits のドキュメントに照らした原因と対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "処理キューに同時に置ける batch request の数の上限(Build ティアは 300,000)に当たった。各リクエストは処理が終わるまでキューに数えられるので、キューの空きに合わせて、バッチを順に作成する。",
+    "why": "Message Batches API のレート制限の表の「処理キューにある batch request の上限」と、その数え方の説明に合う。"
+   },
+   {
+    "id": "b",
+    "text": "モデルごとに設けられたバッチの制限に当たった。Message Batches API のレート制限はモデルごとに別なので、12 個のバッチを 3 つのモデルに振り分けて作成すれば、全体として同時に処理できる量が増え、夜のうちに終わる。",
+    "why": "ドキュメントによると、Message Batches API のレート制限はすべてのモデルで共有される。モデルを分けても上限は増えない。"
+   },
+   {
+    "id": "c",
+    "text": "ランプ制限に当たった。夜の始めに急に利用を増やしたことが原因なので、retry-after の秒数だけ待ち、そのあとは 1 分に最大 1 ステップずつ、バッチの作成の量を増やしていく。",
+    "why": "ドキュメントによると、Message Batches API はランプ制限の対象外である。"
+   },
+   {
+    "id": "d",
+    "text": "1 つのバッチの上限の 100,000 件に当たった。50,000 件ずつの 24 個のバッチに分け直せば、1 つのバッチの上限に余裕ができるので、すべてを同時に作成しても失敗しなくなる。",
+    "why": "batch request はバッチの大きさにかかわらず 1 件ずつキューの上限に数えられる。バッチを小さくしても、同時にキューに置く件数は 120 万件のままである。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Rate limits のドキュメントによると、Message Batches API には独自のレート制限があり、すべてのモデルで共有されます。制限には、全エンドポイントへの 1 分あたりのリクエスト数と、処理キューに同時に置ける batch request の数があります。ここでの batch request は Message Batch の中の 1 件のリクエストのことで、モデルが処理を終えるまでキューに数えられます。Build ティアのキューの上限は 300,000 件、1 つのバッチの上限は 100,000 件です。120 万件を一度に作成すると、キューの上限を超えます。\n\n見分け方: バッチの制限はモデルごとではなく共有です(b)。Message Batches API はランプ制限の対象外です(c)。バッチを小さく分けても、キューに同時に置く件数は変わりません(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/rate-limits",
+   "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  ],
+  "topics": [
+   "batch-processing",
+   "rate-limits"
+  ]
+ },
+ {
+  "id": "dvp-int-016",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "社内の知識ベースを検索するカスタムツールが、tool_result の中で search_result ブロックを返し、Claude に出典を引用させている。次の2つの問題が起きている。(1) 一部のリクエストが検証のエラーになる。調べると、ツールが「3 件見つかりました」という text ブロックを、search_result ブロックと同じ tool_result に入れていた。(2) 別のリクエストもエラーになる。古い記事の search_result だけ、citations を無効にしていた。Search results のドキュメントに沿った対応を2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "件数の説明は、assistant メッセージの中に search_result ブロックとして入れる。ツールの結果の tool_result には、記事の search_result ブロックだけを残す。",
+    "why": "search_result ブロックは user メッセージ(ツールの結果を含む)にしか置けず、assistant メッセージに入れたものは拒否される。"
+   },
+   {
+    "id": "b",
+    "text": "件数などの補足の文は、いずれかの search_result の content の中に text ブロックとして入れる。tool_result の中では、すべてのブロックを search_result にする。",
+    "why": "ドキュメントは、tool_result に search_result があるときは全ブロックを search_result にし、補足の文はいずれかの search_result の content に入れるよう案内している。"
+   },
+   {
+    "id": "c",
+    "text": "古い記事は citations を無効にしたまま、新しい記事とは別の tool_result に分けて返す。citations の設定は tool_result ごとに決まるので、tool_result が違えば設定が違っても問題ない。",
+    "why": "ドキュメントは、1 つのリクエストの中の search_result を、すべて有効かすべて無効にそろえるよう求めている。tool_result を分けても、同じリクエストの中なら設定は混ぜられない。"
+   },
+   {
+    "id": "d",
+    "text": "1 つのリクエストの中の search_result は、citations の設定をすべて有効か、すべて無効にそろえる。設定の違うものを混ぜると、エラーになる。",
+    "why": "Citation control の節の警告(引用は all-or-nothing で、設定を混ぜるとエラーになる)と一致する。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。Search results のドキュメントによると、tool_result の content の中に search_result ブロックが 1 つでもあれば、すべてのブロックを search_result にする必要があり、ほかの種類と混ぜると検証のエラーになります。補足の文を返したいときは、いずれかの search_result の content に text ブロックとして入れます。こうすると、その文も引用できるようになります。また、引用は all-or-nothing で、1 つのリクエストの search_result は、citations をすべて有効かすべて無効にそろえます。\n\n見分け方: search_result ブロックは user メッセージ(ツールの結果を含む)にしか置けず、assistant メッセージに入れると拒否されます(a)。citations の設定はリクエストの単位でそろえるので、tool_result を分けても混ぜられません(c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/search-results"
+  ],
+  "topics": [
+   "search-results",
+   "citations"
+  ]
  }
 ]
