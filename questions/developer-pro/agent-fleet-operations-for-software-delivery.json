@@ -322,5 +322,246 @@
    "claude-code-plugins-org",
    "claude-code-plugins"
   ]
+ },
+ {
+  "id": "dvp-flt-009",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code GitHub Actions で、@claude の依頼から Claude が修正のコミットをプルリクエストに push する。ところが、Claude のコミットでは CI のワークフローが動かない。ワークフローでは github_token: ${{ secrets.GITHUB_TOKEN }} をアクションに渡している。ドキュメントに沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "CI のワークフローに workflow_dispatch のトリガーを足し、Claude のコミットのたびに人が手で CI を起動する。Claude のコミットで CI が動かないのはアクションの仕様上避けられないので、運用で補うしかない。",
+    "why": "ドキュメントは、原因と、自動で CI を動かすための直し方を示している。手で起動する必要はない。"
+   },
+   {
+    "id": "b",
+    "text": "Claude が push するたびに空のコミットを人が追加する。人のコミットであれば CI が動くので、Claude のコミットの検証もまとめて行える。",
+    "why": "ドキュメントが示す対処は、トークンの渡し方を直すことである。"
+   },
+   {
+    "id": "c",
+    "text": "allowed_bots に github-actions を加える。Claude のコミットは bot の操作として扱われ、bot の操作による push では CI のワークフローが既定で止められているので、allowed_bots で許可すれば CI も動くようになる。",
+    "why": "allowed_bots は、bot がアクションを起動できるようにする設定である。CI が動かない原因は、既定の GITHUB_TOKEN によるコミットである。"
+   },
+   {
+    "id": "d",
+    "text": "GitHub は既定の GITHUB_TOKEN で作ったコミットではワークフローを起動しない。github_token の指定を外して Claude の GitHub App として認証させるか、独自のアプリのトークンを渡す。",
+    "why": "ドキュメントの「CI not running on Claude's commits」と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code GitHub Actions のドキュメントによると、GitHub は既定の GITHUB_TOKEN で作ったコミットではワークフローを起動しません。github_token: ${{ secrets.GITHUB_TOKEN }} をアクションに渡している場合は、それを外して Claude の GitHub App として認証させるか、独自のアプリのトークンを渡します。あわせて、CI のワークフローのトリガーに、Claude の push で起きる push や pull_request のイベントが含まれているかも確かめます。\n\n見分け方: 手で起動する必要はありません (a)。空のコミットは対処として示されていません (b)。allowed_bots は bot が Claude を起動できるようにする設定です (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/github-actions"
+  ],
+  "topics": [
+   "claude-code-github-actions"
+  ]
+ },
+ {
+  "id": "dvp-flt-010",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code GitHub Actions を導入したリポジトリで、依存関係を更新する bot がプルリクエストに書いたコメントにも Claude が反応してほしい。一方で、書き込み権限のない外部の利用者のコメントでは動かしたくない。ドキュメントに沿う記述はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "アクションは既定で bot の操作も人の操作と同じように扱うので、設定は要らない。外部の利用者は、リポジトリを読めれば誰でも @claude で起動できる。",
+    "why": "ドキュメントによると、アクションは既定で bot の操作を拒否し、イシューやプルリクエストのイベントでは書き込み権限のある利用者だけが起動できる。"
+   },
+   {
+    "id": "b",
+    "text": "その bot を allowed_bots に挙げる。アクションは、bot がループで Claude を起動しないよう、既定で bot の操作を拒否する。イシューやプルリクエストのイベントでは、書き込み権限のない利用者の操作も既定で拒否される。",
+    "why": "ドキュメントの「Who can trigger runs」の 2 つの確認と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "allowed_non_write_users にその bot を加える。bot は書き込み権限を持たないので、書き込み権限のない利用者の一覧に加えれば起動できる。",
+    "why": "bot の操作を許すのは allowed_bots である。allowed_non_write_users は書き込み権限のない特定の利用者を許す設定で、github_token の指定も要る。"
+   },
+   {
+    "id": "d",
+    "text": "bot のコメントで Claude を動かすには、ワークフローを automation mode にして prompt を渡す。automation mode では起動した者の確認が一切行われないので、bot も書き込み権限のない外部の利用者も、同じように Claude を起動できる。",
+    "why": "ドキュメントによると、どちらのモードでも起動した者の 2 つの確認が行われる。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Claude Code GitHub Actions のドキュメントによると、アクションは Claude を起動する前に、起動した者について 2 つの確認をします。1 つは書き込み権限で、イシューやプルリクエストのイベントでは書き込み権限のある利用者だけが起動でき、例外は allowed_non_write_users と独自の github_token で設定します。もう 1 つは人であることで、bot が Claude をループで起動しないよう、allowed_bots に挙げない bot の操作を拒否します。\n\n見分け方: 既定で bot は拒否され、外部の利用者も起動できません (a)。bot を許すのは allowed_bots です (c)。どちらのモードでも確認は行われます (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/github-actions"
+  ],
+  "topics": [
+   "claude-code-github-actions"
+  ]
+ },
+ {
+  "id": "dvp-flt-011",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Claude Code GitHub Actions を全リポジトリに広げたところ、GitHub Actions の利用時間と API の費用が想定を超えた。ドキュメントが挙げる費用の抑え方と一致するものはどれか。2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "claude_args で --max-turns を指定して反復の回数を制限し、ワークフローにタイムアウトを設定して暴走したジョブを止める。",
+    "why": "ドキュメントの「Manage costs」のとおり。"
+   },
+   {
+    "id": "b",
+    "text": "CLAUDE.md はリポジトリに 1 回だけ読み込まれるので、できるだけ詳しく書いて Claude に質問させないようにする。",
+    "why": "ドキュメントによると、Claude は実行のたびに CLAUDE.md を読むので、簡潔に保つよう勧めている。"
+   },
+   {
+    "id": "c",
+    "text": "GitHub の concurrency の制御で並列の実行を制限し、具体的な @claude の依頼やイシューのテンプレートで、少ないターンで終わるよう文脈を先に渡す。",
+    "why": "ドキュメントの「Manage costs」のとおり。"
+   },
+   {
+    "id": "d",
+    "text": "OAuth のトークンで認証すると API の課金に切り替わるので、サブスクリプションを使わずに費用を API の請求にまとめられる。",
+    "why": "ドキュメントによると、OAuth のトークンで認証すると、実行は API の課金ではなく Claude のサブスクリプションを使う。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Claude Code GitHub Actions のドキュメントによると、実行ごとに GitHub Actions の利用時間と API のトークンの 2 種類の費用がかかります。抑える方法として、具体的な @claude の依頼で少ないターンで終わらせる、イシューのテンプレートで文脈を先に渡す、CLAUDE.md を簡潔に保つ、claude_args の --max-turns で反復を制限する、ワークフローにタイムアウトを設定する、GitHub の concurrency の制御で並列の実行を制限する、が挙げられています。\n\n見分け方: Claude は実行のたびに CLAUDE.md を読むので、簡潔に保ちます (b)。OAuth のトークンでは実行はサブスクリプションを使います (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/github-actions"
+  ],
+  "topics": [
+   "claude-code-github-actions"
+  ]
+ },
+ {
+  "id": "dvp-flt-012",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織は MDM で管理する社用の端末と、MDM のない協力会社の端末の両方で Claude Code を使わせている。開発者の一部はクラウドのセッションも使う。管理の設定の配り方について、Claude Code のドキュメントに沿う判断はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "サーバー管理の設定は Anthropic のサーバーから配られるので、端末の利用者には変えられないセキュリティの境界になる。MDM の端末でも、サーバー管理の設定だけを使えば十分である。",
+    "why": "ドキュメントによると、サーバー管理の設定はクライアント側の制御で、セキュリティの境界ではない。MDM の端末では端末管理の設定のほうが強い保証を与える。"
+   },
+   {
+    "id": "b",
+    "text": "端末管理の設定はクラウドのセッションにも届くので、MDM の端末に配った設定だけで、クラウドのセッションも同じ方針で制御できる。",
+    "why": "ドキュメントによると、端末管理の設定は Anthropic がホストする環境のクラウドのセッションには届かない。"
+   },
+   {
+    "id": "c",
+    "text": "サーバー管理の設定を配った後に取得に失敗した端末では、Claude Code は常に起動を止める。fail-closed は既定の動作なので、追加の設定は要らない。",
+    "why": "ドキュメントによると、既定では期限内のキャッシュで続行する。起動を止めるには forceRemoteSettingsRefresh: true を設定する。"
+   },
+   {
+    "id": "d",
+    "text": "MDM の端末には、OS のレベルで利用者の変更から守れる端末管理の設定を配る。MDM のない端末とクラウドのセッションにはサーバー管理の設定を使う。サーバー管理の設定はクライアント側の制御で、セキュリティの境界ではない。",
+    "why": "ドキュメントの選び方の表と、セキュリティの考慮事項と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code のサーバー管理の設定のドキュメントによると、MDM や端末管理の仕組みに登録した端末では、設定ファイルを OS のレベルで利用者の変更から守れる端末管理の設定のほうが強い保証を与えます。端末管理の設定は Anthropic がホストする環境のクラウドのセッションには届かないので、クラウドのセッションを使う組織はサーバー管理の設定も構成します。サーバー管理の設定はクライアント側の制御で、セキュリティの境界ではありません。\n\n見分け方: サーバー管理の設定はセキュリティの境界ではありません (a)。端末管理の設定はクラウドのセッションに届きません (b)。fail-closed は forceRemoteSettingsRefresh: true で有効にします (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/server-managed-settings"
+  ],
+  "topics": [
+   "claude-code-server-managed-settings"
+  ]
+ },
+ {
+  "id": "dvp-flt-013",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "開発者が Claude Code に個人の claude.ai アカウントでログインできないようにし、会社の Claude for Enterprise の組織のアカウントだけを使わせたい。初めてログインする開発者にも最初から効かせたい。ドキュメントに沿った配り方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "forceLoginMethod と forceLoginOrgUUID を、claude.ai の管理画面のサーバー管理の設定だけで配る。サーバー管理の設定は開発者がログインする前に取得されるので、初めてログインする開発者も、最初から会社の組織のアカウントに限られる。端末への配布は要らない。",
+    "why": "ドキュメントによると、サーバー管理の設定は組織に認証した後にだけ届くので、初めてのログインをこの設定で導くことはできない。"
+   },
+   {
+    "id": "b",
+    "text": "forceLoginMethod を \"claudeai\" にし、forceLoginOrgUUID に組織の ID を入れて、端末管理のツールで managed settings として配る。サーバー管理の設定は組織に認証した後にだけ届くので、初めてのログインには使えない。",
+    "why": "ドキュメントの「Restrict login to your organization」と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "各リポジトリの .claude/settings.json に forceLoginOrgUUID を書いてコミットする。リポジトリの設定は全員に同じように配られるので、端末ごとの設定は要らない。",
+    "why": "ドキュメントは、これらのキーを managed settings で、端末管理のツールを使って配るよう述べている。"
+   },
+   {
+    "id": "d",
+    "text": "forceLoginOrgUUID を配れば、claude setup-token や /install-github-app で作るトークンも、すべて会社の組織に限られる。ほかの手段の制限は要らない。",
+    "why": "ドキュメントによると、claude setup-token と /install-github-app は forceLoginMethod だけを強制し、別の組織のトークンを作れる。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Claude Code の認証のドキュメントによると、開発者の claude.ai のログインを特定の組織に限るには、managed settings で forceLoginMethod と forceLoginOrgUUID を設定し、forceLoginOrgUUID に組織の ID を入れます。開発者はサーバー管理の設定を組織に認証した後にだけ受け取るので、初めてのログインをその設定で導くことはできません。そのため、これらのキーは端末管理のツールで配ります。\n\n見分け方: サーバー管理の設定は認証の後にだけ届きます (a)。キーは managed settings で配ります (c)。claude setup-token と /install-github-app は forceLoginMethod だけを強制します (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/authentication"
+  ],
+  "topics": [
+   "claude-code-login-restriction"
+  ]
+ },
+ {
+  "id": "dvp-flt-014",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Enterprise の組織のセキュリティと法務のチームが、claude.ai のチャットや Claude Code のセッションの内容を取り出し、必要なら削除する仕組みを作りたい。Compliance API のドキュメントに沿う記述はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Claude Console で作る Admin API キーを使う。Admin API キーは Compliance API のすべてのエンドポイントに届くので、チャットやセッションの取り出しと削除にも使える。",
+    "why": "ドキュメントによると、Admin API キーが届くのは Activity Feed(と条件付きで Safety Cases API)である。"
+   },
+   {
+    "id": "b",
+    "text": "Compliance API は Activity Feed の記録だけを返し、チャットやセッションの内容は扱わない。内容の取り出しには、各利用者のアカウントから書き出してもらう。",
+    "why": "ドキュメントによると、Claude Enterprise の組織では、Compliance API はチャット、ファイル、プロジェクト、Claude Code などのセッションも扱い、内容の取り出しや削除に使われる。"
+   },
+   {
+    "id": "c",
+    "text": "claude.ai で作る Compliance Access Key を使う。Safety Cases API の一部を除くすべてのエンドポイントに届き、Claude Enterprise の組織では、チャット、ファイル、プロジェクト、Claude Code などのセッションの取り出しや削除にも使える。",
+    "why": "ドキュメントの 2 種類のキーの説明と、対象の範囲と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "Compliance API は Claude Console の顧客だけが使え、Claude Enterprise の組織は使えない。Enterprise の組織は、管理画面から手作業で書き出す。",
+    "why": "ドキュメントによると、Compliance API は Claude Enterprise と Claude Console の顧客が使える。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Compliance API のドキュメントによると、Compliance API は Claude Enterprise と Claude Console の顧客に、組織の Activity Feed への API のアクセスを与えます。Claude Enterprise の組織では、ユーザーやロールの一覧、組織の実効の設定、claude.ai のチャット、ファイル、プロジェクト、Claude Code などのセッションも扱い、活動の監査や内容の取り出しと削除に使えます。キーは 2 種類で、claude.ai で作る Compliance Access Key は Safety Cases API の一部を除くすべてのエンドポイントに、Claude Console で作る Admin API キーは Activity Feed に届きます。\n\n見分け方: Admin API キーはすべてには届きません (a)。チャットやセッションも扱います (b)。Enterprise の組織も使えます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/manage-claude/compliance-api"
+  ],
+  "topics": [
+   "compliance-api"
+  ]
  }
 ]

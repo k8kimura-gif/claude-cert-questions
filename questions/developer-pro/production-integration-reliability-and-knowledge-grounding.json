@@ -655,5 +655,491 @@
    "search-results",
    "citations"
   ]
+ },
+ {
+  "id": "dvp-int-017",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "帳票の種類ごとに JSON のスキーマを組み立て、output_config.format で構造化出力を得ている。最近、帳票の項目に合わせてスキーマの構造をリクエストごとに少しずつ変えるようにしたところ、ほぼすべてのリクエストで応答の開始が遅くなった。structured outputs のドキュメントに照らした原因と対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "構造化出力は文法をコンパイルして使い、初めてのスキーマでは追加の遅延が出る。コンパイルした文法は最後の使用から 24 時間キャッシュされるが、スキーマの構造を変えるとキャッシュは無効になるので、構造を帳票の種類ごとに固定する。",
+    "why": "ドキュメントの「Grammar compilation and caching」のとおり。構造の変更でキャッシュが無効になり、毎回コンパイルの遅延が出る。"
+   },
+   {
+    "id": "b",
+    "text": "構造化出力は応答を返す前にサーバー側でスキーマとの照合をやり直すので、スキーマが大きいほど遅くなる。スキーマの description を短くすれば照合が速くなり、遅延は解消する。",
+    "why": "遅延の原因は文法のコンパイルである。また、name や description だけの変更ではキャッシュは無効にならないとドキュメントは述べている。"
+   },
+   {
+    "id": "c",
+    "text": "スキーマを変えるたびに、プロンプトキャッシュとは別にレート制限の計算が毎回やり直される。スキーマの変更はレート制限の消費も増やすので、Priority Tier を使って処理の優先度を上げる。",
+    "why": "スキーマの変更がレート制限の計算をやり直させるという記述はない。原因は文法のコンパイルとそのキャッシュの無効化である。"
+   },
+   {
+    "id": "d",
+    "text": "構造化出力は初回だけでなく毎回スキーマをコンパイルする仕様なので、遅延は避けられない。速さが必要な処理では構造化出力をやめ、プロンプトで JSON を指示して自前で検証する。",
+    "why": "コンパイルした文法は最後の使用から 24 時間キャッシュされ、以降のリクエストは大幅に速くなる。毎回コンパイルする仕様ではない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。structured outputs のドキュメントによると、構造化出力はコンパイルした文法で出力を制約します。特定のスキーマを初めて使うときは文法のコンパイルで追加の遅延が出ますが、コンパイルした文法は最後の使用から 24 時間キャッシュされ、以降は大幅に速くなります。JSON のスキーマの構造を変えるとこのキャッシュは無効になります。name や description だけの変更では無効になりません。\n\n見分け方: 遅延の原因は照合ではなくコンパイルで、description の変更はキャッシュに影響しません (b)。レート制限の計算をやり直すという記述はありません (c)。毎回コンパイルする仕様ではありません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  ],
+  "topics": [
+   "structured-outputs"
+  ]
+ },
+ {
+  "id": "dvp-int-018",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "業務の操作を表す 30 個のツールすべてに strict: true を付け、多くの省略可能な引数と anyOf を使ったところ、リクエストが 400 の「Schema is too complex for compilation」で失敗するようになった。structured outputs のドキュメントが勧める対処として、最初に試すものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "すべての省略可能な引数を、anyOf で null も受け付ける形に書き換える。型の候補を増やせば各引数の制約が緩くなり、コンパイルする文法も小さくなるので、上限に当たりにくくなる。union 型の引数の数には上限がない。",
+    "why": "ドキュメントは、anyOf や型の配列を使う引数は特にコンパイルの費用が大きいと述べている。増やすと悪化する。"
+   },
+   {
+    "id": "b",
+    "text": "スキーマの違反が実害につながるツールだけに strict: true を付け、ほかのツールは Claude の自然な準拠に任せる。1 回のリクエストの strict のツールは 20 個までである。",
+    "why": "ドキュメントが最初に勧める対処(重要なツールだけを strict にする)と一致する。strict のツールの上限は 20 個である。"
+   },
+   {
+    "id": "c",
+    "text": "コンパイルの待ち時間の上限を延ばすよう、リクエストに timeout を指定する。コンパイルが 180 秒を超えても待つようにすれば、複雑なスキーマもそのまま使い続けられる。",
+    "why": "180 秒はリクエストで延ばせる値ではなく、API が強制するコンパイルの打ち切りである。"
+   },
+   {
+    "id": "d",
+    "text": "同じスキーマを何度か送り直す。コンパイルした文法はキャッシュされるので、2 回目以降は複雑さの上限に当たらずに通るようになる。",
+    "why": "複雑さの上限は文法の大きさに対する制限であり、送り直しても同じスキーマは同じ理由で拒否される。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。structured outputs のドキュメントによると、output_config.format や strict: true を使うリクエストには複雑さの上限があり、strict のツールは 1 回のリクエストで 20 個まで、省略可能な引数は合計 24 個まで、union 型の引数は合計 16 個までです。上限の内側でも合計の複雑さが大きいと 400 の「Schema is too complex for compilation」になります。対処として最初に勧められているのは、違反が実害につながるツールだけを strict にすることです。\n\n見分け方: anyOf を増やすとコンパイルの費用が大きくなります (a)。180 秒はリクエストで延ばせない打ち切りです (c)。送り直しても上限は変わりません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  ],
+  "topics": [
+   "structured-outputs",
+   "strict-tool-use"
+  ]
+ },
+ {
+  "id": "dvp-int-019",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "大きな文書を引数に取る save_document ツールで、引数が届くまでの待ち時間を短くするため、ツールの定義に eager_input_streaming: true を付けてストリーミングで受けている。まれに、集めた引数が JSON として読めずにツールを実行できない。fine-grained tool streaming のドキュメントに沿った扱いはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "読めない引数は捨て、同じリクエストを eager_input_streaming を付けたまま送り直す。ストリーミングの一時的な乱れで起きるものなので、送り直せばほとんどの場合は正しい JSON が届き、ツールもそのまま実行できる。利用者への応答の遅れも小さい。",
+    "why": "ドキュメントは、この機能ではバッファーも検証もしないので不完全や無効な JSON が届きうると述べ、Claude に失敗を返す方法を示している。"
+   },
+   {
+    "id": "b",
+    "text": "読めない部分を推測で補って JSON に直し、ツールを実行する。Claude はツールの結果からしか誤りに気付けないので、補った値で実行しても大きな問題にはならない。",
+    "why": "ドキュメントは、無効な JSON ではツールを実行できないので、失敗を Claude に返すよう述べている。推測で補うことは勧めていない。"
+   },
+   {
+    "id": "c",
+    "text": "ツールの定義に strict: true も付ける。strict を付けると、fine-grained tool streaming のままでも API が各引数の値をバッファーして検証してから送るので、無効な JSON は届かなくなり、待ち時間の短さも保てる。",
+    "why": "バッファーして検証する通常のストリーミングにするのは、eager_input_streaming を省くか false にしたときである。"
+   },
+   {
+    "id": "d",
+    "text": "受け取った文字列を INVALID_JSON という 1 つのキーを持つ JSON に包み、is_error: true の tool_result の content として返す。包む処理は文字列の連結ではなく JSON のライブラリで行う。",
+    "why": "ドキュメントの「Handling invalid JSON in tool responses」のとおり。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。fine-grained tool streaming のドキュメントによると、eager_input_streaming: true を付けたツールでは、API が引数をバッファーも検証もせずに送るので、不完全や無効な JSON が届くことがあります。stop_reason が max_tokens の応答では引数が途中で切れることもあります。その場合はツールを実行できないので、受け取った文字列を INVALID_JSON という 1 つのキーの JSON に包み、is_error: true の tool_result で Claude に返します。包む処理は JSON のライブラリで行い、引用符などを正しくエスケープします。\n\n見分け方: 送り直しは勧められていません (a)。推測で補って実行することは勧められていません (b)。バッファーして検証させるには eager_input_streaming を外すか false にします (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming"
+  ],
+  "topics": [
+   "fine-grained-tool-streaming"
+  ]
+ },
+ {
+  "id": "dvp-int-020",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Messages API の MCP connector で、社内の MCP サーバーを Claude に使わせたい。サーバーは OAuth で保護されており、ツールのほかにプロンプトとリソースも公開している。開発者の手元では stdio で動かしている。MCP connector のドキュメントに沿う記述はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "MCP connector は MCP 仕様の機能をすべて扱えるので、ツール、プロンプト、リソースのどれも Claude から使える。サーバーは開発者の手元と同じく stdio のまま動かし、mcp_servers の項目に起動のコマンドと引数を書けばよい。",
+    "why": "MCP connector が現在扱えるのはツールの呼び出しだけで、サーバーは HTTP で公開されている必要があり、ローカルの stdio のサーバーは直接つなげない。"
+   },
+   {
+    "id": "b",
+    "text": "サーバーは Streamable HTTP か SSE で公開する必要があり、使えるのはツールの呼び出しだけである。OAuth のフローと access token の取得と更新は呼び出し側が行い、authorization_token で渡す。",
+    "why": "ドキュメントの制限事項と認証の説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "OAuth のフローは Anthropic が代わりに行うので、mcp_servers にサーバーの URL を書けば、初回の呼び出しで利用者に同意の画面が表示され、トークンは自動で更新される。",
+    "why": "ドキュメントによると、API の利用者が OAuth のフローを処理してトークンを取得し、必要に応じて更新する。"
+   },
+   {
+    "id": "d",
+    "text": "使わせたいツールだけを有効にするには、mcp_servers の項目に allowed_tools の一覧を書く。一覧にないツールの名前は 400 エラーになるので、サーバー側のツール名と完全に合わせる。",
+    "why": "ツールの絞り込みは mcp_toolset の default_config と configs で行う。configs にサーバーにないツール名があっても、警告がログに出るだけでエラーにはならない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。MCP connector のドキュメントによると、MCP 仕様の機能のうち現在使えるのはツールの呼び出しだけで、サーバーは HTTP (Streamable HTTP か SSE) で公開されている必要があり、ローカルの stdio のサーバーは直接つなげません。OAuth で保護されたサーバーでは、API の利用者が OAuth のフローを処理して access token を取得・更新し、authorization_token で渡します。\n\n見分け方: プロンプトやリソースは使えず、stdio もつなげません (a)。OAuth のフローは利用者側が行います (c)。ツールの絞り込みは mcp_toolset の default_config と configs で行い、未知のツール名はエラーになりません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector"
+  ],
+  "topics": [
+   "mcp-connector"
+  ]
+ },
+ {
+  "id": "dvp-int-021",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "複数のインスタンスで動かしているリモートの MCP サーバーを、MCP 仕様の 2026-07-28 版に対応させる。今はロードバランサーで Mcp-Session-Id に基づくスティッキーセッションを使い、同じセッションの要求を同じインスタンスに送っている。仕様の変更点に沿った設計はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "既存のクライアントとの互換を保つため、initialize のハンドシェイクで払い出したセッション ID を、2026-07-28 版でも Mcp-Session-Id ヘッダーで返し続ける。こうすれば、ロードバランサーのスティッキーセッションの設定はそのまま使える。",
+    "why": "2026-07-28 版では、Streamable HTTP からプロトコルのセッションと Mcp-Session-Id ヘッダーが削除され、initialize のハンドシェイクもなくなった。"
+   },
+   {
+    "id": "b",
+    "text": "ストリームが切れたときに備えて、Last-Event-ID による SSE の再開と再送を実装する。どのインスタンスでも再開できるよう、送ったイベントを共有のストアに保存しておく。",
+    "why": "SSE のストリームの再開と再送(Last-Event-ID)は 2026-07-28 版で削除された。"
+   },
+   {
+    "id": "c",
+    "text": "MCP はステートレスになったので、呼び出しをまたぐ状態が要る場合は、サーバーが発行するハンドルを通常のツールの引数として受け取る。要求には Mcp-Method と Mcp-Name のヘッダーが付くので、仲介する機器は本文を解析せずに振り分けられる。",
+    "why": "変更履歴のとおり。状態はサーバーが発行するハンドルをツールの引数で渡し、Streamable HTTP の POST には Mcp-Method と Mcp-Name のヘッダーが必須になった。"
+   },
+   {
+    "id": "d",
+    "text": "状態はすべてサーバーから利用者への sampling/createMessage の要求で取り戻す。サーバーがクライアントに問い合わせれば、どのインスタンスでも前の呼び出しの文脈を得られる。",
+    "why": "2026-07-28 版ではサーバーから JSON-RPC の要求を始めることはなく、Sampling は非推奨になった。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。MCP 仕様 2026-07-28 版の変更履歴によると、Streamable HTTP からプロトコルのセッションと Mcp-Session-Id ヘッダーが削除され、initialize のハンドシェイクもなくなって MCP はステートレスになりました。呼び出しをまたぐ状態が要るサーバーは、サーバーが発行するハンドルを通常のツールの引数として受け取ります。Streamable HTTP の POST には Mcp-Method と Mcp-Name のヘッダーが必須になり、仲介する機器が本文を解析せずに要求を扱えます。\n\n見分け方: セッション ID のヘッダーは削除されました (a)。Last-Event-ID による再開と再送も削除されました (b)。サーバーから要求を始めることはなく、Sampling は非推奨です (d)。",
+  "refs": [
+   "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+   "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports"
+  ],
+  "topics": [
+   "mcp-2026-07-28-changes"
+  ]
+ },
+ {
+  "id": "dvp-int-022",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "複数の顧客企業(テナント)が使う文書の要約サービスで、Files API を使っている。今は 1 つのワークスペースにすべてのテナントのファイルを上げ、画面から送られてきた file_id をそのまま Messages API のリクエストに入れている。Files API のドキュメントに照らした評価はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ファイルはアップロードに使った API キーに結び付くので、テナントごとに API キーを分けていれば、同じワークスペースでもほかのテナントのファイルは読めない。今の構成のままで分離は保たれている。キーごとの分離で十分である。",
+    "why": "ドキュメントによると、ファイルは利用者、会話、セッションに結び付かず、ワークスペースにアクセスできる API キーなら、そのワークスペースのどのファイルにもアクセスできる。"
+   },
+   {
+    "id": "b",
+    "text": "file_id は推測できない長い値なので、利用者から受け取っても安全である。安全性を上げるには、ファイルの downloadable を false にして、ほかのテナントがダウンロードできないようにする。",
+    "why": "ドキュメントは、利用者や信頼できない送り元から file_id を受け取らないよう警告している。downloadable はアップロードしたファイルでは常に false で、利用者の分離のための設定ではない。"
+   },
+   {
+    "id": "c",
+    "text": "ファイルに expires_in_seconds を付け、短い時間で消えるようにする。期限を過ぎればメタデータも含めてすぐに消えるので、ほかのテナントに読まれうる時間を最小にでき、分離の代わりになる。ワークスペースを分ける必要はない。",
+    "why": "期限は分離の手段ではない。また、期限を過ぎてもメタデータは最大 30 日読めるとドキュメントは述べている。"
+   },
+   {
+    "id": "d",
+    "text": "テナントごとにワークスペースを分け、そのワークスペースに限った API キーでアクセスする。file_id は利用者から受け取らず、サーバー側の参照として扱い、利用者とファイルの対応はアプリケーションで管理する。",
+    "why": "ドキュメントのとおり。ワークスペースがファイルの分離の境界で、file_id はサーバー側の参照として扱う。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Files API のドキュメントによると、アップロードしたファイルは利用者、会話、セッションに結び付かず、ワークスペースにアクセスできる API キーなら、そのワークスペースのどのファイルにもアクセスできます。マルチテナントのアプリケーションでは、テナントごとにワークスペースを作ります。また、利用者や信頼できない送り元から file_id を受け取ると、ある利用者がほかの利用者のファイルを読めてしまうので、file_id はサーバー側の参照として扱い、利用者とファイルの対応はアプリケーションで管理します。\n\n見分け方: ファイルは API キーではなくワークスペースの単位で読めます (a)。file_id を利用者から受け取らないよう警告されています (b)。期限は分離の手段ではありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/files"
+  ],
+  "topics": [
+   "files-api",
+   "workspaces"
+  ]
+ },
+ {
+  "id": "dvp-int-023",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "調査のエージェントに web fetch ツールを持たせた。エージェントが自分で組み立てた URL(検索のクエリ文字列を付けた社外サイトの URL)を取得しようとすると失敗する。また、JavaScript で描画するページでは内容が取れない。web fetch ツールのドキュメントに照らした説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "web fetch は持ち出しの危険を減らすため、Claude 自身の出力にだけ現れた URL は取得しない。取得できるのは、利用者のメッセージ、クライアントのツールの結果、前の検索や取得の結果に現れた URL である。JavaScript で動的に描画するサイトにも対応していない。",
+    "why": "ドキュメントのとおり。会話に前から現れた URL だけを取得でき、JavaScript で動的に描画するサイトには対応していない。"
+   },
+   {
+    "id": "b",
+    "text": "URL にクエリ文字列が含まれていると取得できない仕様なので、エージェントにはクエリ文字列を外した URL を組み立てさせる。JavaScript で描画するページは、max_content_tokens を大きくすれば、描画が終わった後の内容まで取得できるようになり、内容の欠けもなくなる。",
+    "why": "クエリ文字列の有無で取得できないという記述はない。また、web fetch は JavaScript で動的に描画するサイトに対応していない。"
+   },
+   {
+    "id": "c",
+    "text": "allowed_domains にその社外サイトのドメインを加えれば、Claude が組み立てた URL も取得できる。JavaScript のページも、許可したドメインでは描画してから取得される。",
+    "why": "allowed_domains は取得先のドメインを絞る設定で、会話に現れていない URL を取得できるようにするものではない。"
+   },
+   {
+    "id": "d",
+    "text": "web fetch の max_uses の既定値が 0 なので、1 回も取得できていない。max_uses を指定すれば、組み立てた URL も JavaScript のページも取得できる。",
+    "why": "max_uses は 1 ターンで取得する回数を制限する設定である。既定で取得できないという記述はない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。web fetch ツールのドキュメントによると、データの持ち出しの危険を減らすため、Claude は自分の出力にだけ現れた URL を取得できません。取得できるのは、利用者のメッセージ、クライアントのツールの結果、前の web search や web fetch の結果など、会話に前から現れた URL です。また、web fetch は JavaScript で動的に描画するサイトに対応しておらず、そうしたページには browser use ツールの利用が案内されています。\n\n見分け方: クエリ文字列で取得できないという記述はありません (b)。allowed_domains は取得先を絞る設定です (c)。max_uses は 1 ターンの回数の上限です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool"
+  ],
+  "topics": [
+   "web-fetch-tool"
+  ]
+ },
+ {
+  "id": "dvp-int-024",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Messages API の web search ツールを本番で使う。web search の設定と挙動について、ドキュメントと一致するものはどれか。2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "allowed_domains と blocked_domains は同時に指定できない。両方を含むリクエストは 400 エラーになる。",
+    "why": "ドキュメントのとおり。どちらか一方だけを指定する。"
+   },
+   {
+    "id": "b",
+    "text": "失敗した検索は max_uses の回数に数えない。成功した検索の回数だけが上限と比べられる。",
+    "why": "ドキュメントによると、失敗した検索も max_uses の回数に数える。"
+   },
+   {
+    "id": "c",
+    "text": "管理者が Claude Console で web search を無効にしている組織では、web search ツールを含むリクエストが 400 の invalid_request_error で失敗する。",
+    "why": "ドキュメントのとおり。無効にされた組織では、web search が有効でないことを示す 400 になる。"
+   },
+   {
+    "id": "d",
+    "text": "pause_turn の後に続けるリクエストでは max_uses の回数がリセットされ、前のリクエストの検索は数えない。",
+    "why": "ドキュメントによると、pause_turn の後の再開は同じターンを続けるので、前のリクエストの検索も上限に数える(dynamic filtering でコード実行から行った検索を除く)。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。web search ツールのドキュメントによると、allowed_domains と blocked_domains はどちらか一方だけを指定し、両方を含むリクエストは 400 エラーになります。web search は管理者が Claude Console で無効にしない限り有効で、無効にされた組織では、ツールを含むリクエストが web search は有効でないという 400 の invalid_request_error で失敗します。\n\n見分け方: 失敗した検索も max_uses に数えます (b)。1 つのターンは複数のリクエストにまたがることがあり、pause_turn の後の再開では前のリクエストの検索も数えます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool"
+  ],
+  "topics": [
+   "web-search-tool"
+  ]
+ },
+ {
+  "id": "dvp-int-025",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "SDK を使わずに Messages API のストリーミングの応答を読む自前のクライアントがある。イベントの種類を switch 文で分け、知らない種類が来たら例外を投げて処理を止めている。API のバージョン管理のドキュメントに照らした評価はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "同じ API のバージョンの中では出力の形は一切変わらないので、今の実装で問題はない。新しいイベントの種類が来るのは anthropic-version を上げたときだけである。",
+    "why": "ドキュメントによると、同じバージョンの中でも、出力への値の追加や、ストリーミングのイベントの種類のような列挙値への新しい値の追加は行われうる。"
+   },
+   {
+    "id": "b",
+    "text": "Anthropic は同じバージョンの中でも、ストリーミングのイベントの種類のような列挙値に新しい値を足すことがある。知らないイベントの種類は無視して処理を続けるよう直す。",
+    "why": "ドキュメントの、同じバージョンの中で行われうる変更(列挙値への新しい値の追加など)と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "知らないイベントの種類は API の不具合のしるしなので、例外を投げて処理を止めるのが正しい。止めたうえで、request_id を添えてサポートに連絡し、修正を待つ。",
+    "why": "新しい種類のイベントの追加はドキュメントが認める変更であり、不具合ではない。"
+   },
+   {
+    "id": "d",
+    "text": "anthropic-version ヘッダーを送らないようにする。ヘッダーがなければ API は最も古い形式で応答するので、新しいイベントの種類は届かず、今の実装のままで動く。",
+    "why": "ドキュメントによると、API のリクエストには anthropic-version ヘッダーを必ず送る必要がある。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。API のバージョン管理のドキュメントによると、Anthropic は同じ API のバージョンの中で、既存の入力と出力のパラメータを保ちます。一方で、省略可能な入力の追加、出力への値の追加、特定のエラーの条件の変更、ストリーミングのイベントの種類のような列挙値への新しい値の追加は行うことがあります。知らないイベントの種類で処理を止める実装は、この種の変更で壊れます。\n\n見分け方: 同じバージョンの中でも列挙値は増えることがあります (a)。新しい種類は不具合ではありません (c)。anthropic-version ヘッダーは必ず送る必要があります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/versioning"
+  ],
+  "topics": [
+   "api-versioning"
+  ]
+ },
+ {
+  "id": "dvp-int-026",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "ベータの機能を 2 つ同時に使うため、リクエストに anthropic-beta ヘッダーを 2 行に分けて付けたい。また、組織でまだ使えないベータの名前を誤って付けた場合の挙動も知りたい。beta headers のドキュメントに沿う記述はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "複数のベータは、1 つのヘッダーに機能の名前をカンマで区切って並べる。無効なベータの名前や、組織が使えないベータを付けると、400 の invalid_request_error になる。",
+    "why": "ドキュメントの「Multiple beta features」と「Error handling」のとおり。"
+   },
+   {
+    "id": "b",
+    "text": "複数のベータは、ヘッダーを機能ごとに 1 行ずつ分けて付ける。使えないベータの名前は API が黙って無視し、ほかのベータの機能だけが有効になるので、リクエストは失敗しない。名前の確認は利用者側では要らない。",
+    "why": "ドキュメントは、カンマで区切って 1 つのヘッダーに並べる方法を示している。無効な名前は 400 になる。"
+   },
+   {
+    "id": "c",
+    "text": "1 回のリクエストで使えるベータは 1 つだけなので、機能ごとにリクエストを分けて送る。使えないベータの名前を付けたリクエストは、400 ではなく 403 の permission_error になる。",
+    "why": "複数のベータはカンマ区切りで同時に使える。使えないベータの名前は 400 の invalid_request_error になる。"
+   },
+   {
+    "id": "d",
+    "text": "複数のベータは、カンマで区切って 1 つのヘッダーに並べる。ベータの機能は本番の利用が保証されているので、互換性のない変更が入ることはない。",
+    "why": "ドキュメントによると、ベータの機能は実験的で、通知の上で互換性のない変更が入ったり、非推奨や削除になったりしうる。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。beta headers のドキュメントによると、1 回のリクエストで複数のベータの機能を使うには、すべての機能の名前をカンマで区切って 1 つのヘッダーに並べます。SDK では betas に機能を並べます。無効なベータの名前や、組織がアクセスできないベータを付けると、400 の invalid_request_error が返ります。また、ベータの機能は実験的で、通知の上で互換性のない変更が入る、非推奨や削除になる、レート制限や価格が異なる、などがありえます。\n\n見分け方: 使えない名前は無視されず 400 になります (b)。複数のベータを同時に使え、エラーは 403 ではありません (c)。ベータには互換性のない変更が入りえます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/beta-headers"
+  ],
+  "topics": [
+   "beta-headers"
+  ]
+ },
+ {
+  "id": "dvp-int-027",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "同じリクエストで web_fetch(サーバーツール)と社内のデータを引く lookup_order(クライアントのツール)を使わせている。ある応答の stop_reason が tool_use で、content には web_fetch の server_tool_use ブロックと lookup_order の tool_use ブロックがあり、web_fetch の結果のブロックがない。サーバーツールのドキュメントに沿った処理はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "web_fetch の結果がないのはサーバー側の失敗なので、同じリクエストを最初から送り直す。lookup_order は再送したリクエストの応答でもう一度呼ばれるので、今は実行しない。",
+    "why": "ドキュメントによると、これは失敗ではなく、クライアントのツールを先に実行させるために API がサーバーツールを実行せずに返した状態である。"
+   },
+   {
+    "id": "b",
+    "text": "lookup_order を実行し、tool_result だけを content に持つ user メッセージを送る。web_fetch の server_tool_use には自分で tool_result を作って空の結果を返し、同じ tools の配列を送る。",
+    "why": "サーバーツールの結果は自分で作らない。クライアントのツールの結果を返すと、API が保留中のサーバーツールを実行する。"
+   },
+   {
+    "id": "c",
+    "text": "web_fetch はサーバーツールなので、tools の配列から外してから lookup_order の結果を送る。サーバーツールは API が実行するので、再開のリクエストにその定義を含める必要はなく、外したほうが入力のトークンも減る。",
+    "why": "ドキュメントによると、待っているサーバーツールを定義しない再開のリクエストは 400 エラーになる。"
+   },
+   {
+    "id": "d",
+    "text": "lookup_order を実行し、その tool_result だけを content に持つ user メッセージを、同じ tools の配列で送る。API が保留中の web_fetch を実行してから Claude が続ける。",
+    "why": "ドキュメントの「Mixing server tools and client tools in one turn」のとおり。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。サーバーツールのドキュメントによると、Claude がサーバーツールとクライアントのツールを同じ並列の呼び出しで使うと、API はサーバーツールを実行せずにすぐ応答を返し、クライアントのツールを先に実行させます。stop_reason は pause_turn ではなく tool_use で、結果のないサーバーツールの server_tool_use ブロックが含まれます。クライアントのツールを実行して tool_result だけの user メッセージを同じ tools の配列で送ると、API が保留中のサーバーツールを実行し、Claude が続けます。\n\n見分け方: 失敗ではないので送り直しは不要です (a)。サーバーツールの結果は自分で作りません (b)。待っているサーバーツールの定義を外すと 400 になります (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools"
+  ],
+  "topics": [
+   "server-tools"
+  ]
+ },
+ {
+  "id": "dvp-int-028",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "長い報告書を生成するため、非ストリーミングの Messages API で max_tokens を 128000 にしたところ、Python の SDK がリクエストを送る前にエラーを出した。報告書は全部そろってから保存するので、逐次の表示は要らない。API のエラーとストリーミングのドキュメントに沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "SDK のタイムアウトを 60 分に延ばして、非ストリーミングのまま送る。ネットワークがアイドルの接続を切ることはないので、待ち時間さえ足りれば長い生成も完了する。",
+    "why": "ドキュメントによると、ネットワークによってはアイドルの接続を切ることがあり、大きな max_tokens を非ストリーミングで使うことは避けるよう勧めている。"
+   },
+   {
+    "id": "b",
+    "text": "max_tokens を 4096 に下げ、報告書を何十回かに分けて生成させる。非ストリーミングでは max_tokens の上限が 4096 に決められているので、分割するしかない。",
+    "why": "max_tokens の上限が非ストリーミングで 4096 という記述はない。SDK は 10 分を超えると見込まれる非ストリーミングのリクエストを検証している。"
+   },
+   {
+    "id": "c",
+    "text": "SDK のストリーミングを使い、stream.get_final_message() で完全な Message オブジェクトを受け取る。急がない大量の処理なら Message Batches API も使える。",
+    "why": "ドキュメントのとおり。SDK はストリームを内部で読み、非ストリーミングと同じ Message を返せる。"
+   },
+   {
+    "id": "d",
+    "text": "TCP の keep-alive を無効にして接続を保つ。SDK は keep-alive で接続を切ってしまうので、無効にすれば 10 分を超える非ストリーミングのリクエストも通る。",
+    "why": "ドキュメントによると、SDK は TCP の keep-alive のソケットオプションを設定しており、これはアイドルの接続が切られる影響を減らすためのものである。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。API のエラーのドキュメントによると、10 分を超えるような長いリクエストにはストリーミングか Message Batches API の利用が勧められ、大きな max_tokens を非ストリーミングで使うことは避けるよう述べられています。Anthropic の SDK は、非ストリーミングのリクエストが 10 分のタイムアウトを超えると見込まれないかを検証します。ストリーミングのドキュメントによると、逐次の処理が要らなければ、SDK にストリームを読ませて get_final_message() で完全な Message を受け取れます。\n\n見分け方: ネットワークがアイドルの接続を切ることがあります (a)。4096 という上限の記述はありません (b)。SDK は keep-alive を設定して影響を減らしています (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/errors",
+   "https://platform.claude.com/docs/en/build-with-claude/streaming"
+  ],
+  "topics": [
+   "streaming",
+   "api-errors"
+  ]
  }
 ]
