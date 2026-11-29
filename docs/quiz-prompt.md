@@ -9,6 +9,7 @@ AI アシスタント(Meta Muse、Claude など)がこのリポジトリの問�
 | 資格 | 試験定義 | 問題 |
 |---|---|---|
 | Developer – Foundations (CCDV-F) | `exams/developer.json` | `questions/developer/*.json` |
+| Developer – Professional (CCDV-P) | `exams/developer-pro.json` | `questions/developer-pro/*.json` |
 | Architect – Foundations (CCAR-F) | `exams/architect.json` | `questions/architect/*.json`、シナリオ本文は `questions/architect/scenarios.json` |
 | Architect – Professional (CCAR-P) | `exams/architect-pro.json` | `questions/architect-pro/*.json` |
 | Associate – Foundations (CCAO-F) | `exams/associate.json` | `questions/associate/*.json` |

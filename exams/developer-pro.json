@@ -1,0 +1,68 @@
+{
+ "id": "developer-pro",
+ "code": "CCDV-P",
+ "name": "Developer – Professional",
+ "examDate": null,
+ "questions": 60,
+ "minutes": 120,
+ "passGuidePercent": 72,
+ "scenarioBased": false,
+ "domains": [
+  {
+   "id": "advanced-agent-architecture-and-orchestration",
+   "name": "Advanced Agent Architecture and Orchestration",
+   "ja": "高度なエージェント設計とオーケストレーション",
+   "weight": 17,
+   "mockCount": 10
+  },
+  {
+   "id": "production-integration-reliability-and-knowledge-grounding",
+   "name": "Production Integration, Reliability, and Knowledge Grounding",
+   "ja": "本番の統合・信頼性・ナレッジグラウンディング",
+   "weight": 20,
+   "mockCount": 12
+  },
+  {
+   "id": "observability-and-production-monitoring",
+   "name": "Observability and Production Monitoring",
+   "ja": "オブザーバビリティと本番監視",
+   "weight": 12,
+   "mockCount": 7
+  },
+  {
+   "id": "advanced-debugging-and-incident-response",
+   "name": "Advanced Debugging and Incident Response",
+   "ja": "高度なデバッグとインシデント対応",
+   "weight": 10,
+   "mockCount": 6
+  },
+  {
+   "id": "evaluation-engineering-and-quality-assurance",
+   "name": "Evaluation Engineering and Quality Assurance",
+   "ja": "評価エンジニアリングと品質保証",
+   "weight": 12,
+   "mockCount": 7
+  },
+  {
+   "id": "cost-and-latency-optimization-at-scale",
+   "name": "Cost and Latency Optimization at Scale",
+   "ja": "大規模でのコストとレイテンシの最適化",
+   "weight": 8,
+   "mockCount": 5
+  },
+  {
+   "id": "runtime-guardrails-and-production-security",
+   "name": "Runtime Guardrails and Production Security",
+   "ja": "実行時のガードレールと本番のセキュリティ",
+   "weight": 11,
+   "mockCount": 7
+  },
+  {
+   "id": "agent-fleet-operations-for-software-delivery",
+   "name": "Agent Fleet Operations for Software Delivery",
+   "ja": "ソフトウェア開発でのエージェント群の運用",
+   "weight": 10,
+   "mockCount": 6
+  }
+ ]
+}

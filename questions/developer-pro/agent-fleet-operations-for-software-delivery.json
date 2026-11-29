@@ -1,0 +1,245 @@
+[
+ {
+  "id": "dvp-flt-001",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code のカスタムサブエージェント refactorer を並列に何体も起動し、大きなリファクタリングを分担させている。同じ作業ディレクトリで動くため、互いの編集を上書きしてしまう。ドキュメントに沿った対策はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "サブエージェントを 1 体ずつ順番に起動し、前のサブエージェントが終わって変更を確定するまでは、次のサブエージェントを起動しないようにして衝突を防ぐ。",
+    "why": "衝突は避けられるが、並列に分担する利点を失う。ドキュメントは、サブエージェントをそれぞれの worktree で動かして並列の編集の衝突を防ぐ方法を示している。"
+   },
+   {
+    "id": "b",
+    "text": "サブエージェントの定義のフロントマターに isolation: worktree を加え、各サブエージェントを専用の git worktree で動かす。",
+    "why": "正しい。ドキュメントは、サブエージェントをそれぞれの worktree で動かすと並列の編集が衝突しないと述べ、カスタムサブエージェントのフロントマターに isolation: worktree を加える方法を示している。"
+   },
+   {
+    "id": "c",
+    "text": "サブエージェントをエージェントチームの teammates に替える。同じファイルを複数の teammates に同時に編集させ、ぶつかった変更はメッセージで調整させる。",
+    "why": "エージェントチームのドキュメントは、2 体が同じファイルを編集すると上書きが起きるので、各 teammate が別のファイルの集まりを受け持つよう分けるべきだと述べている。"
+   },
+   {
+    "id": "d",
+    "text": "各サブエージェントに、編集の前に必ず git stash を実行させ、終わったら stash pop で戻させる。",
+    "why": "同じ作業ディレクトリと同じブランチを共有したままなので、衝突の原因は残る。ドキュメントの方法は、worktree でファイルを分けることである。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Claude Code のドキュメント(Run parallel sessions with worktrees)によると、git worktree は、自分のファイルとブランチを持ちながら、リポジトリの履歴とリモートを共有する別の作業ディレクトリです。サブエージェントは自分の worktree で動かせ、並列の編集が衝突しません。「エージェントに worktree を使って」と頼むか、カスタムサブエージェントのフロントマターに isolation: worktree を加えると、常に専用の worktree で動きます。隔離されたセッションでは、メインのチェックアウトのパスを狙う Edit や Write などが止められます。\n\n見分け方: (a) は衝突を避けても並列の利点を失います。(c) について、エージェントチームのドキュメントは、同じファイルの編集は上書きを招くので受け持つファイルを分けるよう述べています。(d) は同じ作業ディレクトリを共有したままです。",
+  "refs": [
+   "https://code.claude.com/docs/en/worktrees"
+  ],
+  "topics": [
+   "claude-code-worktrees"
+  ]
+ },
+ {
+  "id": "dvp-flt-002",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code のエージェントチームを初めて導入したチームが、12 体の teammates に同じモジュールの実装を一斉に任せた。トークンの消費が大きく、同じファイルへの上書きも起きた。ドキュメントのベストプラクティスに沿った立て直し方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "teammates を 20 体に増やし、1 体あたりの作業を小さくする。人数が多いほど、全体は速く終わる。",
+    "why": "ドキュメントは、人数を増やすとトークンの費用が比例して増え、調整の負担と衝突の可能性も増え、ある点を超えると速くならないと述べている。"
+   },
+   {
+    "id": "b",
+    "text": "teammates に同じファイルを編集させたまま、リードに毎回手作業で衝突を直させる。",
+    "why": "ドキュメントは、2 体が同じファイルを編集すると上書きが起きるので、各 teammate が別のファイルの集まりを受け持つよう作業を分けるよう述べている。"
+   },
+   {
+    "id": "c",
+    "text": "エージェントチームをやめ、すべての作業を 1 体のサブエージェントに任せる。チームは調整の負担が大きすぎる。",
+    "why": "ドキュメントは、並列の探索が価値を生む作業ではエージェントチームが有効だとしている。使い方を直さずにやめる必要はない。"
+   },
+   {
+    "id": "d",
+    "text": "まずは 3〜5 体から始め、各 teammate が別のファイルの集まりを受け持つよう作業を分ける。慣れるまでは、PR のレビューや調査など、コードを書かない境界のはっきりした作業から始める。",
+    "why": "正しい。ドキュメントは、多くの作業で 3〜5 体から始めること、同じファイルの編集を避けて受け持ちを分けること、初めて使うなら調査とレビューから始めることを勧めている。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code のドキュメント(Orchestrate teams of Claude Code sessions)によると、teammates の数に厳密な上限はありませんが、各 teammate が自分のコンテキストウィンドウを持つためトークンの費用は人数に比例して増え、調整の負担と衝突の可能性も増え、ある点を超えると速くならなくなります。多くの作業では 3〜5 体から始め、1 体あたり 5〜6 個のタスクを持たせるよう勧めています。2 体が同じファイルを編集すると上書きが起きるため、各 teammate が別のファイルの集まりを受け持つよう作業を分けます。初めて使う場合は、PR のレビュー、ライブラリの調査、不具合の調査のように、境界がはっきりしていてコードを書かない作業から始めるよう述べています。\n\n見分け方: (a) は人数を増やすほど費用と調整の負担が増えます。(b) は上書きの原因を残しています。(c) は使い方を直さずにやめています。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-teams"
+  ],
+  "topics": [
+   "claude-code-agent-teams"
+  ]
+ },
+ {
+  "id": "dvp-flt-003",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "コーディングエージェントが書くプルリクエストが増え、人のレビューが追いつかない。Claude Code の Code Review と Claude Approvals を使って、AI のレビューの結果をマージの判断に使いたいが、いきなりマージを止める運用にはしたくない。ドキュメントに沿った導入の順序はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ポリシーファイルを mode: observe で始め、Claude Approvals のチェックがポリシーならどう判断するかを人のレビューの結果と見比べる。十分に合うと確かめてから mode の行を消して強制し、GitHub で必須のチェックにする。",
+    "why": "正しい。ドキュメントは、ポリシーを observe モードで始め、チェックがポリシーの判断を示すだけの状態で確かめてから、強制と必須のチェックへ進む手順を示している。"
+   },
+   {
+    "id": "b",
+    "text": "Code Review を有効にするだけでよい。Code Review は、指摘があればプルリクエストを自動で止め、なければ自動で承認する。",
+    "why": "ドキュメントは、Code Review の結果はそれだけではプルリクエストを承認も阻止もしないと述べている。マージの判断に使うには Claude Approvals のポリシーが要る。"
+   },
+   {
+    "id": "c",
+    "text": "最初から mode: enforce のポリシーを置き、Claude Approvals のチェックを GitHub の必須のチェックにする。問題が出たら後で緩める。",
+    "why": "いきなりマージを止める運用にはしたくないという条件に反する。ドキュメントは observe モードから始める手順を示している。"
+   },
+   {
+    "id": "d",
+    "text": "observe モードでは Code Review と分類器の実行に料金がかからないので、費用を気にせず長期間 observe のまま運用する。",
+    "why": "ドキュメントは、observe モードでもレビューと分類器の実行は課金されると述べている。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のドキュメント(Code Review、Claude Approvals)によると、Code Review は複数のエージェントでプルリクエストを読み、指摘を検証してからコメントしますが、それだけではプルリクエストを承認も阻止もしません。その結果は、Claude Approvals のポリシーファイルが使う場合に承認の数に入ります。Approvals は .claude/approvals.yml のポリシーに従うチェックで、mode: observe ではチェックがポリシーならどう判断するかを示すだけになり、行を消すと強制されます。セットアップは observe モードで始めるよう案内され、チェックがマージを止めるのは GitHub で必須のチェックにした場合です。observe モードでもレビューと分類器の実行は課金されます。\n\n見分け方: (b) について、Code Review はそれだけで承認も阻止もしません。(c) は条件に反します。(d) は課金について誤っています。",
+  "refs": [
+   "https://code.claude.com/docs/en/approvals",
+   "https://code.claude.com/docs/en/code-review",
+   "https://code.claude.com/docs/en/approvals-policy"
+  ],
+  "topics": [
+   "claude-code-review-approvals"
+  ]
+ },
+ {
+  "id": "dvp-flt-004",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code で /goal を使い、「コードを良くする」という条件を設定して移行の作業を任せたところ、何十ターンも終わらなかった。/goal のドキュメントに沿った条件の書き直しはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "条件はそのままにし、評価のモデルに最上位のモデルを指定する。評価のモデルはファイルを読み、テストを実行して、自分で達成を判断する。",
+    "why": "評価のモデルはツールを呼ばず、コマンドの実行やファイルの読み取りもしない。会話に出た内容だけで判断する。"
+   },
+   {
+    "id": "b",
+    "text": "条件を 10,000 文字ほどの詳しい手順書にし、移行のすべての手順を条件の中に書く。",
+    "why": "条件は最大 4,000 文字である。ドキュメントは、1 つの測れる最終状態と、その確かめ方を書くよう勧めている。"
+   },
+   {
+    "id": "c",
+    "text": "「test/auth のテストがすべて通り、npm test が 0 で終わる。ほかのテストファイルは変えない。20 ターンで止める」のように、測れる 1 つの最終状態、確かめ方、守る制約、ターン数の上限を書く。",
+    "why": "正しい。ドキュメントは、評価のモデルが会話から判断できるよう、測れる最終状態、確かめ方、守るべき制約を書き、長さの上限としてターンや時間の条件を入れるよう勧めている。"
+   },
+   {
+    "id": "d",
+    "text": "/goal をやめて /loop にし、10 分ごとに「コードを良くして」と送り続ける。条件の判断が要らなくなる。",
+    "why": "/loop は時間の経過で次のターンを始めるもので、完了の判断をしない。終わりの条件がはっきりしない問題は解決しない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Claude Code のドキュメント(Keep Claude working toward a goal)によると、/goal はターンが終わるたびに、条件と会話をもとに小さく速いモデルが達成を判断します。評価のモデルはツールを呼ばず、コマンドの実行やファイルの読み取りもしないため、Claude 自身の出力で示せる条件にします。長く保つ条件には、1 つの測れる最終状態(テストの結果、ビルドの終了コード、空になったキューなど)、確かめ方(「npm test が 0 で終わる」など)、途中で変えてはならない制約を含めます。条件は最大 4,000 文字で、長さを区切るには「20 ターンで止める」のようなターンや時間の条件を入れます。\n\n見分け方: (a) の評価のモデルはツールを使いません。(b) は文字数の上限を超え、最終状態も示していません。(d) の /loop は時間で次のターンを始めるだけで、完了を判断しません。",
+  "refs": [
+   "https://code.claude.com/docs/en/goal"
+  ],
+  "topics": [
+   "claude-code-goal"
+  ]
+ },
+ {
+  "id": "dvp-flt-005",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織で Claude Code を広く導入する。承認済みの MCP サーバーの一覧を公開し、利用者はその中から必要なものだけを追加でき、一覧にないサーバーはすべて使えないようにしたい。開発者が自分の設定で一覧を広げることも防ぎたい。ドキュメントのパターンに合う設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "managed-mcp.json に承認済みのサーバーをすべて書いて配布する。利用者は必要なものだけを選んで使える。",
+    "why": "managed-mcp.json は、全員に一覧のサーバーを配り、利用者が設定したサーバーを読み込ませない固定の配布(Fixed deployment)である。利用者が選んで追加する形ではない。"
+   },
+   {
+    "id": "b",
+    "text": "管理設定で allowedMcpServers に承認済みのサーバーを書く。allowManagedMcpServersOnly は設定しなくても、管理設定の一覧はユーザーやプロジェクトの設定より常に優先されるので、開発者は一覧を広げられない。",
+    "why": "allowManagedMcpServersOnly がないと、利用者は自分の設定で一覧に項目を足せる(Soft allowlist)。開発者が一覧を広げるのを防げない。"
+   },
+   {
+    "id": "c",
+    "text": "管理設定の managedMcpServers に承認済みのサーバーを書く。全員に配られ、ほかのサーバーは自動的に止まる。",
+    "why": "managedMcpServers はサーバーを利用者自身のサーバーと並べて提供するもので、何かを制限する設定ではない。"
+   },
+   {
+    "id": "d",
+    "text": "管理設定で allowedMcpServers に承認済みのサーバーを書き、allowManagedMcpServersOnly: true にする。承認済みの一覧と追加の手順は、社内の Wiki などで共有する。",
+    "why": "正しい。ドキュメントの Approved catalog のパターンで、管理設定の許可リストだけが使われ、それ以外は止まる。Claude Code には閲覧できる MCP のレジストリがないため、一覧と claude mcp add のコマンドを共有するよう述べている。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code のドキュメント(Control MCP server access for your organization)は、制限の段階ごとのパターンを示しています。承認済みの一覧を公開して利用者が必要なものを追加し、それ以外を止める Approved catalog は、allowedMcpServers と allowManagedMcpServersOnly: true で設定します。allowManagedMcpServersOnly が true なら、管理設定の許可リストだけが使われます(拒否リストはすべてのスコープから合わされます)。Claude Code には閲覧してインストールできる MCP のレジストリがないため、承認済みの一覧と claude mcp add のコマンドを社内の Wiki などで共有するか、管理されたプラグインのマーケットプレイスで配るよう述べています。\n\n見分け方: (a) は全員に固定の一覧を配るパターンです。(b) は利用者が一覧を広げられる Soft allowlist です。(c) の managedMcpServers は提供するだけで制限しません。",
+  "refs": [
+   "https://code.claude.com/docs/en/managed-mcp",
+   "https://code.claude.com/docs/en/managed-settings"
+  ],
+  "topics": [
+   "claude-code-managed-mcp"
+  ]
+ },
+ {
+  "id": "dvp-flt-006",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "CI が失敗したら、Claude Code のクラウドの scheduled task(旧称 routine)で最初の調査を自動で始めたい。CI から API トリガーの /fire に失敗のログを text として POST するようにしたが、task はログの内容を調べずに、保存されたプロンプトの一般的な作業だけをして終わった。原因と直し方として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "保存されたプロンプトが、送られた text を参照していない。text は信頼できないデータとして routine-fire-payload のブロックに包まれて届くので、プロンプトに「routine-fire-payload のブロックにある CI の失敗を調べる」と書く。",
+    "why": "正しい。ドキュメントは、text はそのままのメッセージとしてではなく、信頼できないデータと示すブロックに包まれて届き、プロンプトが明示的に参照しない限り、ただの文脈として扱われると述べる。"
+   },
+   {
+    "id": "b",
+    "text": "API トリガーでは text が渡らない仕様なので、CI のログをリポジトリにコミットし、GitHub トリガーで task を起動する。",
+    "why": "/fire のリクエストの本文は任意の text を受け付け、保存されたプロンプトと一緒に task に渡される。"
+   },
+   {
+    "id": "c",
+    "text": "text が長すぎて切り捨てられた。ログを要約してから送れば、task はその指示に従う。",
+    "why": "原因は長さではなく、text が信頼できないデータとして包まれて届くことにある。要約しても、プロンプトが参照しなければ同じである。"
+   },
+   {
+    "id": "d",
+    "text": "bearer のトークンが CI の権限で発行されているため、text が捨てられた。task の所有者のトークンに替える。",
+    "why": "トークンが誤っていれば、リクエストは 401 の認証エラーで失敗する。task は起動しているので、トークンの問題ではない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のドキュメント(Automate work with scheduled tasks)によると、API トリガーは scheduled task に専用の HTTP エンドポイントを与え、bearer のトークンを付けて /fire に POST すると新しいセッションが始まります。本文の任意の text には、アラートの本文や失敗のログのような実行ごとの文脈を入れられ、保存されたプロンプトと一緒に渡されます。ただし text はそのままのメッセージとしては届かず、信頼できないデータであることを示す routine-fire-payload のブロックに包まれ、task のプロンプトが指示しない限り中の指示に従わないよう伝えられます。そのため、保存されたプロンプトで payload を明示的に参照する必要があります。\n\n見分け方: (b) について、/fire は text を受け付けます。(c) の原因は長さではありません。(d) について、トークンが誤っていれば 401 で失敗します。",
+  "refs": [
+   "https://code.claude.com/docs/en/routines"
+  ],
+  "topics": [
+   "claude-code-scheduled-tasks"
+  ]
+ }
+]

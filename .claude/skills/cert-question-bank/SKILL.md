@@ -1,6 +1,6 @@
 ---
 name: cert-question-bank
-description: Claude 認定資格(Associate – Foundations / Developer – Foundations / Architect – Foundations / Architect – Professional)の問題バンクに問題を追加する手順、既存の問題が公式ドキュメントに照らして正しいかを検証する手順、解説と公式資料の概要(トピック)を書く手順。「問題を増やして」「作問して」「○○の分野を追加して」「問題の精度は大丈夫?」「全問を確認して」「正解が間違っていないか見て」「選択肢の長さで答えが分かる」「ドキュメントが変わったので見直して」「解説を充実させて」「トピックを付けて」など、questions/ や topics/ 以下の JSON を作る・直す・確かめる依頼では必ずこのスキルを使う。1 問だけの修正でも使う。
+description: Claude 認定資格(Associate – Foundations / Developer – Foundations / Developer – Professional / Architect – Foundations / Architect – Professional)の問題バンクに問題を追加する手順、既存の問題が公式ドキュメントに照らして正しいかを検証する手順、解説と公式資料の概要(トピック)を書く手順。「問題を増やして」「作問して」「○○の分野を追加して」「問題の精度は大丈夫?」「全問を確認して」「正解が間違っていないか見て」「選択肢の長さで答えが分かる」「ドキュメントが変わったので見直して」「解説を充実させて」「トピックを付けて」など、questions/ や topics/ 以下の JSON を作る・直す・確かめる依頼では必ずこのスキルを使う。1 問だけの修正でも使う。
 ---
 
 # 問題バンクの作問と検証
@@ -12,12 +12,13 @@ Claude の API や Claude Code の仕様は変わるのが速く、学習時点�
 ## 前提
 
 - 正本は `questions/<資格>/<分野>.json`。生成スクリプトは存在しない。JSON を直接編集する。
-- 資格は 4 つで、問題を混ぜない。分野と配点は `exams/<資格>.json` にある。
+- 資格は 5 つで、問題を混ぜない。分野と配点は `exams/<資格>.json` にある。
 
   | 資格 ID | 略称 | 問題 ID の接頭辞 | シナリオ | トピック |
   |---|---|---|---|---|
   | `associate` | CCAO-F | `asc-` | なし | 全問にあり |
   | `developer` | CCDV-F | `dev-` | なし | 全問にあり |
+  | `developer-pro` | CCDV-P | `dvp-` | なし | 全問にあり |
   | `architect` | CCAR-F | `arch-` | 全問にあり | 全問にあり |
   | `architect-pro` | CCAR-P | `arp-` | なし | 全問にあり |
 - 問題 ID は変えない・再利用しない。利用者の学習記録が ID に結び付いているため。削除した ID も欠番のままにする。
