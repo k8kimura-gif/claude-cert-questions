@@ -281,5 +281,127 @@
   "topics": [
    "managed-agents-webhooks"
   ]
+ },
+ {
+  "id": "dvp-obs-008",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "セキュリティチームが、全開発者の Claude Code が実行した Bash のコマンドと MCP のツール名を OpenTelemetry で集め、インシデントの調査に使いたい。ただし法務の要件により、利用者のプロンプトの本文と、Claude の応答の本文は、収集先に送ってはならない。managed settings に置く設定として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "OTEL_LOG_RAW_API_BODIES=1 を設定する。収集先でリクエストの本文から tool_use のブロックだけを取り出して保存し、プロンプトと応答の本文は、届いた後で収集先の側で削除する。",
+    "why": "OTEL_LOG_RAW_API_BODIES は会話の履歴全体を含みうる本文を送り、OTEL_LOG_USER_PROMPTS などが明かす内容すべてに同意したことになる。送ってはならない本文が収集先に届いてしまう。"
+   },
+   {
+    "id": "b",
+    "text": "OTEL_LOG_USER_PROMPTS=1 と OTEL_LOG_TOOL_DETAILS=1 を設定し、OTEL_LOG_ASSISTANT_RESPONSES は設定しない。応答の本文の記録は既定で無効なので、収集先に送られるのはプロンプトの本文とツールの詳細だけになり、応答の本文は伏せられたままになる。",
+    "why": "プロンプトの本文が送られ、要件に反する。さらに OTEL_LOG_ASSISTANT_RESPONSES は未設定なら OTEL_LOG_USER_PROMPTS の値に従うので、応答の本文も送られる。"
+   },
+   {
+    "id": "c",
+    "text": "OTEL_LOG_TOOL_DETAILS=1 だけを設定し、OTEL_LOG_USER_PROMPTS と OTEL_LOG_ASSISTANT_RESPONSES は設定しない。プロンプトの本文は既定で伏せられ、応答の本文は、未設定なら OTEL_LOG_USER_PROMPTS の値に従う。",
+    "why": "OTEL_LOG_TOOL_DETAILS は Bash のコマンドや MCP のサーバー名・ツール名を記録する。プロンプトの記録は既定で無効で、応答の記録は未設定なら OTEL_LOG_USER_PROMPTS の値に従うので、どちらも伏せられたままになる。"
+   },
+   {
+    "id": "d",
+    "text": "各リポジトリの .claude/settings.json に OTEL_LOG_TOOL_DETAILS=1 を書いてコミットする。リポジトリごとに設定すれば、managed settings を変えずに、調べたいプロジェクトだけで Bash のコマンドと MCP のツール名を集められ、ほかのプロジェクトには影響しない。",
+    "why": "Claude Code は、リポジトリの .claude/settings.json と .claude/settings.local.json にある OpenTelemetry の変数を無視する。リポジトリから内容の記録を有効にすることはできない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Claude Code の Monitoring のページによると、OTEL_LOG_TOOL_DETAILS を有効にすると、Bash のコマンド、MCP のサーバー名とツール名などのツールの引数が記録されます。OTEL_LOG_USER_PROMPTS(プロンプトの本文)は既定で無効です。OTEL_LOG_ASSISTANT_RESPONSES(応答の本文)は既定で無効で、未設定のときは OTEL_LOG_USER_PROMPTS の値に従います。そのため、ツールの詳細だけを有効にすれば、本文は伏せられたまま、必要な情報を集められます。\n\n見分け方: OTEL_LOG_RAW_API_BODIES は会話の履歴全体を含みうる本文を送ります(a)。OTEL_LOG_USER_PROMPTS を有効にすると、プロンプトに加えて、未設定の応答の本文も送られます(b)。リポジトリの設定ファイルにある OpenTelemetry の変数は無視されます(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/monitoring-usage"
+  ],
+  "topics": [
+   "claude-code-monitoring"
+  ]
+ },
+ {
+  "id": "dvp-obs-009",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "本番の分類サービスは、model に claude-sonnet-5-5 を指定したまま、プロンプトもコードも変えていない。品質の監視で、ここ数日、ある分類の比率がわずかに変わったことが分かった。チームの1人は「日付のない ID は最新の版を指す別名なので、モデルが知らないうちに更新された」と言う。ドキュメントに照らした判断はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "同僚の言うとおりである。日付のない ID は最新のスナップショットを指す別名なので、日付付きの ID に固定して、以後はモデルが更新されないようにする。",
+    "why": "4.6 世代以降の日付のない ID は別名ではなく、それ自体が固定のスナップショットである。日付のない ID が別名に見えるのは、よくある誤解とされている。"
+   },
+   {
+    "id": "b",
+    "text": "日付のない ID も別名ではなく固定のスナップショットで、ID ごとにモデルの重みは変わらない。ただしルーターや安全分類器などの提供基盤の更新で挙動がわずかに変わりうるので、監視と回帰の評価を続け、変化の大きさを確かめる。",
+    "why": "Model IDs and versions のページの説明(重みは ID ごとに固定、提供基盤の更新でわずかな挙動の違いが出うる)と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "ID ごとにモデルの重みも提供基盤も固定されているので、モデルの側の挙動は変わりえない。観測された変化は監視の誤りとみなし、アラートの閾値を緩めて、誤った通知を減らす。",
+    "why": "ドキュメントによると、重みは固定でも、ルーター、安全分類器、サンプリングなどの提供基盤は変わりうる。挙動が変わりえないとは書かれていない。"
+   },
+   {
+    "id": "d",
+    "text": "Anthropic は同じ ID のままモデルの重みを少しずつ更新することがある。変化はその更新によるものなので、リリースノートで更新の日付を探し、プロンプトを新しい重みに合わせて直す。",
+    "why": "ドキュメントによると、Anthropic は既存のモデル ID の重みや設定を更新せず、更新版は新しい ID で出す。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Model IDs and versions のページによると、4.6 世代以降の日付のない ID は、そのリリースの正式なモデル ID で、1 つの固定のスナップショットに対応します。Anthropic は既存の ID の重みや設定を更新せず、更新版は新しい ID で出します。ただし、ルーター、安全分類器、サンプリングの仕組みなど、モデルを提供する基盤は変わることがあります。そのため、ID も重みも変わっていなくても、観察される挙動にわずかな違いが出ることがあります。ページは、安定していた ID で予期しない違いに気付いたら、最も考えられる原因は基盤の更新だとしています。\n\n見分け方: 日付のない ID は別名ではありません(a)。提供基盤は固定されていません(c)。同じ ID のまま重みが更新されることはありません(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions"
+  ],
+  "topics": [
+   "models-overview"
+  ]
+ },
+ {
+  "id": "dvp-obs-010",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "費用のダッシュボードは、Usage and Cost Analytics API に group_by[]=api_key_id を指定し、API キーごとに費用を集計している。ワークロードを静的な API キーから Workload Identity Federation に移したところ、api_key_id が null の行の費用が急に増え、どのワークロードの費用なのか分からなくなった。ドキュメントに沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "null の行は、どの ID にも帰属できない利用なので、集計から外す。Workload Identity Federation のトークンによる利用は、Usage and Cost Analytics API では誰の利用か追えないので、ワークロードの側で別にログを取って費用を見積もる。",
+    "why": "ドキュメントによると、Workload Identity Federation のトークンによるリクエストでは、actor にトークンが代わりに動くサービスアカウントが入る。追えないわけではない。"
+   },
+   {
+    "id": "b",
+    "text": "ワークロードごとに API キーを発行し直し、フェデレーションのトークンと一緒に送らせる。こうすれば api_key_id が入るので、以前と同じ API キーごとの集計をそのまま続けられる。",
+    "why": "静的な API キーを無くすという移行の目的に反する。ドキュメントは、キーのない利用は actor で帰属を確かめられるとしている。"
+   },
+   {
+    "id": "c",
+    "text": "フィルタに api_key_ids[]= の空の項目を加える。そうすると、キーを使わなかった利用が、元のワークロードの API キーの行に自動で振り分けられ、以前の集計と同じ形になる。",
+    "why": "空の項目は、api_key_ids[] のフィルタに、キーのない利用も含めるためのものである。キーのない利用を、別の API キーの行に振り分ける機能ではない。"
+   },
+   {
+    "id": "d",
+    "text": "group_by[]=actor で集計する。フェデレーションのトークンによるリクエストは api_key_id が null になり、actor にはトークンが代わりに動くサービスアカウントが入るので、サービスアカウントごとに費用を分けられる。",
+    "why": "Actors の節の説明(Workload Identity Federation のトークンでは api_key_id が null で、actor はサービスアカウント)と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Usage and Cost Analytics API のドキュメントによると、Claude Console からの利用や Workload Identity Federation のトークンによる利用のように、API キーを使わないリクエストは api_key_id が null になります。Workload Identity Federation のトークンでは、actor にはトークンが代わりに動くサービスアカウントが入ります。ワークロードごとにサービスアカウントを分けていれば、group_by[]=actor で費用を分けられます。\n\n見分け方: キーのない利用も actor で帰属を確かめられます(a)。キーを発行し直すのは、静的なキーを無くす移行の目的に反します(b)。api_key_ids[]= の空の項目は、フィルタにキーのない利用を含めるためのもので、ほかのキーの行に振り分けるものではありません(c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api",
+   "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation"
+  ],
+  "topics": [
+   "usage-cost-analytics-api",
+   "workload-identity-federation"
+  ]
  }
 ]

@@ -172,3 +172,6 @@
 - Rate limits のページには「OTPM は max_tokens に影響されない」とあるが、「ITPM が max_tokens から見積もられる」という記述はない。誤答の why で出典にない仕組みを書かない。
 - 本文の「256 MB」の間はノーブレークスペースで、正規表現の空白に一致しない。`\s` か `.` でつなぐ。
 - Claude Approvals の `mode: observe` は、AI のレビューを「シャドーモード」で入れる手段として使える(試験ガイドの Verification and AI Code Review Operations)。observe でもレビューと分類器は課金される。
+- CCDV-P の 20 問の追加(2026-11-29): 書いた直後は、単一選択 18 問のうち 17 問で正解が最長だった。誤答に条件や理由を書き足して 1 位を 6 問に減らした。目測で足した字数は足りないことが多いので、1 回で直そうとせず、測り直してもう一度直す前提で進める。
+- Claude in Amazon Bedrock(bedrock-mantle)と Claude Models on Google Cloud (Google managed)は、サーバー側のフォールバック(fallbacks パラメータ)、Message Batches、Claude Managed Agents にも対応しない。「Messages API と同じ形」という説明を、機能も同じと読まない。
+- 「10 percent」「20 MB」も、間がノーブレークスペースのことがある。照合の正規表現は `.` でつなぐ。

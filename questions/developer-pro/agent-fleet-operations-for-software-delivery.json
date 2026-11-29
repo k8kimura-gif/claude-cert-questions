@@ -241,5 +241,86 @@
   "topics": [
    "claude-code-scheduled-tasks"
   ]
+ },
+ {
+  "id": "dvp-flt-007",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織で Claude Code の利用を LLM ゲートウェイに集めることにし、managed settings で ANTHROPIC_BASE_URL だけをゲートウェイに向けて配った。ところが、claude.ai のサブスクリプションでログインしている開発者の利用は、今もサブスクリプションの上限と課金で扱われている。ゲートウェイを通さずに Anthropic に直接つなぐ開発者もいる。ドキュメントに沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "プロバイダーの API キーを全開発者に配り、各自の環境変数に設定させる。全員が組織の同じキーを使えば、ゲートウェイを通さなくても、利用は組織の 1 つの請求にまとまる。",
+    "why": "ドキュメントでは、プロバイダーの資格情報はゲートウェイの側に置き、開発者にはゲートウェイの資格情報を持たせる。キーを配ると、ゲートウェイでの帰属、費用の制御、監査のログが働かない。"
+   },
+   {
+    "id": "b",
+    "text": "開発者ごとにゲートウェイの資格情報を発行し、managed settings と秘密情報の配布の仕組みで、ベース URL と資格情報の両方を配る。さらに allowedProviders を [\"customEndpoint\"] にし、ANTHROPIC_BASE_URL を同じ managed settings の env に置く。",
+    "why": "ドキュメントのゲートウェイの導入の手順(開発者ごとの資格情報、両方の配布)と、ゲートウェイだけを行き先にする方法(allowedProviders と env の ANTHROPIC_BASE_URL)に合う。"
+   },
+   {
+    "id": "c",
+    "text": "ANTHROPIC_BASE_URL を設定すれば、保存された claude.ai のサブスクリプションのログインは自動で無効になる。課金が変わらないのは、managed settings の配布がまだ一部の端末に届いていないためなので、各リポジトリの .claude/settings.json にも同じ値を書いてコミットし、確実に届くようにする。",
+    "why": "ドキュメントによると、ANTHROPIC_BASE_URL だけを設定しても、保存された claude.ai のログインが有効な資格情報のまま残り、その上限と課金が適用される。"
+   },
+   {
+    "id": "d",
+    "text": "ゲートウェイの資格情報は 1 つだけ作り、managed settings で全員に同じものを配る。開発者ごとに資格情報を分けても発行と管理の手間が増えるだけなので、利用の帰属は、ゲートウェイのアクセスログの送信元の端末から推測すればよい。",
+    "why": "ドキュメントは、開発者ごとにゲートウェイの資格情報を発行するよう勧めている。利用が開発者に帰属し、退職のときには 1 つの資格情報を取り消せば済む。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Claude Code の LLM ゲートウェイのドキュメントによると、導入の手順は次のとおりです。ゲートウェイにプロバイダーの資格情報を持たせ、開発者ごとにゲートウェイの資格情報を発行し、managed settings と秘密情報の配布の仕組みでベース URL と資格情報を配ります。ANTHROPIC_BASE_URL だけを設定しても、保存された claude.ai のログインが有効な資格情報のまま残り、サブスクリプションの上限と課金が適用されます。ゲートウェイだけを行き先にするには、allowedProviders を [\"customEndpoint\"] にし、ANTHROPIC_BASE_URL を同じ managed settings の env に置きます。\n\n見分け方: プロバイダーのキーはゲートウェイの側に置きます(a)。ベース URL だけではサブスクリプションのログインは置き換わりません(c)。資格情報は開発者ごとに発行し、利用の帰属と取り消しを容易にします(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/llm-gateway"
+  ],
+  "topics": [
+   "claude-code-llm-gateway"
+  ]
+ },
+ {
+  "id": "dvp-flt-008",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織は、品質と安全性を確かめたプラグインだけを、社内のマーケットプレイス(GitHub の your-org/approved-plugins)で共有している。目標は次の3つである。(1) 開発者がこのマーケットプレイス以外からプラグインを入れられないようにする。(2) このマーケットプレイスの中の 1 つのプラグインに問題が見つかったので、それだけを止める。(3) ローカルのディレクトリからの読み込み(--plugin-dir)も防ぐ。ドキュメントに沿った managed settings の設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "strictKnownMarketplaces に { \"source\": \"github\", \"repo\": \"your-org/approved-plugins\" } を入れ、問題のプラグインは managed の enabledPlugins で false にし、disableSideloadFlags を true にする。",
+    "why": "ドキュメントの、許可するマーケットプレイスの一覧、許可したマーケットプレイスの中の 1 つを止める方法、--plugin-dir を止める方法に合う。"
+   },
+   {
+    "id": "b",
+    "text": "strictKnownMarketplaces に、承認済みのプラグインの名前を plugin-name@marketplace-name の形で 1 つずつ並べる。一覧にないプラグインは同じマーケットプレイスにあっても読み込まれないので、問題のプラグインは一覧から外すだけでよい。--plugin-dir での読み込みも、同じ一覧で止まる。",
+    "why": "strictKnownMarketplaces はマーケットプレイスの取得先に一致させるもので、その中のプラグインの項目には一致しない。--plugin-dir もこの一覧では止まらず、disableSideloadFlags で止める。"
+   },
+   {
+    "id": "c",
+    "text": "blockedMarketplaces に問題のプラグインの名前を書く。blockedMarketplaces はプラグインの名前にも一致するので、そのプラグインだけを止められる。社内のマーケットプレイスは、開発者に各自で登録してもらう。",
+    "why": "blockedMarketplaces も、プラグインではなくマーケットプレイスの取得先に一致させる一覧である。許可したマーケットプレイスの中の 1 つを止めるには、managed の enabledPlugins で false にする。"
+   },
+   {
+    "id": "d",
+    "text": "各リポジトリの .claude/settings.json に extraKnownMarketplaces と enabledPlugins を書いてコミットし、問題のプラグインは enabledPlugins で false にする。リポジトリの設定は、信頼していないフォルダーでも必ず適用されるので、全員に同じ制限をかけられる。",
+    "why": "リポジトリの extraKnownMarketplaces は、利用者が信頼したフォルダーでだけ適用され、信頼していないフォルダーでは何も表示されずに無視される。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。組織でのプラグインの管理についての Claude Code のドキュメントによると、strictKnownMarketplaces(許可の一覧)と blockedMarketplaces(禁止の一覧)は、プラグインがどのマーケットプレイスの取得先から来るかを決めます。どちらも、マーケットプレイスの中のプラグインの項目ではなく、マーケットプレイスの取得先に一致させます。許可したマーケットプレイスの中の 1 つのプラグインを止めるには、managed の enabledPlugins でそのプラグインを false にします。許可の一覧は --plugin-dir を対象にせず、disableSideloadFlags が --plugin-dir などを拒否します。\n\n見分け方: 許可の一覧にはプラグインの名前ではなく取得先を書き、--plugin-dir もこの一覧では止まりません(b)。blockedMarketplaces もプラグインの名前には一致しません(c)。リポジトリの extraKnownMarketplaces は、信頼したフォルダーでだけ適用されます(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/plugins/org"
+  ],
+  "topics": [
+   "claude-code-plugins-org",
+   "claude-code-plugins"
+  ]
  }
 ]
