@@ -1,8 +1,8 @@
 // 選択肢の長さから正解を推測できるかを測る。使い方: node scripts/length-bias.mjs
 import { loadAll } from './patch-lib.mjs';
-for (const cert of ['developer', 'architect', 'architect-pro', 'associate']) {
+for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 'associate']) {
   const rank = [0, 0, 0, 0]; let n = 0;
-  for (const f of loadAll().filter((f) => f.path.includes(cert))) for (const q of f.qs) {
+  for (const f of loadAll().filter((f) => f.path.startsWith(`questions/${cert}/`))) for (const q of f.qs) {
     if (q.type !== 'single') continue;
     const len = q.choices.find((c) => c.id === q.answer[0]).text.length;
     rank[Math.min(3, q.choices.filter((c) => c.text.length > len).length)]++; n++;

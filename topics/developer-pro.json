@@ -1,0 +1,1105 @@
+[
+ {
+  "id": "multi-agent-systems",
+  "title": "マルチエージェントシステム(How we built our multi-agent research system)",
+  "summary": "Anthropic の記事「How we built our multi-agent research system」は、Claude の Research 機能の構成と、本番で得た教訓をまとめたものです。主エージェント(lead agent)が調査を計画し、並行して検索するサブエージェントを作る、オーケストレーターとワーカーの構成です。サブエージェントはそれぞれのコンテキストウィンドウで質問の別の面を調べ、最も重要な内容に圧縮して主エージェントに返します。調査が終わると CitationAgent が文書とレポートから引用箇所を特定し、すべての主張を出典に帰属させます。マルチエージェントは主に、問題を解くのに十分なトークンを使えるようにすることで効き、価値が高く、並列化しやすく、1 つのコンテキストウィンドウを超える情報を扱うタスクに向きます。一方、エージェントはチャットの約 4 倍、マルチエージェントは約 15 倍のトークンを使います。本番では、エージェントは状態を持ち誤りが積み重なるため、エラーが起きた地点から再開できる仕組みと、再試行や定期的なチェックポイントのような決定的な安全策を組み合わせています。",
+  "points": [
+   "向かないのは、すべてのエージェントが同じ文脈を共有する必要がある、またはエージェント間の依存が多い領域。多くのコーディングタスクは、調査より本当に並列化できる部分が少なく、LLM エージェントはまだリアルタイムに他のエージェントと調整・委任するのが得意ではない",
+   "BrowseComp の評価では、3 つの要因で性能のばらつきの 95% が説明でき、トークン使用量だけで 80% を説明した。残りの 2 つはツール呼び出しの回数とモデルの選択。Claude Sonnet 4 への更新は、Claude Sonnet 3.7 のトークン予算を 2 倍にするより大きな向上だった",
+   "オーケストレーターに委任の仕方を教える: 各サブエージェントには目的、出力の形式、使うツールと情報源の指針、明確な作業の境界を渡す。説明が足りないと、作業の重複や抜けが起きる",
+   "問い合わせの複雑さに応じた労力の規則をプロンプトに入れる(単純な事実確認は 1 エージェントで 3〜10 回のツール呼び出し、比較は 2〜4 のサブエージェント、など)。初期のエージェントは単純な質問に 50 のサブエージェントを起動する誤りをした",
+   "エラーのたびに最初からやり直すのは高くつき、利用者を苛立たせるため、エラーが起きた地点から再開できる仕組みを作った。ツールが失敗していることをエージェントに知らせて適応させ、再試行や定期的なチェックポイントのような決定的な安全策と組み合わせる",
+   "長い会話では、完了した作業の段階を要約し、重要な情報を外部のメモリに保存してから次に進む。上限が近づいたら、新しいサブエージェントを起こし、丁寧な引き継ぎで継続性を保つ",
+   "サブエージェントの成果を外部のシステムに保存して軽い参照だけをコーディネーターに渡すと、多段の処理での情報の損失(伝言ゲーム)と、大きな出力を会話の履歴に写すトークンの負担を減らせる。コード、報告書、データの可視化のような構造化された出力で特に有効",
+   "本番では完全な追跡(tracing)で失敗の原因を診断し、判断のパターンとやり取りの構造を監視する(利用者のプライバシーを守るため、個々の会話の内容は監視しない)。更新は rainbow deployment で新旧の版を並行させて段階的に移し、動いているエージェントを壊さないようにする"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/multi-agent-research-system",
+    "title": "How we built our multi-agent research system"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "managed-agents-multiagent",
+  "title": "Managed Agents のマルチエージェント(サブエージェント・dynamic workflows・advisor)",
+  "summary": "Multiagent orchestration のページによると、Claude Managed Agents のセッションで動くエージェントは、ほかのエージェントに作業を渡す方法を 2 つ持ちます。サブエージェント(subagents)では、エージェント自身が作業を委任し、各サブエージェントの報告を読みます。dynamic workflows では、エージェントが複数のエージェントを段階的に動かして結果をまとめるプログラム(ワークフロー)を書き、サーバーがそれをバックグラウンドで 1 つのワークフローの実行(workflow run)として動かします。ほかに、作業は自分で行いながら要所で advisor のモデルに助言を求める方法もあります。これらはエージェントの定義の multiagent ブロックで設定し、multiagent_20261001 の型では 3 つを一緒に使えます。サブエージェントと dynamic workflows は既定で有効です。どれを使えるかは利用者が決め、いつ使うかはエージェントが判断します。",
+  "points": [
+   "dynamic workflows は、多くの部分からなる作業、並列の作業、早く終えたい長い作業など、複数のエージェントが要る作業の多くに向く(例: 監査、移行、深い調査、照合)",
+   "実行を始めるかはエージェントが判断し、追加の API 呼び出しはない。いつ実行を使うかをシステムプロンプトか user.message で伝える(ドキュメントの例: 数件を超える契約書は実行で並列に読み、1〜2 件は自分で読む)",
+   "実行の前に承認の段階はない。実行内の各エージェントがトークンを使うので、実行は必要な作業に限り、セッション予算で実行を含むセッションの支出に上限を設ける",
+   "委任は 1 段だけで、multiagent を設定したエージェントを参照すると作成や更新が 400 エラーになる。セッションが同時に持てる子スレッドは、待機中のものを含めて最大 25(advisor とワークフローの実行のスレッドは数えない)",
+   "すべてのエージェントは同じサンドボックス、ファイルシステム、vault の認証情報を共有し、それぞれ自分の会話履歴を持つセッションスレッドで動く。サブエージェントのスレッドは残るので、あとから指示を送れる",
+   "advisor は、1 つのエージェントが作業し、計画や最終の確認などの要所で別のモデルの判断を借りる構成。相談できるのは主スレッドだけで、相談は advisor のモデルの料金で課金される",
+   "委任先には、事前に作ったエージェント(predefined)と、その場で定義するエージェント(inline)を使える。inline_agents を disabled にすると、列挙したエージェントだけを使う"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration",
+    "title": "Multiagent orchestration"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "agent-sdk-sessions",
+  "title": "Agent SDK のセッション(continue・resume・fork)",
+  "summary": "Work with sessions のドキュメントによると、セッションは SDK がエージェントの作業中に蓄積する会話の履歴で、プロンプト、ツール呼び出し、ツールの結果、応答をすべて含み、SDK が自動でディスクに書きます。セッションに戻ると、既に読んだファイル、行った分析、下した判断を含む文脈で続きから作業できます。保存されるのは会話で、ファイルシステムではありません。1 回の query() の中ではエージェントが必要なだけターンを重ねるので、セッションの扱いが必要になるのは、文脈を共有すべき複数のプロンプトを送るときです。continue と resume はどちらも既存のセッションを再開して追記し、continue は現在のディレクトリの最新のセッションを、resume は指定したセッション ID を使います。fork は元の履歴の写しから始まる新しいセッションを作り、元は変わりません。",
+  "points": [
+   "1 つのプロセスでの複数ターンの会話は、Python の ClaudeSDKClient か TypeScript の continue: true を使う。ID を扱う必要がない",
+   "continue は一度に 1 つの会話を扱うアプリ向け。利用者ごとのセッションがあるアプリや、最新でないセッションに戻るときは、ID を保存して resume を使う",
+   "セッション ID は結果メッセージの session_id から得る(成功でもエラーでも含まれる)。TypeScript では init の SystemMessage にも直接ある",
+   "resume の用途の例: 完了した作業の続き、error_max_turns や error_max_budget_usd で止まった実行を上限を上げて再開、プロセスの再起動後の復元",
+   "fork は resume と併せて指定する(Python は fork_session=True、TypeScript は forkSession: true)。独自の ID を持つ新しいセッションになり、元の ID と履歴は変わらない",
+   "fork が分岐させるのは会話の履歴だけで、分岐先の編集は同じディレクトリで動くセッションから見える。ファイルの変更を分岐させて戻すには file checkpointing を使う",
+   "ディスクに何も書きたくない作業は、TypeScript の persistSession: false(Python は env に CLAUDE_CODE_SKIP_PROMPT_HISTORY)",
+   "セッションファイルは作ったマシンにある。別のホストで再開するには、SessionStore のアダプター、セッションファイルの移動、またはセッションに頼らず結果をアプリの状態として新しいセッションのプロンプトに渡す方法がある(最後のものが多くの場合より堅牢とされる)"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+    "title": "Work with sessions"
+   }
+  ],
+  "checked": "2026-11-24"
+ },
+ {
+  "id": "agent-state-persistence",
+  "title": "長時間の作業の状態の保存と再開",
+  "summary": "数時間に及ぶ作業や、複数のコンテキストウィンドウにまたがる作業では、進み具合をコンテキストの外に残し、新しいコンテキストや再開したプロセスが読み戻せるようにします。Prompting best practices は、最初のコンテキストウィンドウで枠組み(テストやセットアップスクリプト)を作り、以後のウィンドウで to-do リストを進める構成を勧め、テストの状態は tests.json のような構造化した形式に、全体の進み具合は progress.txt のような自由記述のメモに残し、git で作業の記録と戻せるチェックポイントを持つよう勧めています。記事 Effective harnesses for long-running agents は、最初のセッションで環境を整え、以後のセッションが 1 回に 1 つの機能を進めて、進み具合のファイルと git のコミットを残す構成により、新しいセッションがすぐに作業の状態を把握できたと報告しています。記事 How we built our multi-agent research system は、エージェントは状態を持ち誤りが積み重なるため、エラーが起きた地点から再開できる仕組みを作り、再試行や定期的なチェックポイントのような決定的な安全策と組み合わせたと述べています。",
+  "points": [
+   "新しいコンテキストでの始め方を具体的に指示する(例: pwd を実行する、progress.txt・tests.json・git のログを読む、新しい機能に取りかかる前に基本の結合テストを通す)",
+   "最近のモデルはローカルのファイルシステムから状態を見つけるのが得意で、コンパクションより新しいコンテキストで始めるほうがよい場合もある",
+   "構造化した状態には JSON などの構造化した形式を使う。記事では、モデルは Markdown より JSON のファイルを不適切に書き換えにくかった",
+   "Memory tool はクライアント側で動き、Claude が要求したファイル操作をアプリケーションが自分の保存先で実行する。ツールを渡すと、作業の前にメモリのディレクトリを確認し、コンテキストがいつリセットされてもよいよう進み具合を記録させる指示が、システムプロンプトに自動で加わる",
+   "Memory tool の複数セッションのパターン: 最初のセッションで進捗のログと機能のチェックリストを作り、以後のセッションは最初にそれを読み、終わる前に進捗のログを更新する",
+   "機能は 1 つずつ進め、エンドツーエンドで確かめてから完了と記す。記事では、Claude が十分に確かめないまま機能を完了と記す失敗が見られた",
+   "一度にやりすぎて途中でコンテキストを使い切ると、次のセッションは中途半端で記録のない状態から推測で始めることになる",
+   "マルチエージェントの調査では、主エージェントが計画をメモリに保存し、コンテキストが 200,000 トークンを超えて切り詰められても計画を失わないようにしている"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "title": "Prompting best practices"
+   },
+   {
+    "url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+    "title": "Effective harnesses for long-running agents"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+    "title": "Memory tool"
+   },
+   {
+    "url": "https://www.anthropic.com/research/multi-agent-research-system",
+    "title": "How we built our multi-agent research system"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "building-effective-agents",
+  "title": "エージェント的システムの基本(Building effective agents)",
+  "summary": "Anthropic の記事「Building effective agents」は、ワークフローとエージェントをまとめて「エージェント的システム」と呼び、その中に構造上の区別を置いています。ワークフローは、LLM とツールをあらかじめ定めたコードの経路で動かすシステムです。エージェントは、LLM が自分の処理の進め方とツールの使い方を動的に決め、タスクの達成のしかたの制御を持つシステムです。記事は、できるだけ単純な解決策から始め、必要なときだけ複雑さを増すよう勧めています。エージェント的システムは遅延と費用を払ってタスクの成績を上げるもので、多くの用途では、検索と文脈内の例で 1 回の LLM 呼び出しを最適化すれば足ります。基本部品は、検索、ツール、メモリで拡張した LLM(augmented LLM)です。エージェントは実行中、各ステップで環境から「正解」(ツールの結果やコードの実行結果)を得て進み具合を確かめ、チェックポイントや行き詰まったときに人のフィードバックを求められ、最大の反復回数などの停止条件もよく設けます。自律的なため費用が高く誤りが積み重なるおそれがあるので、サンドボックスの環境で十分にテストし、適切なガードレールを設けるよう勧めています。",
+  "points": [
+   "フレームワーク(Claude Agent SDK、Strands Agents SDK、Rivet、Vellum など)は始めやすくする一方、抽象化の層が内部のプロンプトと応答を見えにくくし、デバッグを難しくすることがある。まず LLM の API を直接使い、使うなら内部のコードを理解しておく。内部についての誤った思い込みは、よくある誤りの原因とされる",
+   "多くのパターンは数行のコードで実装できる。本番に移るときは、抽象化の層を減らして基本的な部品で作ることをためらわない",
+   "ワークフローは明確に定義されたタスクに予測可能性と一貫性をもたらし、エージェントは柔軟性とモデル主導の判断が大規模に必要なときに向く",
+   "拡張された LLM は、自分で検索の問い合わせを作り、適切なツールを選び、残す情報を決められる。実装の方法の 1 つが Model Context Protocol",
+   "エージェントを実装するときの 3 つの原則: 設計を単純に保つ、エージェントの計画の手順を明示して透明性を優先する、ツールの十分な文書化とテストでエージェントとコンピューターのインターフェース(ACI)を丁寧に作る",
+   "人間とコンピューターのインターフェース(HCI)と同じだけの労力を ACI にかける。間違えにくい引数にする(poka-yoke)。SWE-bench 用のエージェントでは、全体のプロンプトよりツールの最適化に時間を使い、ツールに絶対パスを必須にして相対パスの誤りをなくした",
+   "パターンは決まった型ではなく、組み合わせて調整するもの。成功の鍵は成績を測って改善を繰り返すことで、複雑さは結果が明らかに良くなるときだけ足す",
+   "記事の冒頭には、2024 年 12 月の公開以降ツールの状況が大きく変わったとして、Managed Agents の資料を参照するよう注記がある"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "title": "Building effective AI agents"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "agentic-workflow-patterns",
+  "title": "ワークフローのパターン(チェーン・ルーティング・並列化・オーケストレーター・評価者)",
+  "summary": "記事「Building effective agents」は、本番でよく見られるワークフローを 5 つ挙げています。プロンプトチェーンは、タスクを順番の段階に分け、各 LLM 呼び出しが前の段階の出力を処理する方法で、途中のどの段階にもプログラムによる検査(図の「ゲート」)を置けます。ルーティングは、入力を分類して、それに特化した後続の処理に振り分けます。並列化は、出力をプログラムで集約する方法で、独立したサブタスクを並行して動かす「分割(sectioning)」と、同じタスクを複数回動かして多様な出力を得る「投票(voting)」の 2 種類があります。オーケストレーターとワーカーは、中心の LLM がタスクを動的に分解してワーカーの LLM に任せ、結果を統合します。評価者と最適化器は、一方の呼び出しが応答を生成し、もう一方が評価とフィードバックを返すことをループで繰り返します。",
+  "points": [
+   "プロンプトチェーン: タスクを固定のサブタスクにきれいに分解できるときに向く。各呼び出しを易しくして、遅延と引き換えに精度を上げる。例は、マーケティング文を作ってから別の言語に翻訳する、アウトラインを書いて基準を満たすか確かめてから本文を書く",
+   "Prompting best practices も、途中の出力を確かめたいときや決まった処理の流れを強制したいときは、明示的なチェーン(順番の API 呼び出し)が今も役立つとしている",
+   "ルーティング: 別々に扱うほうがよい明確な種類があり、分類を正確に行えるときに向く。例は、一般的な質問・返金依頼・技術サポートを別々の処理、プロンプト、ツールへ送る、簡単な質問を小型で費用効率のよいモデルへ、難しい質問を高性能なモデルへ送る",
+   "並列化: 分割の例は、1 つのインスタンスが問い合わせを処理し、別のインスタンスが不適切な内容を審査するガードレールや、観点ごとに別の呼び出しで評価する自動評価。投票の例は、複数の異なるプロンプトでコードの脆弱性を審査して問題を指摘する、内容の不適切さを複数のプロンプトで判定する",
+   "複数の観点がある複雑なタスクでは、各観点を別々の LLM 呼び出しで扱うほうが一般に成績が良い",
+   "オーケストレーターとワーカー: 必要なサブタスクを予測できない複雑なタスクに向く(例: 変更するファイルの数と内容が依頼によって変わるコーディング)。並列化と形は似ているが、サブタスクが事前に決まっておらず、入力に応じてオーケストレーターが決める",
+   "評価者と最適化器: 明確な評価基準があり、反復による改善に測れる価値があるときに向く。人が具体的に指摘すると応答が良くなり、LLM がその指摘を出せることが目安。例は文学作品の翻訳"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "title": "Building effective AI agents"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "title": "Prompting best practices"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "context-editing",
+  "title": "コンテキスト編集(ツール結果の消去)",
+  "summary": "Context editing は、会話の履歴から特定の内容を選んで消す機能で、ベータヘッダー context-management-2025-06-27 で有効にします。サーバー側の戦略は、ツール結果の消去(clear_tool_uses_20250919)と思考ブロックの消去(clear_thinking_20251015)です。編集はプロンプトが Claude に届く前にサーバーで適用され、クライアントは編集前の完全な履歴をそのまま持ち続けます。ツール結果の消去は、コンテキストが設定したしきい値を超えると、古いツール結果から時系列の順に消し、消した結果をそのことを示すプレースホルダーの文に置き換えます。既定では結果だけを消し、clear_tool_inputs を true にするとツール呼び出しの引数も消します。ページは、ほとんどの用途ではサーバー側のコンパクションを長い会話の主な手段とし、この機能は消す内容を細かく制御したい場面に向くとしています。記事 Effective context engineering for AI agents は、ツール結果の消去を、最も安全で手軽なコンパクションの形の 1 つとしています。",
+  "points": [
+   "ベータヘッダーは context-management-2025-06-27",
+   "戦略は clear_tool_uses_20250919(ツール結果)と clear_thinking_20251015(思考ブロック)",
+   "サーバー側でプロンプトが Claude に届く前に適用される。クライアントは完全な履歴を持ち続ける",
+   "ツール結果の消去の既定: trigger は 100,000 入力トークン、keep は 3 回のツール使用。exclude_tools で消さないツールを指定できる",
+   "消した結果はプレースホルダーの文に置き換わる。clear_tool_inputs: true で呼び出しの引数も消す",
+   "ツール結果を消すとキャッシュ済みの接頭辞が無効になる。clear_at_least で 1 回に消す最小のトークン数を決める",
+   "ほとんどの用途ではサーバー側のコンパクションが主な手段"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+    "title": "Context editing"
+   },
+   {
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+    "title": "Effective context engineering for AI agents"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "mid-conversation-system-messages",
+  "title": "会話の途中の system メッセージとツールの変更",
+  "summary": "トップレベルの system フィールドはキャッシュされるプレフィックスの先頭近くにあり、1 文を足すだけでもハッシュが変わって、システムプロンプトとそれ以降のキャッシュが外れます。Mid-conversation system messages では、role: \"system\" のメッセージを messages の、指示が効き始める位置に加えます。それ以前のキャッシュは一致したまま、新しい指示は利用者の文ではなく運用者の指示として扱われ、衝突すると user の指示より優先されます。ツールについても、tools の配列は system より前にあり編集すると会話全体のキャッシュが外れるので、全体を最初から tools に宣言し、system のメッセージの tool_addition と tool_removal のブロックで、ある時点から提示や取り下げをします(ベータ)。",
+  "points": [
+   "内容を持つ system のメッセージは、user のターン(tool_result を運ぶものを含む)の直後に置き、末尾にするか assistant のターンを続ける。messages の先頭にはできない",
+   "ツールの出力や取得した文書など外部の文を system のメッセージに入れない。運用者の権限を与えてしまうので tool_result に置く",
+   "Claude Sonnet 5.5 と Claude Haiku 5.5 では、作業中の利用者の入力は最後の tool_result の後に text ブロックで加え、ハーネスの通知は別の system のメッセージにする",
+   "ツールの変更は Claude API では inline-tools-2026-09-15 のベータヘッダー。defer_loading: true のツールは tool_addition が示すまで提示されない",
+   "最初から分かっているツールは tools に宣言して参照で加え、値での定義は開始時に分からないものや後で変わるものに使う",
+   "clear_at: \"next_user_message\" のターン単位のメッセージは text だけで、tool_addition などは 400。ベータヘッダー mid-conversation-system-clear-at-2026-08-21 が要る",
+   "送った system のメッセージを後から編集・削除すると、その位置からキャッシュが外れる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
+    "title": "Mid-conversation system messages and tool changes"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5",
+    "title": "Prompting Claude Haiku 5.5"
+   }
+  ],
+  "checked": "2026-11-24"
+ },
+ {
+  "id": "prompt-caching",
+  "title": "プロンプトキャッシュの仕組みと置き方",
+  "summary": "プロンプトキャッシュは、リクエストの接頭部分(tools、system、messages の順)を再利用して、費用と処理時間を減らす機能です。有効にする方法は、リクエストのトップレベルに cache_control を 1 つ置く自動キャッシュと、個々のコンテンツブロックに cache_control を置く明示的なブレークポイントの 2 つです。キャッシュへの書き込みはブレークポイントの位置でだけ起き、読み出しでは、それ以前のリクエストが書いたエントリを最大 20 ブロック前までさかのぼって探します。一致は接頭部分の完全一致で判定されるため、変わらない内容(ツール定義、システムの指示、資料、例)を先頭に置き、リクエスト間で同一な最後のブロックにブレークポイントを置きます。既定の有効期間は 5 分で、使われるたびに追加料金なしで更新されます。5 分では短い場合は、追加料金で 1 時間の有効期間を指定できます。",
+  "points": [
+   "ブレークポイントは 1 リクエストに最大 4 つで、ブレークポイント自体に料金はかからない。キャッシュは出力トークンの生成に影響せず、応答はキャッシュを使わない場合と同じになる",
+   "料金の倍率: 5 分 TTL の書き込みは基本の入力料金の 1.25 倍、1 時間 TTL の書き込みは 2 倍、読み出しは 0.1 倍。ただし読み出しは Claude Opus 5.5 と Claude Sonnet 5.5 が 0.05 倍、Claude Fable 5.2・Mythos 5.2・Fable 5.1・Mythos 5.1 が 0.025 倍",
+   "キャッシュできる最小の長さはモデルで異なる(Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 などは 512 トークン、Haiku 4.5 は 4,096 トークン)。足りないとエラーにはならず、キャッシュせずに処理される。usage の cache_creation_input_tokens と cache_read_input_tokens が両方 0 ならキャッシュされていない",
+   "寿命は、エントリを書き込んだか読み出したリクエストの開始から数え、応答の完了からではない。応答のストリーミングに 4 分かかると、次のリクエストは完了から約 1 分以内に始める必要がある",
+   "1 時間の TTL は cache_control に ttl: \"1h\" を書く。5 分より間隔が空くが 1 時間以内に再利用するプロンプトに向く。5 分より頻繁に使うプロンプトは、追加料金なしで更新され続ける 5 分のままにする。レイテンシは 5 分と 1 時間で同じ",
+   "1 つのリクエストで 1 時間と 5 分の cache_control を併用できるが、長い TTL のエントリを短いものより前に置く",
+   "毎回変わる内容(時刻など)を含むブロックにブレークポイントを置くと、毎回書き込みの料金がかかるだけで読み出しは起きない。読み出しのさかのぼりは以前の書き込みを探すだけで、安定した内容を見つけてキャッシュはしない。自動キャッシュも最後のキャッシュ可能なブロックに置くので同じ問題が起き、静的な部分の末尾に明示のブレークポイントを置く",
+   "Message Batches API と併用でき割引は重なるが、バッチ内のキャッシュの命中はベストエフォート。max_tokens: 0 による事前の温め(pre-warming)はバッチ内では使えない"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "title": "Prompt caching"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "tool-search",
+  "title": "ツール検索ツール(tool search tool)",
+  "summary": "ツール検索ツールは、数百から数千のツールを扱うときに、すべての定義を最初からコンテキストに読み込む代わりに、Claude が必要なツールを検索して読み込めるようにするサーバーツールです。ツールの定義を全部読み込むと、コンテキストを大きく消費し(複数のサーバーで約 55k トークンになる例が示されています)、ツールが 30〜50 個を超えると選択の精度も下がります。使うときは、tools に検索ツール(正規表現で探す regex 版か、自然文で探す BM25 版)を入れ、最初に読み込まなくてよいツールに defer_loading: true を付けます。最初は検索ツールと遅延させていないツールだけがコンテキストに入り、Claude が検索すると、API が一致したツールを tool_reference として返し、完全な定義に展開します。",
+  "points": [
+   "遅延させたツールも含め、すべての定義を毎回 tools に送る。defer_loading が決めるのはコンテキストに入るかどうか",
+   "検索ツール自体には defer_loading を付けない。少なくとも 1 つは遅延させないツールが必要",
+   "よく使う 3〜5 個のツールは遅延させずに残すと、検索せずに呼び出せる",
+   "検索の対象はツール名、説明、引数名、引数の説明",
+   "検索ツールの呼び出し(server_tool_use)には tool_result を返さない。見つかったツールの呼び出しには通常どおり tool_result を返す",
+   "埋め込みなどを使った独自の検索ツールを作り、tool_reference を返すこともできる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+    "title": "Tool search tool"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "agent-evals",
+  "title": "エージェントの評価(能力評価と回帰評価・試行・タスクと環境の設計)",
+  "summary": "Anthropic の記事 Demystifying evals for AI agents は、評価のないチームは、1 つの失敗を直すと別の失敗を生むという後追いの繰り返しに陥り、本当の退行と雑音を区別できないと述べています。評価には、エージェントが苦手な課題で伸びしろを測る能力の評価と、以前できていた課題を今もこなせるかを確かめる回帰の評価があり、回帰の評価はほぼ 100% の合格率であるべきとされます。能力の評価で改善を重ねるときは、変更が別の所で問題を起こしていないかを回帰の評価で確かめます。また、採点が正しく機能しているかは、多くの試行のトランスクリプト(出力、ツール呼び出し、推論、途中の結果を含む記録)と採点を読まなければ分からないとし、「Read the transcripts!」と強調しています。",
+  "points": [
+   "最初の評価セットは、実際の失敗から集めた 20〜50 の単純なタスクで十分に始められる。初期は変更ごとの効果が大きく、少ない件数で足りる。本番稼働中なら、バグ管理とサポートの窓口を見て、利用者への影響で優先順位を付ける",
+   "評価は待つほど作りにくくなる。待ちすぎると、稼働中のシステムから成功の基準を逆算することになる",
+   "モデルの出力は実行ごとに変わるため、複数の試行を行う。pass@k は k 回のうち少なくとも 1 回成功する確率で k とともに上がり、pass^k は k 回すべてが成功する確率で k とともに下がる(1 回あたり 75% で 3 回なら (0.75)³ ≈ 42%)。k=1 では両者は等しい",
+   "pass@k は 1 回の成功が重要なツールに、pass^k は一貫性が欠かせないエージェントに使う。pass^k は、毎回の信頼できる動作が期待される顧客向けのエージェントで特に重要",
+   "良いタスクは、2 人の専門家が独立に同じ合否に至るもの。最先端のモデルで 0% pass@100 なら、多くはエージェントの能力不足ではなくタスクの不備の信号。全採点器を通る参照解を作り、解けることと採点器の設定を確かめる",
+   "振る舞いが起きるべき場面と起きるべきでない場面の両方を試す。片側だけの評価は片側だけの最適化を生む(検索すべき質問だけを試すと、ほぼ何でも検索するエージェントになりうる)",
+   "各試行はクリーンな環境から始めて分離する。残ったファイル、キャッシュされたデータ、資源の枯渇などの不要な共有の状態は、インフラの不安定さによる相関した失敗や、性能の水増しを生む",
+   "通過率の高くなった能力評価は回帰スイートへ「卒業」し、継続的に実行してドリフトを捉える。100% の評価は回帰を追えるが改善の信号を出さない(飽和)。飽和に近いと、大きな能力の向上が小さな点数の増加に見える"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "title": "Demystifying evals for AI agents"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "refusals-and-fallback",
+  "title": "拒否(refusal)と別モデルへのフォールバック",
+  "summary": "Claude Fable 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 などのモデルは、要求を断る安全性の分類器を持ちます。Refusals and fallback のドキュメントによると、断られた応答はエラーではなく通常の HTTP 200 の応答で、stop_reason が \"refusal\" になり、stop_details.category が方針の分野を示します。多くの場合、同じリクエストを別の Claude モデルに送れば回答が得られます。Claude API と Claude Models on Google Cloud (Anthropic managed) では、fallbacks を \"default\" にして server-side-fallback-2026-07-01 の beta ヘッダーを送ると、API が拒否の分野に応じて推奨のフォールバックモデルで自動的に再試行します。推奨のフォールバックがない分野では、拒否がそのまま返ります。",
+  "points": [
+   "category は cyber、bio、frontier_llm、reasoning_extraction、general_harms。名前の付いた分野に当たらないときは category と explanation が null",
+   "explanation は人が読むための説明で、文面は安定しないので解析せずに表示する",
+   "reasoning_extraction は、内部の推論を応答の本文に書かせるプロンプトから起きる。推奨のフォールバックモデルがないので、プロンプトを変える。推論の要約が要るときは thinking を \"display\": \"summarized\" にして thinking ブロックを読む",
+   "拒否は出力の前にも、ストリームの途中にも起こりうる。どちらの場合も、途中までの出力は不完全なものとして捨てる",
+   "課金: 出力前の拒否は category が bio、frontier_llm、reasoning_extraction のときに課金され、ほかの分野と null は課金されない。途中の拒否は入力と出力済みの分が課金される。拒否もレート制限に数えられる",
+   "Claude Haiku 5.5 にはサーバー側のフォールバックがなく、SDK のミドルウェアによるクライアント側のフォールバックを使う",
+   "recommended_model は fallbacks を指定したリクエストにだけ付き、API がフォールバックを省いたときに直接再試行するモデルを示す。保証ではなく手がかり"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+    "title": "Refusals and fallback"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+    "title": "Stop reasons and fallback"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "retrieval-augmented-generation",
+  "title": "RAG と埋め込み(Contextual Retrieval)",
+  "summary": "検索拡張生成(RAG)は、知識ベースから関連する情報を取り出してプロンプトに加え、モデルの回答を補う方法です。一般的な RAG では、文書を数百トークン程度の断片(チャンク)に分け、埋め込みモデルでベクトルにしてベクトルデータベースに保存し、質問に意味の近い断片を取り出してプロンプトに加えます。Anthropic は独自の埋め込みモデルを提供しておらず、公式ドキュメントは埋め込みの提供元の例として Voyage AI を紹介しています(他の提供元も評価するよう勧めています)。Anthropic の記事「Introducing Contextual Retrieval」は、断片にすると文脈が失われ、検索に失敗することを問題とし、各断片に文書全体の中での位置づけを説明する短い文脈を Claude で生成して前に付けてから、埋め込み(Contextual Embeddings)と BM25 の索引(Contextual BM25)を作る手法を紹介しています。",
+  "points": [
+   "記事の実験では、Contextual Embeddings で上位 20 件の検索失敗率が 35%、Contextual BM25 と組み合わせると 49%、さらに再順位付け(reranking)を加えると 67% 減った",
+   "BM25 は語の一致で探す手法で、エラーコードのような固有の識別子を含む質問に強い。埋め込みと組み合わせて使う",
+   "断片に付ける文脈は通常 50〜100 トークン。プロンプトキャッシュを使うと、文書を一度キャッシュに入れて断片ごとに参照でき、費用を抑えられる",
+   "知識ベースが 200,000 トークン(約 500 ページ)より小さければ、RAG を使わず全体をプロンプトに入れる方法もある",
+   "記事は、文書の一般的な要約を断片に付ける方法では効果がごく限られたとしている",
+   "リランキングの実験では、初回の検索で上位 150 件を取り、リランカーで採点して上位 20 件をモデルに渡した。リランクする数を増やすほど性能は上がるが、遅延とコストも増えるトレードオフがあり、用途に合わせて試すよう勧めている",
+   "モデルに渡す断片の数は 5、10、20 件を試し、その中では 20 件が最も良かった(ただし用途で試すべきとしている)"
+  ],
+  "sources": [
+   {
+    "url": "https://www.anthropic.com/research/contextual-retrieval",
+    "title": "Contextual retrieval in AI systems"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/embeddings",
+    "title": "Embeddings"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "batch-processing",
+  "title": "Message Batches API(バッチ処理)",
+  "summary": "Message Batches API は、即時の応答が要らない大量の Messages リクエストを、まとめて非同期に処理する API です。すべての利用が標準の API 料金の 50% で課金されます。大規模な評価、コンテンツのモデレーション、大量のデータの分析や要約などが用途の例です。各リクエストは custom_id と、通常の Messages API のパラメータを持つ params で構成され、独立に処理されるので、1 件の失敗は他のリクエストに影響せず、種類の異なるリクエストも混ぜられます。バッチの processing_status は in_progress から始まり、すべての処理が終わると ended になります。多くのバッチは 1 時間以内に終わり、結果は全件の処理が終わるか 24 時間が経つかの早いほうで取得でき、24 時間以内に処理が終わらなければ期限切れになります。結果の順序は作成時の順序と一致しないことがあるため、custom_id で突き合わせます。",
+  "points": [
+   "1 つのバッチは 100,000 件か 256 MB の、先に達したほうが上限。custom_id は英数字、ハイフン、アンダースコアの 1〜64 文字で、結果の順序が保証されないので意味のある値を付けて突き合わせる",
+   "完了は状態を定期的に取得して(ポーリング)確かめ、すべての処理が終わったら results_url から結果を取得する。結果は大きくなりうるので、まとめてダウンロードせずストリームで取得する。取り消すと canceling を経て ended になる",
+   "結果の種別は succeeded、errored、canceled、expired の 4 つで、errored、canceled、expired のリクエストは課金されない。種別ごとの件数は request_counts で分かる。結果は .jsonl 形式で、作成から 29 日間取得できる",
+   "ビジョン、ツール使用(サーバーツールを含む)、複数ターンの会話、拡張思考などはバッチに入れられる。stream: true、speed(fast モード)、fallbacks、max_tokens: 0 は検証エラーになり、max_tokens は 1 以上が必要",
+   "params の検証は非同期で、エラーはバッチ全体の処理が終わってから返る。先に Messages API で形を確かめる。投入後のバッチは変更できず、変えるときは取り消して投入し直す",
+   "プロンプトキャッシュと併用でき、割引は重なる。ただし非同期で並行に処理されるため命中はベストエフォートで、命中率は利用の形によって 30〜98% 程度。命中率を上げるには、すべてのリクエストに同じ cache_control ブロックを入れる。バッチは 5 分以上かかることがあるため、1 時間のキャッシュの利用を検討するよう案内されている",
+   "output-300k-2026-03-24 のベータヘッダーを付けると、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 などのバッチのリクエストで max_tokens の上限が 300,000 に上がる(標準は 128k)。拡張出力は Message Batches API だけで使え、同期の Messages API では使えない",
+   "30 万トークンの生成は 1 件で 1 時間を超えることがあるので、24 時間の処理枠を考えて投入する。料金は通常のバッチの価格(標準の 50%)"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "title": "Batch processing"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "choosing-a-model",
+  "title": "モデルの選び方",
+  "summary": "Claude のモデル選択は、能力、速度、費用の兼ね合いで決めます。公式ガイドは、必要な能力、応答の速さ、開発と本番の予算を確かめることに加え、effort(1 つのモデルの中で知能と遅延・費用を交換する設定)も検討するよう勧め、モデルを替えるより effort の調整のほうが良い手段になることが多いとしています。始め方は 2 つあります。効率優先は Claude Haiku 5.5 のような高速で安価なモデルから始め、十分に試して、能力が足りないときだけ上げる方法で、試作、遅延の要件が厳しい用途、費用に敏感な用途、大量で単純な処理に向きます。能力優先は Claude Opus 5.5 で実装してプロンプトを最適化し、評価を見ながら effort を下げるかモデルを下げて効率を上げる方法で、複雑な推論や高度なコーディングに向きます。どちらでも、用途に合った評価セットを作り、実際のプロンプトとデータでモデルを比べることが最も重要な手順とされています。",
+  "points": [
+   "選択表: 最高の能力は Claude Fable 5.2、複雑なエージェント型コーディングは Claude Opus 5.5、日常のコーディングやエージェントの速度と能力は Claude Sonnet 5.5、最も低い遅延と価格は Claude Haiku 5.5(リアルタイム用途、大量処理、サブエージェントの作業)",
+   "迷ったら多くの作業は Claude Opus 5.5 から始める。Opus 5.5 の高い effort でも評価が足りないときに Claude Fable 5.2 を使う",
+   "現行モデルの価格(100 万トークンあたり入力/出力): Fable 5.2 は $8/$40、Opus 5.5 は $4/$20、Sonnet 5.5 は $2/$10、Haiku 5.5 は $0.10/$0.50 から",
+   "相対的な遅延: Fable 5.2 と Opus 5.5 は Moderate、Sonnet 5.5 は Fast、Haiku 5.5 は Fastest",
+   "現行 4 モデル(Fable 5.2、Opus 5.5、Sonnet 5.5、Haiku 5.5)の信頼できる知識の期限(Reliable knowledge cutoff)は 2026 年 6 月",
+   "複数のモデルの組み合わせには、難しい判断を上位モデルに相談する advisor と、上位モデルが大量の作業を安価なモデルに任せる orchestrator の 2 つの型がある"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+    "title": "Choosing the right model"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "title": "Models overview"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "cost-optimization",
+  "title": "費用と知能のバランスの最適化",
+  "summary": "公式ガイド Optimizing for cost and intelligence は、品質を下げずに費用を減らす手段と、費用と知能を交換する手段を分けて扱います。前者はプロンプトキャッシュ、不要なトークンの削減、急がない処理のバッチ化、現在のモデルに合わせたプロンプトの見直しで、最初に取り組むのはキャッシュです。後者はモデルの選択、effort、失敗した作業の高い effort での再実行、予算と出力の上限などです。モデルはトークン単価ではなく、完了したタスク 1 件あたりの費用で比べます。能力の高いモデルは少ない作業でタスクを終え、単価の差の多くを打ち消すことがあります。ページの数値は Anthropic の内部の測定で方向を示すものであり、保証ではないので、自分のワークロードで測ります。Choosing the right model も、用途に固有のベンチマークのテストを作り、実際のプロンプトとデータでモデルを比べるよう勧めています。",
+  "points": [
+   "多くのエージェント作業は Claude Opus 5.5 を既定の effort(medium)で始める。出力を検証できる大量処理は Claude Haiku 5.5 を先に試す",
+   "Claude 4.7 以降のモデルでは同じ文章が約 30% 多いトークンになるので、トークン単価の比較では新しいモデルが構造的に高く見える。比べるのは解いたタスクあたりの費用",
+   "典型的なタスクではなく、最も難しい 1 割のタスクで比べる。請求は安いモデルが失敗したタスクで決まり、失敗したタスクもそのトークン、再試行、下流の損失の分の費用がかかる",
+   "effort を下げると費用が下がり、速くなることが多い。2 つ目のモデルを加える前に、今のモデルで effort を振って測る",
+   "結果を確かめられるタスクでは、すべてを低い effort で実行し、失敗だけを高い effort で再実行する方針が最も安い。Opus 5.5 の測定では low で 13% が失敗し、それを high で再実行すると、すべてを high にするより少し高い通過率を半分強の費用で得た",
+   "再実行の方針には失敗の信号(テストなど)が要り、悪い成果物を通す判定器では失敗が素通りする。初回で失敗したタスクには 2 回分の実時間がかかる。high の失敗を high で再実行しても点数はほぼ同じで、費用は高くなる",
+   "max_tokens はモデルから見えない上限で、下げてもモデルは節約しない。上限で切られたターンは捨てられるが課金される。節約には、モデルが見える effort を使う",
+   "組み合わせの型は advisor(小さいモデルがループを回し、必要なときに上位モデルに相談)と orchestrator(上位モデルが計画・振り分け・統合を行い、大量の作業を安価なモデルに任せる)。単一モデルの得点と費用の曲線全体を上回る場合だけ採用する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "title": "Optimizing for cost and intelligence"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+    "title": "Choosing the right model"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "reduce-latency",
+  "title": "遅延の削減(モデル、トークン数、ストリーミング)",
+  "summary": "公式ガイド Reducing latency は、遅延を減らす方法として、適切なモデルを選ぶ、プロンプトと出力の長さを最適化する、応答をストリーミングする、の 3 つを挙げています。速度が重要な用途では Claude Haiku 5.5 が最も速い応答を返し、その速度と費用の主な調整手段は effort です。処理し生成するトークンが少ないほど応答は速くなるため、明確で簡潔なプロンプトを書き、Claude に短く答えるよう頼み、max_tokens で出力の長さに上限を設けます。ストリーミングは、出力が完成する前に応答を返し始める機能で、利用者が出力を即座に見られるため、体感の応答性が大きく上がります。遅延の指標には、プロンプトを送ってから最初のトークンが生成されるまでの時間(TTFT)があります。ガイドは、制約なしでうまく動くプロンプトを先に作り、その後で遅延の対策を試すよう勧めています。",
+  "points": [
+   "プロンプトキャッシュは処理時間を減らし、長い文書では最初のトークンまでの時間が改善する。5 分と 1 時間のキャッシュで遅延の効果は同じ",
+   "fast モード(speed: \"fast\")は出力トークンの毎秒生成数(OTPS)を最大 2.5 倍にする機能で、TTFT を縮めるものではない",
+   "Message Batches API は即時の応答を必要としない処理のためのもので、結果は最大 24 時間後になりうる",
+   "max_tokens はモデルから見えない上限で、下げてもモデルが節約して書くことはなく、応答が打ち切られるだけになる",
+   "相対的な遅延は、Haiku 5.5 が Fastest、Sonnet 5.5 が Fast、Opus 5.5 と Fable 5.2 が Moderate",
+   "出力を短くするには、簡潔に答えるよう直接頼む。LLM は語ではなくトークンで数えるので、正確な語数や語数の上限より、段落や文の数で上限を示すほうが効果的",
+   "max_tokens に達すると、API は文や単語の途中でも応答を切る。後処理が要ることもある大ざっぱな手段で、冒頭に答えが来る選択式や短答に最も向く"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
+    "title": "Reducing latency"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+    "title": "Prompt caching"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+    "title": "Fast mode"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/models/overview",
+    "title": "Models overview"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "title": "Optimizing for cost and intelligence"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "effort",
+  "title": "effort パラメータ",
+  "summary": "effort パラメータは、Claude が応答にどれだけのトークンを使うかを調整し、1 つのモデルの中で応答の徹底さとトークン効率を交換する設定です。Messages API では output_config.effort に指定し、省略するとモデルの既定値が使われます。水準は low、medium、high、xhigh、max で、使える水準はモデルによって異なります。既定値は多くのモデルで high ですが、Claude Opus 5.5 と Claude Haiku 5.5 は medium です。Opus 5 以前の Opus は high が既定のため、effort を省いたリクエストは Opus 5.5 では 1 段低い水準で動きます。effort は応答のすべてのトークン(本文、ツール呼び出し、思考)に影響し、思考の有無にかかわらず働きます。厳密なトークン予算ではなく振る舞いの目安で、低い水準でも十分に難しい問題では思考します。",
+  "points": [
+   "水準の目安: low は速度と費用を優先する単純な処理やサブエージェント、medium は速度・費用・性能の均衡、high は複雑な推論や難しいコーディング、xhigh は長時間のエージェント・コーディング作業",
+   "Claude Fable 5.2 と Claude Opus 5.5 は適応的な思考が常に有効で、effort が思考の深さ、遅延、費用の主な調整手段になる。Opus 5.5 は thinking: {\"type\": \"disabled\"} をどの effort でも 400 エラーで拒否する",
+   "Claude Haiku 5.5 は medium が既定。low はチャット、短いツール作業、単純で大量のリクエストに使う。思考を減らすには effort を下げる(high 以下なら thinking: {\"type\": \"disabled\"} も送れる)",
+   "Claude Sonnet 5.5 は high が既定。チャットなど遅延に敏感な用途は medium か low から始める。最初の思考なしで応答させるには thinking: {\"type\": \"between_tools\"} を high 以下で送る",
+   "既定値と同じ値を明示するのは、省略と同じ動作になる",
+   "トップレベルの effort をリクエストの間で変えると、キャッシュの全部または一部が無効になりうる。per-message effort(ベータ、mid-conversation-output-config-2026-07-01)は、content が空で output_config.effort に新しい値を入れた role: \"system\" のメッセージを messages に加え、トップレベルの値は変えない。それより前が変わらないので、キャッシュされた接頭部分は一致したまま残る",
+   "返答の長さを変えるにはプロンプトで指示する(Fable 5.2 では effort で返答の長さはほとんど変わらず、Opus 5 では effort を変えても応答が確実に短くなるわけではない)",
+   "効果はタスクの種類で変わるため、本番に出す前に自分の用途で評価する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+    "title": "Effort"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/effort-per-message",
+    "title": "Per-message effort"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+    "title": "Steering thinking"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence",
+    "title": "Optimizing for cost and intelligence"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "rate-limits",
+  "title": "レート制限と支出の上限",
+  "summary": "Claude API には 2 種類の上限があります。支出の上限(spend limits)は組織が 1 か月に使える金額の上限、レート制限(rate limits)は一定時間に送れるリクエストの量の上限です。上限は組織の単位で適用され、組織は利用の実績に基づいて使用ティア(usage tier)に自動で割り当てられ、使うにつれて上のティアに上がれます。Messages API のレート制限は、モデルの区分ごとに、1 分あたりのリクエスト数(RPM)、入力トークン数(ITPM)、出力トークン数(OTPM)で測られ、どれか 1 つを超えると、超えた制限を示す 429 エラーが返ります。retry-after ヘッダーがあれば、その秒数だけ待って再試行します。制限はトークンバケット方式で、決まった時刻に一斉に戻るのではなく、上限まで連続的に補充されます。応答ヘッダーには、適用中の上限、残り、補充が終わる時刻が入ります。",
+  "points": [
+   "ここに示す上限は許される最大の使用量で、保証された最低量ではない。60 RPM が毎秒 1 リクエストとして適用されるなど、短い間隔で当たることがあり、短時間の集中した要求は上限を超えてエラーになりうる",
+   "新しい組織や利用の履歴が少ない組織は、標準より低い Evaluation 層から始まることがある。層と現在の上限は Console の Rate limits ページで確かめ、引き上げは同じページの Request tier increase で依頼する。Usage ページの 2 つのレート制限のグラフで、成長の余裕、利用のピーク、申請すべき上限を把握できる",
+   "既定の ITPM はキャッシュされていない入力トークンだけを数える。input_tokens と cache_creation_input_tokens は数え、cache_read_input_tokens は数えない。繰り返す内容をキャッシュすると、上限を上げずに実際のスループットを増やせる。OTPM は実際に生成された出力トークンで数え、max_tokens の値は影響しない",
+   "ランプ制限: 急に利用を増やすと(数秒のうちの集中した要求を含む)、ITPM と OTPM の上限の内側でも 429 が返る(error_code は ramp_limit_exceeded)。上限は直近の 1 分あたりの最大の利用量に 1 ステップを足した値。retry-after 以上待ち、成功する水準を保って 1 分に最大 1 ステップずつ増やす。キャッシュから読んだトークンは数えず、Message Batches API はランプ制限の対象外外",
+   "使用ティアの月の支出上限は Start が $500、Build が $1,000、Scale が $200,000。達すると翌月 1 日の 00:00 UTC まで利用が止まり、429(error_code は enforced_spend_limit_reached)が返る。retry-after はなく、SDK の自動再試行も含めて利用が再開するまで失敗し続ける",
+   "自分で設定した支出上限に達すると、429 ではなく 400 invalid_request_error が返る。Claude Code ワークスペースの上限は別に確かめられ、retry-after 付きの 429 になることがある",
+   "ワークスペースごとに支出とレートの上限を設定でき、設定しなければ組織の上限と同じになる。ワークスペースの上限の合計が組織の上限を上回っても、組織全体の上限は常に適用される",
+   "Default Workspace の支出上限は、playground などの Console からの利用や Managed Agents のセッションの利用を数えない・止めないことがある。組織の支出上限はそれらにも適用される"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/api/rate-limits",
+    "title": "Rate limits"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "workspaces",
+  "title": "ワークスペース",
+  "summary": "ワークスペースは、組織の中で API の利用を整理する仕組みです。請求と管理は組織でまとめたまま、プロジェクト、環境、チームを分けられます。どの組織にも名前の変更、アーカイブ、削除ができない Default Workspace があり、追加したワークスペースには、メンバー、サービスアカウント、API キー、上限をそれぞれ割り当てられます。ワークスペースに限定した API キーは、そのワークスペースのリソースにしかアクセスできません。Files API のファイル、Message Batches、Skills API のスキルはワークスペースに属します。ワークスペースごとに、月間の支出の上限と、RPM、ITPM、OTPM のレート制限を設定でき、他のワークスペースを使いすぎから守れます。",
+  "points": [
+   "ワークスペースの上限は組織の上限より低くできるが、引き上げることはできない。設定しなければ組織の上限と同じ",
+   "組織全体の上限は、ワークスペースの上限の合計がそれを超えていても常に適用される",
+   "Default Workspace は名前の変更、アーカイブ、削除ができない。独自のメンバー一覧を持たず、アクセスは各メンバーの組織の役割に従う",
+   "Default Workspace の支出上限は、Console の playground や Claude Managed Agents のセッションなどの利用を数えない・止めないことがある。組織の支出上限はそれらにも適用される",
+   "ワークスペースごとに役割(Workspace User、Developer、Admin など)を割り当てられる",
+   "Claude Code に Console のアカウントでサインインすると、Claude Code 用のワークスペースが自動で作られる。メンバーごとの月間の支出上限に対応するのは、このワークスペースだけ",
+   "プロンプトキャッシュも、Claude API ではワークスペースごとに分離される"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/workspaces",
+    "title": "Workspaces"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/api/rate-limits",
+    "title": "Rate limits"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "eval-grading",
+  "title": "評価の採点方法(コード・LLM・人)",
+  "summary": "評価の採点方法は、最も速く、確実で、規模を広げられるものを選びます。公式ドキュメントは 3 つを挙げています。コードによる採点(完全一致 output == golden_answer、文字列の一致 key_phrase in output など)は、最も速く確実で規模を広げやすい一方、規則で割り切れない複雑な判断には向きません。人による採点は最も柔軟で質が高い一方、遅く高価なので、できれば避けます。LLM による採点は速く柔軟で、規模を広げられ、複雑な判断にも向きますが、まず信頼性を確かめてから規模を広げます。LLM による採点のコツとして、詳細で明確な採点基準を与える、出力を「correct / incorrect」や 1〜5 の段階のように実証的・具体的にする、採点するモデルの thinking を有効にして評価の前に推論させる、の 3 つが示されています。",
+  "points": [
+   "採点基準の例: 「回答は最初の文で必ず Acme Inc. に言及する。しなければ自動的に incorrect」",
+   "1 つの用途や 1 つの成功の基準にも、全体を評価するために複数の採点基準が必要なことがある",
+   "純粋に定性的な評価は、すばやく大規模に判定しにくい",
+   "記事 Demystifying evals for AI agents は、可能なら決定的な採点、必要なら LLM による採点、追加の確認には人による採点を慎重に使うよう勧めている",
+   "同記事によると、モデルによる採点は非決定的でコードより高価であり、精度のために人の採点者との較正が必要。曖昧な採点基準は判定のぶれを生む",
+   "同記事によると、ツール呼び出しの順序のような特定の手順を確かめる採点は硬直的で壊れやすい。エージェントは設計者の想定しない妥当な方法を見つけるので、経路ではなく生み出したものを採点するほうがよいことが多い",
+   "同記事は、複数の要素からなるタスクには部分点を設け、成功の連続性を結果に表すよう勧めている",
+   "同記事によると、LLM ジャッジには情報が足りないときに「Unknown」を返す逃げ道を与えてハルシネーションを避ける。観点ごとに明確なルーブリックを作り、1 つのジャッジで全観点を採点せず、観点ごとに独立したジャッジで採点する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "title": "Define success criteria and build evaluations"
+   },
+   {
+    "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+    "title": "Demystifying evals for AI agents"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "usage-cost-analytics-api",
+  "title": "Usage and Cost Analytics API(利用量と費用の集計)",
+  "summary": "Usage and Cost Analytics API は、組織のトークンの利用量と費用の履歴を、モデル、ワークスペース、API キー、サービスティア、リクエストの主体(actor)などの観点で集計して返す API です。トークン数とリクエスト数を返す GET /v1/organizations/analytics/usage と、費用を USD で返す GET /v1/organizations/analytics/cost の 2 つのエンドポイントがあり、ベータのため、すべてのリクエストに anthropic-beta: analytics-usage-cost-2026-08-24 と anthropic-version のヘッダーを付けます。Claude Console の組織は Admin API キーなどの Admin API の認証情報を使います。従来の Usage and Cost API はレガシーで、引き続きサポートされますが、新しい連携には Analytics API が勧められています。すべての応答には data_refreshed_at が含まれ、それより後の利用は欠けているか部分的です。値は遅れて届くイベントや照合によって、暦月の終わりから約 7 日後まで改訂されることがあり、確定値には、終わってから少なくとも 7 日たった月だけを問い合わせます。",
+  "points": [
+   "データの鮮度: 新しい API は通常 4 時間以内に更新され、最大 24 時間かかる。旧来の Usage and Cost API(/v1/organizations/usage_report/messages と /v1/organizations/cost_report)では、データは通常 5 分以内に現れた",
+   "繰り返しの呼び出しで結果を安定させるには、ending_at を既に見た data_refreshed_at 以前にする。ページ分割した問い合わせは全ページが同じスナップショットを読むので、data_refreshed_at は全ページで同じ",
+   "cost の各行には amount(割引後・クレジット適用前の費用)、list_amount(定価での費用)、currency(常に USD)、requests が入る。金額はセント単位の小数 6 桁の文字列で、\"41280.000000\" は 412.80 ドル",
+   "Priority Tier のコミットメントで処理したリクエストは、usage に service_tier: \"priority\" で現れるが、amount と list_amount のトークン費用は 0 になる。コミットメントの料金は別に請求され、このデータには含まれない",
+   "starting_at は 2026 年 1 月 1 日以降かつ直近 365 日以内で、1 回のリクエストは最大 31 日。長い範囲は複数のリクエストに分ける。time_bucket_width(1m、1h、1d)を指定するときは ending_at が必須で、1m では最大 24 時間",
+   "旧 API からの移行で変わる点: Default Workspace の workspace_id は null ではなく実際の ID で返る。旧 API でエラーだった未知の API キーやワークスペース ID は、何にも一致しない結果になる(綴りを誤った models[] の名前も同じ)",
+   "group_by[] は最大 5 つの観点で、グループ化しない観点は null になる。行は order_by の指標の大きい順に並び、時系列にするには time_bucket_width と order_by=time を指定する",
+   "Claude Code の利用者ごとの費用は、cost エンドポイントに products[]=claude_code と group_by[]=actor を指定して得る。Claude Console の組織は Claude Code Analytics API も使える"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api",
+    "title": "Usage and Cost Analytics API"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-api",
+    "title": "Usage and Cost API"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "claude-code-monitoring",
+  "title": "Claude Code の利用の監視(OpenTelemetry)",
+  "summary": "Claude Code は、利用状況、費用、ツールの動きを OpenTelemetry で書き出せます。公式ドキュメント(Monitoring)によると、指標は時系列のメトリクスとして、イベントはログとして送られ、分散トレースも任意で送れます(beta)。有効にするには CLAUDE_CODE_ENABLE_TELEMETRY=1 を設定し、OTEL_METRICS_EXPORTER や OTEL_LOGS_EXPORTER でエクスポーターを選び、OTEL_EXPORTER_OTLP_ENDPOINT で送り先を指定します。管理者は managed settings の env に書いて全利用者に配れます。Claude Code は、リポジトリの .claude/settings.json と .claude/settings.local.json にある OpenTelemetry のエクスポーターの変数を無視するので、リポジトリからテレメトリを有効にしたり、送り先を選んだり、内容を取得したりはできません。設定は managed settings に書くか、各開発者がシェルか ~/.claude/settings.json に書きます。",
+  "points": [
+   "managed settings に OTEL_EXPORTER_OTLP_ENDPOINT を設定すると、開発者が設定した信号ごとのエンドポイントは起動時に取り除かれ、1 つの信号だけ別の収集先に向けることはできなくなる",
+   "エクスポーターの選択(OTEL_METRICS_EXPORTER など)は通常の優先順位に従うので、開発者の設定で信号をオフにできる。固定したいときは managed settings にも書く。リポジトリの設定でも、エクスポーターを none にして信号をオフにすることはできる",
+   "主な指標は claude_code.session.count、claude_code.lines_of_code.count、claude_code.pull_request.count、claude_code.commit.count、claude_code.cost.usage(USD)、claude_code.token.usage、claude_code.code_edit_tool.decision、claude_code.active_time.total",
+   "プロンプトの本文の記録は既定でオフで、OTEL_LOG_USER_PROMPTS=1 で有効にする。ツールの引数(Bash のコマンドなど)は OTEL_LOG_TOOL_DETAILS=1 で記録する",
+   "Claude Code は OTEL_* の環境変数を、Bash ツール、フック、MCP サーバーなど自分が起動するサブプロセスに渡さない",
+   "指標が届くかは、セッションの開始時に送られる claude_code.session.count で確かめる。届かないときは claude --debug-file <path> のログの [3P telemetry] のエラーを見る"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/monitoring-usage",
+    "title": "Monitoring"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/costs",
+    "title": "Manage costs effectively"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "api-errors",
+  "title": "Claude API のエラーと再試行",
+  "summary": "Claude API のエラーは、HTTP のステータスコードと、type と message を持つトップレベルの error オブジェクトの JSON で返り、本文には request_id も入ります。主なものは、400 invalid_request_error(要求の形式や内容の問題。自分で設定した組織やワークスペースの支出上限に達したときも 400)、401 authentication_error、403 permission_error、404 not_found_error、413 request_too_large、429 rate_limit_error、500 api_error、504 timeout_error、529 overloaded_error(API の一時的な過負荷)です。公式 SDK は、接続エラー、レート制限、5xx などの一時的な失敗を指数バックオフで既定 2 回、retry-after ヘッダーがあればそれに従って自動で再試行し、max_retries で変えられます。ストリーミングでは 200 を返した後にもエラーが起こりえて、その場合は通常のエラー処理の仕組みに従いません。",
+  "points": [
+   "500 api_error は指数バックオフで再試行し、続くなら request ID を添えてサポートに連絡する",
+   "529 overloaded_error は全利用者の高い負荷で起こりうる。ストリーミングでは event: error の overloaded_error として届く",
+   "429 には、使用ティアの月の支出上限によるもの(retry-after がなく、利用が再開するまで失敗し続ける)やランプ制限によるものもある",
+   "すべての応答に request-id ヘッダーがあり、エラーの本文の request_id と同じ値。サポートへの問い合わせに含める",
+   "SDK の型付きの例外クラスで捕まえ、メッセージの文字列照合に頼らない。具体的なクラスから順に処理する",
+   "大きな max_tokens はストリーミングか Message Batches API で使う。SDK は非ストリーミングのリクエストが 10 分を超えそうでないかを検証する",
+   "Claude 4.6 以降のモデルは assistant の事前入力(prefill)を受け付けず 400 を返す"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/api/errors",
+    "title": "Claude API errors"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+    "title": "Streaming messages"
+   }
+  ],
+  "checked": "2026-11-24"
+ },
+ {
+  "id": "stop-reasons",
+  "title": "stop_reason の扱い",
+  "summary": "Messages API の成功した応答には、生成が止まった理由を示す stop_reason が必ず入ります。stop_reason は応答の本文の一部で、4xx や 5xx の HTTP ステータスで返るエラーとは区別されます。アプリケーションは本文を使う前に stop_reason を確かめ、そのまま使うか、会話を続けるか、再試行するか、別のモデルに切り替えるかを決めます。主な値は、自然な完了の end_turn、指定した上限に達した max_tokens、停止シーケンスを出力した stop_sequence、ツールの呼び出しの tool_use、サーバーツールのループが反復上限に達した pause_turn、安全性の分類器による辞退の refusal、コンテキストウィンドウの上限に達した model_context_window_exceeded です。ストリーミングでは、stop_reason は message_start では null で、message_delta で届きます。",
+  "points": [
+   "max_tokens: max_tokens を上げるか、続きを生成させる。途中で切れた tool_use ブロックは、max_tokens を上げて再試行する",
+   "stop_sequence: どの停止シーケンスで止まったかは、応答の stop_sequence フィールドで分かる",
+   "tool_use: アプリケーションがツールを実行して結果を返す。アプリケーションが実行するツールで止まったときは、pause_turn ではなく必ず tool_use になる",
+   "pause_turn: Web 検索などのサーバーツールを実行するサーバー側のループが反復上限(既定で 1 リクエストにつき 10 回)に達した。応答の content を変えずに assistant メッセージとして加え、同じ tools で、その後に user メッセージを付けずに送り直す",
+   "refusal: エラーではなく通常の HTTP 200 で返る。stop_details の category が方針の分野を示す。別の Claude モデルで再試行(フォールバック)すると、多くの場合は回答を得られる",
+   "model_context_window_exceeded: 応答がコンテキストウィンドウを埋めた。打ち切られた応答として扱う",
+   "stop_reason の値は増えうるので、未知の値も扱えるようにしておく"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+    "title": "Stop reasons and fallback"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+    "title": "Refusals and fallback"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/api/versioning",
+    "title": "API versions"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "mcp-security-best-practices",
+  "title": "MCP のセキュリティ(トークンのパススルー・状態ハンドル・スコープの最小化)",
+  "summary": "MCP の Security Best Practices は、MCP の実装で起きやすい攻撃と対策をまとめた文書です。トークンのパススルーは、MCP サーバーが自分に向けて発行されたかを確かめずにトークンを受け取り、下流の API へそのまま渡す反パターンで、認可の仕様が明示的に禁じています。仕様の Authorization Security Considerations も、MCP サーバーは自分宛てのトークンだけを受け入れ、audience に自分が含まれないトークンを拒否しなければならず、上流の API には上流の認可サーバーが発行した別のトークンを使い、受け取ったトークンを渡してはならないと定めています。2026-07-28 版の MCP はステートレスでプロトコルのレベルのセッションがないため、呼び出しをまたぐ状態はサーバーが発行するハンドルで持ちますが、その推測や盗用(State Handle Hijacking)への対策も示されています。スコープは最小限から始め、必要になったときに段階的に広げる設計が勧められています。",
+  "points": [
+   "パススルーのリスク: レート制限、要求の検証、通信の監視といったセキュリティ制御の迂回、監査証跡の混乱(下流のログに別の身元の要求として残る)、信頼の境界の問題(confused deputy)",
+   "MCP サーバーは、明示的に自分に向けて発行されていないトークンを受け入れてはならない(MUST NOT)",
+   "認可を実装するサーバーはすべての受信要求を検証し(MUST)、状態ハンドルの所持を認証とみなしてはならない(MUST NOT)",
+   "ハンドルは安全な乱数で作る(SHOULD)。予測できる連番を避け、期限を付けるとリスクが下がる。検証済みトークンから得た利用者 ID とサーバー側で結び付け(例 <user_id>:<handle>)、他の主体が示したハンドルを拒否する",
+   "スコープの最小化: 低リスクの読み取りなどに限った最小限の初期スコープ(例 mcp:tools-basic)から始め、権限の要る操作が初めて試みられたときに WWW-Authenticate の scope で絞った challenge を返して段階的に昇格させる",
+   "よくある誤り: すべてのスコープを scopes_supported に載せる、ワイルドカードや包括的なスコープ(*、all、full-access)を使う、後の確認を避けるために無関係な権限をまとめる、毎回の challenge でスコープの一覧全体を返す",
+   "仕様(Authorization): 実行時のスコープ不足は HTTP 403 と error=\"insufficient_scope\" で返すべき(SHOULD)。現在の操作に必要なスコープは 1 回の challenge にまとめ(1 つずつ返すと認可の往復が増える)、クライアントは以前に要求したスコープとの和集合で再認可する"
+  ],
+  "sources": [
+   {
+    "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+    "title": "Security Best Practices"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations",
+    "title": "Authorization Security Considerations"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+    "title": "Authorization"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "citations",
+  "title": "Citations(引用)",
+  "summary": "Citations は、渡した文書に基づく回答に、根拠となった箇所の引用を API が構造化して付ける機能です。PDF、プレーンテキスト、カスタムコンテンツの文書を渡し、各文書で citations.enabled=true を指定します。同じリクエストで、引用を有効にした文書と無効の文書を混ぜることはできません。API は文書を引用の単位に分割し(PDF とプレーンテキストは文ごと、カスタムコンテンツは渡したブロックがそのまま単位)、応答は複数のテキストブロックに分かれて、主張を含むブロックに引用の一覧が付きます。引用には、引用した文言(cited_text)、文書の番号と題名、位置が入ります。位置は、PDF ではページ番号(1 から数え、終わりは含まない)、プレーンテキストでは文字位置(0 から数える)、カスタムコンテンツではブロックの番号です。プロンプトで引用を求める方法と比べ、引用は渡した文書への有効な参照であることが保証され、質も高いとされています。構造化出力とは併用できないので、値ごとに引用の付いた構造化データが欲しいときは、1 行に 1 フィールドずつ答えさせて、応答をコードで解析します。",
+  "points": [
+   "cited_text は出力トークンに数えられず、後のターンで送り返しても入力トークンに数えられない",
+   "有効にすると、システムプロンプトの追加と文書の分割のために、入力トークンがわずかに増える",
+   "テキストは引用できるが、画像は引用できない。テキストを抽出できないスキャンだけの PDF も引用できない",
+   "title と context はモデルに渡されるが、引用の対象にはならない",
+   "構造化出力(output_config.format)とは併用できず、両方を指定すると 400 エラー",
+   "値ごとに引用を付けたいとき(Get structured data with citations): 「field: value」の形で 1 行に 1 フィールドずつ答えさせて各行に引用を付けさせ、コードで解析する。「JSON オブジェクトだけを返せ」のように JSON だけを求めるプロンプトでは、引用がほとんど付かないことがある。各フィールドに値と引用があることは API が保証しないので、解析のときに確かめる",
+   "プロンプトキャッシュ、トークンカウント、バッチ処理とは併用できる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+    "title": "Citations"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "reduce-hallucinations",
+  "title": "ハルシネーションを減らす(根拠と引用)",
+  "summary": "最も高度な言語モデルでも、事実と異なる文や、与えた文脈と食い違う文を生成することがあり、これをハルシネーションと呼びます。公式ドキュメントは基本の対策を 3 つ挙げています。Claude に「分からない」と言うことを明示的に許すと、誤った情報を大きく減らせます。20k トークンを超える長い文書を扱うタスクでは、作業の前に文書から一語一句そのままの引用を抜き出させ、それに基づいて作業させると、応答が実際の本文に根拠を置きます。主張ごとに引用と出典を示させると応答を検証でき、生成した後に各主張を裏付ける引用を探させ、見つからない主張は取り下げさせることもできます。発展的な手法として、display: \"summarized\" の思考で推論を確かめる、同じプロンプトを複数回実行して比べる Best-of-N、出力を次のプロンプトの入力にして確かめる反復、提供した文書の情報だけを使い一般知識を使わないよう指示する外部知識の制限があります。これらの手法でもハルシネーションはなくならないため、影響の大きい判断では重要な情報を必ず確かめます。",
+  "points": [
+   "「分からない」と答えることを明示的に許す",
+   "20k トークンを超える文書では、作業の前に一語一句の引用を抜き出させ、その引用に基づいて作業させる",
+   "主張ごとに引用と出典を示させる。裏付けの引用が見つからない主張は取り下げさせる",
+   "発展的な手法: 思考(display: \"summarized\")による確認、Best-of-N、反復的な改善、外部知識の制限",
+   "これらの技法はハルシネーションを大きく減らすが、なくしはしない。影響の大きい判断では重要な情報を必ず検証する",
+   "API の Citations 機能: 文書ごとに citations.enabled=true を指定すると、応答の各主張に、それを支える文書の正確な箇所の引用が付く。すべての現行モデルが対応する",
+   "Citations の位置: PDF はページ番号(1 始まり)、プレーンテキストは文字の位置(0 始まり)、カスタムコンテンツはブロックの番号(0 始まり)"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+    "title": "Reduce hallucinations"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+    "title": "Citations"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "claude-code-hooks",
+  "title": "フックによる決定的な制御(Claude Code と Agent SDK)",
+  "summary": "フックは、エージェントの実行の決まった時点(ツールの呼び出しの前後、セッションの開始、停止など)で利用者のコードを動かす仕組みです。Claude Code では設定ファイルの hooks にシェルコマンドなどを書き、Agent SDK ではオプションの hooks にコールバック関数を渡します(設定ファイルのシェルコマンドのフックも、settingSources が有効なら読み込まれます)。Claude Code のベストプラクティスは、モデルが読んで判断する非決定的な指示(プロンプト、CLAUDE.md、スキル)と、ハーネスが必ず適用する決定的な仕組み(フック、deny ルール、管理設定)を分け、毎回必ず起きてほしいこと、決して起きてはならないことは後者にするよう勧めています。PreToolUse はツールの実行前に走り、permissionDecision で呼び出しを許可(allow)、拒否(deny)、確認(ask)、保留(defer)でき、updatedInput で入力を書き換えられます。PostToolUse は実行後に走り、additionalContext でツールの結果に情報を足すほか、updatedToolOutput で Claude が見る前に出力を置き換えられます。",
+  "points": [
+   "フックは例外のない規則のためのもの。ベストプラクティスの例では、.env を読まない、編集後に整形する、migrations を触らない、のうち「ほぼ守られる」では足りないものをフックに移し、Prefer named exports のように例外の多い規則は CLAUDE.md に残す",
+   "prompt と agent のフックは別のモデルが判断するので決定的ではない。確実に強制するには command、http、mcp_tool のフックを使い、フック自体が失敗したときも止めるなら onFailure: \"block\" を付ける",
+   "Claude Code のコマンドのフックは、終了コード 2 で動作を止め、標準エラーに書いた理由がイベントによっては Claude にフィードバックとして渡る",
+   "PreToolUse の deny の理由(permissionDecisionReason)は Claude に示される。複数のフックの判定が分かれたときは deny、defer、ask、allow の順に優先される",
+   "マッチャーはイベントの対象(ツールのフックではツール名)に対するパターン(例: \"Write|Edit\"、\"^mcp__\")。MCP のツールの名前は mcp__<server>__<action> の形",
+   "Write|Edit に一致させたフックは、Claude が Bash のコマンドでファイルを書く場合には動かない。Bash での書き込みを止めるにはサンドボックスの設定を使う",
+   "updatedToolOutput は組み込みのツールと MCP のツールの両方で使える。以前からある updatedMCPToolOutput は MCP のツールの出力だけを置き換える",
+   "Prompting best practices は、支払いを扱うエージェント向けの推奨の指示文について、Claude を導くだけで何も強制しないとし、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めている"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/hooks",
+    "title": "Intercept and control agent behavior with hooks"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/best-practices",
+    "title": "Best practices for Claude Code"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/hooks",
+    "title": "Hooks reference"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/hooks-guide",
+    "title": "Automate actions with hooks"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "title": "Prompting best practices"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "claude-code-sandboxing",
+  "title": "Claude Code のサンドボックス(組織での強制と抜け道)",
+  "summary": "Claude Code のサンドボックスは、Claude が実行するシェルコマンド(Bash、PowerShell、Monitor)とその子プロセスが触れるファイルとネットワークのホストを、OS のレベルで制限します。公式ドキュメント(Configure the sandboxed Bash tool)によると、権限の判断はコマンドの文字列などをもとに実行前に行われるのに対し、サンドボックスの境界は実行中のプロセスに OS が強制するので、モデルが何を実行したかに関係なく保たれます。一方、Read や Edit などの組み込みのファイルツール、フック、MCP サーバーはサンドボックスの外で動きます。全開発者にサンドボックスを必須にするには、sandbox のキーを managed settings(MDM で配るファイルか、claude.ai の server-managed settings)で配布します。例の構成は enabled: true、failIfUnavailable: true、allowUnsandboxedCommands: false の 3 つです。",
+  "points": [
+   "既定では、プラットフォームがサンドボックスに対応しないときや起動時の依存関係の確認に失敗したときは、サンドボックスなしでコマンドを実行する。failIfUnavailable: true にすると、Claude Code は起動しない",
+   "サンドボックスで失敗したコマンドを、Claude が dangerouslyDisableSandbox パラメータでサンドボックスの外で再試行することがある。allowUnsandboxedCommands: false にすると、このパラメータは無視される",
+   "managed settings か --settings で再試行を無効にすると、サンドボックスは admin-required になり、リポジトリの設定ファイルにあるサンドボックスをゆるめる設定(excludedCommands を含む)は無視される",
+   "managed settings が enabled や failIfUnavailable のような真偽値のキーを設定すると、開発者がローカルで設定した値は無視される。allowRead のような配列のキーは、各スコープの値が統合される",
+   "開発者が ! のシェルモードで自分で打ったコマンドは、この構成でもサンドボックスの外で動く。サンドボックスは native Windows では動かないので、failIfUnavailable を設定するとそのマシンでは起動時に終了する",
+   "Bash の deny ルールは、パスで指定した同じプログラムや sh -c の中には一致しない。コマンドの文字列に依存しないファイルとネットワークの強制にはサンドボックスを使う(Configure permissions)",
+   "サンドボックスは permission mode ではない。auto mode は各ツール呼び出しを実行するかを分類器で決め、サンドボックスは実行したコマンドが何にアクセスできるかを制限する"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/sandboxing",
+    "title": "Configure the sandboxed Bash tool"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/permissions",
+    "title": "Configure permissions"
+   }
+  ],
+  "checked": "2026-11-23"
+ },
+ {
+  "id": "agent-sdk-session-storage",
+  "title": "Agent SDK のセッションの外部ストア(SessionStore)",
+  "summary": "Agent SDK は既定で、セッションの記録を ~/.claude/projects/ の下の JSONL ファイルとしてローカルに書きます。SessionStore のアダプターを使うと、その記録をオブジェクトストア、キーバリューストア、データベースなどの自前のバックエンドに写し、あるホストで作ったセッションを、同じ作業ディレクトリで動く別のホストから再開できます。用途として、ファイルシステムを共有しないサーバーレスやオートスケールのワーカーでの再開、再起動や再デプロイを越えた保存、自分で管理するストレージでの監査が挙げられています。ストアはローカルの記録を置き換えるものではなく写しで、Claude Code のサブプロセスはまずローカルに書き、SDK が同じ内容をストアの append() に送ります。",
+  "points": [
+   "SessionStore の必須のメソッドは append と load の 2 つで、ほかに任意のメソッドが 4 つある。SDK はクエリの間に append で書き、再開のときに load で読む",
+   "resume にセッション ID を渡すと、そのセッションをストアに問い合わせる。continue: true(Python は continue_conversation=True)はストアの最新のセッションを問い合わせる",
+   "ストアから再開した実行では、ローカルの写しは実行の終わりに消され、ストアが唯一の永続的な写しになる",
+   "append() が失敗すると、SDK は短いバックオフで最大 2 回再試行する(合わせて最大 3 回)。再送で同じ項目が重なりうるので、entry.uuid で重複を除く",
+   "それでも失敗すると、SDK は mirror_error のシステムメッセージを出してその分を捨て、クエリは続ける。mirror_error を監視してストアのデータの欠落を検知する",
+   "TypeScript の persistSession: false と、ファイルのチェックポイント(enableFileCheckpointing)はストアと併用できず、組み合わせると SDK は起動時にエラーを出す",
+   "SDK はストアから自分では削除しない。保持の期間は、アダプターの側(バックエンドの期限切れの仕組みや定期的な削除)で管理する"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/session-storage",
+    "title": "Persist sessions to external storage"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/sessions",
+    "title": "Work with sessions"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "agent-sdk-file-checkpointing",
+  "title": "Agent SDK のファイルのチェックポイント(rewindFiles)",
+  "summary": "Agent SDK でファイルのチェックポイントを有効にすると、Write、Edit、NotebookEdit のツールでファイルを変更する前に、SDK がそのファイルのバックアップを作ります。ターンを始める各プロンプトがチェックポイントになり、その user メッセージの UUID が戻す地点です。チェックポイントに戻すと、Claude Code は作ったファイルを消し、変更したファイルをその時点の内容に戻します。巻き戻すのはディスク上のファイルだけで、会話の履歴とコンテキストはそのまま残ります。危険な操作の前の時点に戻す、複数の戻し地点を持つ、といった使い方が示されています。",
+  "points": [
+   "TypeScript では rewindFiles()、Python では rewind_files() で戻す。会話そのものは巻き戻らない",
+   "Bash のコマンドによる変更は戻らない。例外は、メインの会話が既に Write や Edit で編集していたファイル",
+   "サブエージェントが行った編集は追跡されない(フォアグラウンドで動く context: fork のスキルを除く)。戻るのはメインの会話が既に編集していたファイルだけで、ほかは git で戻す",
+   "チェックポイントは、それを作ったセッションに結び付く",
+   "ディレクトリの作成、移動、削除は戻らない。リモートやネットワーク上のファイルは追跡されない",
+   "シンボリックリンクやハードリンクなどの通常でないファイルは飛ばされ、飛ばした数は RewindFilesResult に数えられる"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing",
+    "title": "Rewind file changes with checkpointing"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "managed-agents-permission-policies",
+  "title": "Managed Agents の権限ポリシー(always_allow・always_ask・auto)",
+  "summary": "Claude Managed Agents の権限ポリシーは、サーバーで実行されるツール、つまり組み込みのエージェントツールセットと MCP ツールセットに適用され、ツールの呼び出しを自動で実行するか、承認を待つか、サーバーが 1 回ごとに評価するかを決めます。カスタムツールはアプリケーションの側で実行されるため、権限ポリシーは適用されません。ポリシーはエージェントの tools の設定で、ツールセット全体の既定(default_config)と個々のツールの設定(configs)に置け、実行中のセッションは作成時の設定を保ちます。Secure deployment のガイドは、取り消せない変更をするツールには always_ask を勧めています。",
+  "points": [
+   "always_allow は確認なしで実行する。always_ask はセッションを止めて承認を待つ。auto はサーバーが呼び出しごとに評価し、実行、拒否、承認待ちのどれかにする",
+   "既定は、エージェントツールセットが always_allow、MCP ツールセットが always_ask",
+   "auto で高リスクと評価された呼び出しは実行されず、エージェントには is_error: true のエラーの結果が返る。クライアントはこの拒否を覆せない",
+   "ツールをエージェントから完全に外すには、ポリシーではなくツールを無効にする",
+   "エージェントを更新しても、実行中のセッションは作成時のツールセットの設定を保ち、更新は後から作るセッションに適用される",
+   "ガイドの推奨は、bash、write、edit、web_fetch、読み取りだけの MCP ツールに auto、サンドボックスの外で取り消せない変更をするツールや、中継した利用者の文だけで実行させたくないツールに always_ask"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies",
+    "title": "Permission policies"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment",
+    "title": "Secure deployment"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "managed-agents-secure-deployment",
+  "title": "Managed Agents のセキュアなデプロイ(信頼できない入力・Vault・制限)",
+  "summary": "Claude Managed Agents の Secure deployment のガイドは、エージェントが届く範囲とできることを狭める設定と、Claude API の認証情報を守る設定を、重要な順に並べています。ネットワークは limited にして必要なホストだけを許可し、秘密情報は Vault に置いてリクエストのヘッダーにだけ注入し、Web のツールには許可するドメインの一覧を付け、エージェントのツールは最小にします。信頼できない入力(Web ページ、チケット、メール、リポジトリのファイル、MCP の結果、中継した利用者のメッセージなど)を読むエージェントには、ファイルを書く、コマンドを実行する、レコードを変えるツールを always_allow で持たせないよう述べています。",
+  "points": [
+   "環境の作成で networking を省くと unrestricted になりうるので、毎回 networking を指定し、limited で必要なホストだけを allowed_hosts に入れる",
+   "Vault の環境変数の認証情報は、injection_location を {\"header\": true, \"body\": false} にし、認証情報の networking を limited にしてそのキーのホストだけを許可する。サンドボックスのコードには置き換えの値だけが見え、許可したホストへの HTTPS のリクエストで本物に置き換わる",
+   "キーをシステムプロンプト、エージェントの定義、メッセージに入れない。エージェントに Claude API のキーやアクセストークンを渡さない(コードが直接 API を呼べ、ツールの設定、承認、予算が効かない)",
+   "第三者のトークンは自分で取得して Vault に保存する。サンドボックスのコードが保存した秘密情報で取得したトークンは、伏せられずに戻る",
+   "チケットなどを読み認証情報付きの bash を持つ場合は、1 つのことだけをするカスタムツールに置き換えるか、always_ask で呼び出しごとに承認する",
+   "読む役割と動く役割を分ける(fetcher と writer)、狭いカスタムツールを 1 つだけ渡す、人の承認を求める、の 3 つの設計が示されている。同じセッションのエージェントはサンドボックスと Vault を共有するので、強い分離には別のセッションと環境を使う",
+   "セッションとデプロイには予算を設ける。予算に達しても進行中のリクエストは完了しうるので、支出は上限を超えることがある。止めるには user.interrupt を送り、スケジュールのデプロイは一時停止する",
+   "Workload Identity Federation のルールを 1 つのワークスペースだけで有効にするか、1 つのワークスペースに限った API キーを使う"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/secure-deployment",
+    "title": "Secure deployment"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/vaults",
+    "title": "Authenticate with vaults"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "managed-agents-webhooks",
+  "title": "Managed Agents の Webhook の配信の性質",
+  "summary": "Claude Managed Agents は、セッションの状態の変化や Vault の認証情報の変化などを Webhook でエンドポイントに送れます。ドキュメントは配信の性質として、同じイベントが複数回届くこと、起きた順に届く保証がないこと、試行の回数に上限があり最後の試行が失敗すると捨てられることを挙げ、Webhook は確実な記録ではないと述べています。そのため、event.id で重複を除き、状態は届いた順ではなく取得したリソースから決め、すべての変化を見たいときはリソースと照合します。",
+  "points": [
+   "同じイベントは複数回届くことがあり、どの試行でも同じ event.id(webhook-id ヘッダーと同じ値)が付くので、それで重複を除く",
+   "イベントは、購読している種類に限り、その時点で購読しているエンドポイントにだけ届く。後から購読しても過去の分は届かない",
+   "届く順は保証されない(session.status_idled が session.outcome_evaluation_ended より先に届くこともある)。状態は取得したリソースから決める",
+   "配信はエンドポイントとイベントごとに最大 3 回、5〜120 秒のジッター付きの指数バックオフで試行する。最後が失敗するとイベントは捨てられ、失われたことを示す信号もない",
+   "webhook-timestamp は試行ごとに付け直される配信の時刻で、イベントが起きた時刻はペイロードの created_at",
+   "3xx を返すとリダイレクトはたどられず、最初の試行でエンドポイントが無効になる。公開されていない IP に解決される場合と、失敗が長く続いた場合も自動で無効になる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/webhooks",
+    "title": "Subscribe to webhooks"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "workload-identity-federation",
+  "title": "Workload Identity Federation(静的な API キーを使わない認証)",
+  "summary": "Workload Identity Federation(WIF)は、ワークロードが長期の sk-ant-... の API キーではなく、自分の組織の ID プロバイダー(AWS IAM、Google Cloud、GitHub Actions、Kubernetes、Microsoft Entra ID、Okta などの OIDC の発行者)が出す短期のトークンで Claude API に認証する仕組みです。ワークロードは署名された JWT を示し、Anthropic が Console で設定した信頼のルールで検証して、組織のサービスアカウントに結び付いた短期の Anthropic のアクセストークンを返します。作る、保存する、ローテーションする、漏らす静的な秘密情報がなくなります。ただし強さは上流の ID プロバイダー次第で、それだけで完全なセキュリティにはならないと述べています。",
+  "points": [
+   "仕組み: ID プロバイダーがワークロードに JWT を発行し、SDK が RFC 7523 の jwt-bearer で POST /v1/oauth/token に送って交換し、短期のトークンを毎回のリクエストに付け、期限の前に交換し直す",
+   "設定は、発行者(issuer)、サービスアカウント、フェデレーションのルールの 3 つ。Console の Connect workload のウィザードで作れ、admin のロールが要る。ルールは ID で評価され、暗黙の検索はない",
+   "SDK の認証情報の優先順位は 5 段で、ANTHROPIC_API_KEY がフェデレーションの環境変数より上にある。残ったキーがフェデレーションを黙って上書きするので、移行のときはすべての場所から外す",
+   "移行の手順: フェデレーションを並行して設定し、ant auth status でどの認証情報が使われるかを確かめ、ANTHROPIC_API_KEY を外して再確認し、最後にキーを削除する",
+   "発行されるトークンの寿命は、ルールの token_lifetime_seconds(既定 3,600 秒)と、示した JWT の残りの寿命の 2 倍の小さいほう。60 秒より短くはならない",
+   "SDK は期限の 120 秒前に任意の更新、30 秒前に必須の更新を行う。jti のある JWT は既定で 1 回しか使えない"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
+    "title": "Workload Identity Federation"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-api-opentelemetry",
+  "title": "Claude API の OpenTelemetry のトレース(content mode とトークンの数え方)",
+  "summary": "Claude API と Anthropic SDK は、Messages API のリクエスト、ツールの使用、Managed Agents のセッションを OpenTelemetry のスパンとして書き出せます(ベータ)。属性には GenAI のセマンティック規約を使うため、対応する観測のプラットフォームは設定なしでスパンを解釈できます。書き出し先と SDK のクライアントにはそれぞれ content mode があり、既定の Metadata only は識別子、時間、状態、トークン数などだけを、Full content はプロンプトと応答も含めます。トークンを数えるときは、二重に数えないよう 1 つの出どころのスパンだけを合計します。",
+  "points": [
+   "HIPAA、FERPA、K-12 のデータの扱いの制限がある組織では、書き出し先は content mode にかかわらずメタデータだけを書き出す(SDK のスパンは影響を受けない)",
+   "ゼロデータ保持でも Full content を使える。Messages API のリクエストでは、API は書き出す内容を書き出し先に届けるまでメモリにだけ置く。Managed Agents は ZDR の対象ではない",
+   "書き出し先のプラットフォームは、自分のアクセスと保持の設定で内容を保存するので、組織の要件に合うかを確かめる",
+   "Full content では 1 スパンの内容は既定で最大 0.75 MB。超えると短くして anthropic.content.truncated を true にする",
+   "SDK と API の両方のスパンがあるときは API のスパンを合計する。どちらも anthropic.messages.create なので、kind(SDK は CLIENT、API は SERVER)で見分ける",
+   "gen_ai.usage.input_tokens はキャッシュの読み書きのトークンを既に含むので、キャッシュの属性を足さない。重複して届いたスパンは、トレース ID とスパン ID で 1 回だけ数える",
+   "スパンの配信はベストエフォートで、利用の完全な記録ではない。API キーごとの利用(漏えいしたキーの発見など)は Usage and Cost Analytics API を api_key_id で集計する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+    "title": "OpenTelemetry tracing for the Claude API"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "agent-sdk-observability",
+  "title": "Agent SDK のオブザーバビリティ(OpenTelemetry)",
+  "summary": "Agent SDK は、エージェントが呼んだツール、モデルのリクエストの時間、使ったトークン、失敗した場所を、OpenTelemetry のトレース、指標、ログのイベントとして OTLP に対応した任意のバックエンドへ書き出せます。SDK は Claude Code の CLI を子プロセスとして動かし、テレメトリーを出すのは CLI に組み込まれた計測で、SDK は設定を環境変数として CLI に渡すだけです。本番では、プロセスの環境変数で設定することが勧められています。",
+  "points": [
+   "設定は、プロセスの環境か、query() の options.env(Python は ClaudeAgentOptions.env)で渡す。TypeScript の env は継承した環境を丸ごと置き換えるので ...process.env を含める",
+   "CLI はテレメトリーをまとめて一定の間隔で送る(既定は指標 60 秒、トレースとログ 5 秒)。終了時の送り出しには短いタイムアウトがあるので、短い呼び出しでは OTEL_*_EXPORT_INTERVAL を短くする",
+   "トレースは CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1 で有効になり、claude_code.interaction、claude_code.llm_request、claude_code.tool などのスパンができる。サブエージェントのスパンは親の claude_code.tool のスパンの下に入る",
+   "アプリケーションのスパンが有効な状態で query() を呼ぶと、SDK が TRACEPARENT と TRACESTATE を子プロセスに渡し、エージェントの実行がアプリケーションのトレースの中に入る",
+   "スパンには既定で session.id の属性が付き、同じセッションの複数の query() を 1 つの流れとして絞り込める",
+   "OTEL_SERVICE_NAME と OTEL_RESOURCE_ATTRIBUTES で、エージェントごとにサービス名や配備の情報を付けられる"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-sdk/observability",
+    "title": "Observability with OpenTelemetry"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-worktrees",
+  "title": "Claude Code の worktree による並列のセッションの隔離",
+  "summary": "git worktree は、自分のファイルとブランチを持ちながら、メインのチェックアウトとリポジトリの履歴とリモートを共有する別の作業ディレクトリです。Claude Code のセッションをそれぞれの worktree で動かすと、あるセッションが機能を作る間に別のセッションが不具合を直す、といった並列の作業で変更がぶつかりません。サブエージェントも自分の worktree で動かせます。隔離されたセッションでは、メインのチェックアウトへの編集やコマンドを Claude Code が止めます。",
+  "points": [
+   "--worktree の付きで起動する(--tmux なし)か、Claude が EnterWorktree で移ると、セッションは隔離される",
+   "隔離の検査は 4 つ: メインのチェックアウトのパスへの Edit、Write、NotebookEdit、作業ディレクトリがメインのチェックアウトになる Bash などのコマンド、git をメインのチェックアウトへ向ける指定、git の行き先を文面から確かめられないコマンド",
+   "検査は編集の対象のパス、コマンドの作業ディレクトリ、コマンドの文面を見るだけで、cp やシェルのリダイレクトのように git を使わずメインのチェックアウトに書くコマンドは止めない",
+   "サブエージェントに worktree を使わせるには「エージェントに worktree を使って」と頼むか、カスタムサブエージェントのフロントマターに isolation: worktree を加える",
+   "worktree は .git ディレクトリ、プロジェクトのスコープのプラグイン、権限の承認(メインのチェックアウトの .claude/settings.local.json に保存)などをメインのチェックアウトと共有する"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/worktrees",
+    "title": "Run parallel sessions with worktrees"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-agent-teams",
+  "title": "Claude Code のエージェントチーム(使いどころと規模)",
+  "summary": "Claude Code のエージェントチームは、リードと複数の teammates が共有のタスクの一覧を使い、互いに直接メッセージを送り合って作業を進める仕組みです。サブエージェントが結果を呼び出し元に返すのに対し、teammates はそれぞれ独立したコンテキストを持ち、自分で調整します。調査とレビュー、新しいモジュールや機能、競合する仮説による不具合の調査、層をまたぐ変更など、並列の探索が価値を生む作業に向く一方、調整の負担があり、単独のセッションよりかなり多くのトークンを使います。",
+  "points": [
+   "順番に進む作業、同じファイルの編集、依存の多い作業には、単独のセッションかサブエージェントのほうが向く",
+   "teammates の数に厳密な上限はないが、トークンの費用は人数に比例して増え、調整の負担と衝突の可能性も増え、ある点を超えると速くならない",
+   "多くの作業では 3〜5 体から始め、1 体あたり 5〜6 個のタスクを持たせる。15 の独立したタスクなら 3 体が出発点",
+   "2 体が同じファイルを編集すると上書きが起きるので、各 teammate が別のファイルの集まりを受け持つよう作業を分ける",
+   "初めて使うなら、PR のレビュー、ライブラリの調査、不具合の調査のように、境界がはっきりしてコードを書かない作業から始める",
+   "進み具合を確かめて舵を取る。チームを長く放置すると、無駄な作業の危険が増える"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/agent-teams",
+    "title": "Orchestrate teams of Claude Code sessions"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-review-approvals",
+  "title": "Code Review と Claude Approvals(AI のレビューとマージの判断)",
+  "summary": "Claude Code の Code Review は、GitHub のプルリクエストを複数のエージェントが周りのコードと合わせて読み、論理の誤りやセキュリティの脆弱性などを探し、検証の段階で指摘を確かめてから、行ごとのコメント、要約、チェックとして報告します(Team と Enterprise のプラン)。Code Review はそれだけではプルリクエストを承認も阻止もしません。Claude Approvals は、リポジトリの .claude/approvals.yml のポリシーに従って、パスごとに何人の承認が要るか、どこで Claude が承認してよいかを決めるチェックで、Code Review の結果を承認の数に使えます。導入は observe モードから始めるよう案内されています。",
+  "points": [
+   "Code Review の結果は、Claude Approvals のポリシーファイルが使う場合に承認の数に入る。指摘がないことは、コードに誤りや脆弱性がないことを意味しない",
+   "Code Review は、ZDR が有効な組織、HIPAA の構成の組織、CMEK を使う組織では使えない",
+   "ポリシーの mode は enforce が既定。mode: observe ではチェックがポリシーならどう判断するかを示すだけで、行を消すと強制される",
+   "Claude Approvals のチェックがマージを止めるのは、GitHub で必須のチェックにした場合で、observe モードでは通常止めない",
+   "observe モードでも、ポリシーが始める Code Review と分類器の実行は使用量のクレジットで課金される",
+   "ポリシーの対象のファイルだけを変えるプルリクエストでは自動の Code Review が止まることがあるので、続けるには規則の advisory に claude/code_review を挙げる",
+   "seats: 1 では作者が席を埋められ、ほかの人が見ないままマージされうる。claude: approves の規則はそれ自体では Code Review を始めない"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/code-review",
+    "title": "Code Review"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/approvals",
+    "title": "Claude Approvals"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/approvals-policy",
+    "title": "Claude Approvals policy file reference"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-goal",
+  "title": "Claude Code の /goal(完了の条件まで作業を続ける)",
+  "summary": "/goal は完了の条件を設定し、ターンのたびに促さなくても、Claude がその条件に向けて作業を続けるようにするコマンドです。各ターンが終わるたびに、Claude Code は条件とそれまでの会話を小さく速いモデルに送り、条件が満たされたかを判断させます。満たされていなければ Claude は次のターンを始め、満たされたとき、満たせないと判断されたとき、直す必要のあるエラーでターンが失敗したときに目標が消えます。/goal は、セッションに限ったプロンプト型の Stop フックの包みです。",
+  "points": [
+   "評価のモデルはツールを呼ばず、コマンドの実行やファイルの読み取りもしない。Claude 自身の出力で示せる条件(「test/auth のテストがすべて通る」など)にする",
+   "長く保つ条件には、1 つの測れる最終状態、確かめ方(「npm test が 0 で終わる」など)、途中で変えてはならない制約を含める",
+   "条件は最大 4,000 文字。長さを区切るには「20 ターンで止める」のようなターンや時間の条件を入れる",
+   "判定は「まだ」「達成」「不可能」の 3 つで、「不可能」でも目標は自動で消える。進まないまま評価に答え続けると、目標を残したままループが止まる",
+   "評価のトークンは、本体のターンの費用とは別に課金される。評価のモデルは ANTHROPIC_DEFAULT_HAIKU_MODEL で変えられるが、ほかの背景の処理にも使われる",
+   "/loop は時間の経過で次のターンを始め、Stop フックは設定ファイルにあってスコープの全セッションに適用される。auto モードはターンの中のツールの承認を省くだけで、次のターンは始めない"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/goal",
+    "title": "Keep Claude working toward a goal"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-managed-mcp",
+  "title": "Claude Code の組織での MCP サーバーの管理",
+  "summary": "Claude Code は、組織で MCP サーバーを制限する段階に応じたパターンを持っています。managed-mcp.json で固定の一覧を配る、managedMcpServers の管理設定で利用者自身のサーバーと並べて提供する、allowedMcpServers と deniedMcpServers で利用者が設定したものを絞る、の 3 つの仕組みを組み合わせます。開発者は管理設定の値を上書きできませんが、allowedMcpServers のような一覧には項目を足せるため、一覧を固定するには allowManaged*Only の鍵も配ります。",
+  "points": [
+   "Disable MCP: 空のサーバーの一覧の managed-mcp.json。Fixed deployment: 一覧のサーバーを全員に配り、利用者が設定したサーバーは読み込まない managed-mcp.json",
+   "Provided servers: managedMcpServers で全員にリモートのサーバーを提供し、利用者は自分のものも使える。これは何かを制限する設定ではない",
+   "Approved catalog: allowedMcpServers と allowManagedMcpServersOnly: true。承認済みの一覧から利用者が追加し、それ以外は止まる",
+   "Soft allowlist: allowManagedMcpServersOnly なしの allowedMcpServers で、利用者は自分の設定で一覧を広げられる。Denylist only: deniedMcpServers",
+   "allowManagedMcpServersOnly が true なら管理設定の許可リストだけが残り、拒否リストはすべてのスコープから合わされる",
+   "Claude Code には閲覧してインストールできる MCP のレジストリがないので、承認済みの一覧と claude mcp add のコマンドを社内の Wiki で共有するか、管理されたプラグインのマーケットプレイスで配る",
+   "allowManagedMcpServersOnly や allowManagedPermissionRulesOnly などは、管理のソースからしか読まれない鍵で、ユーザーやプロジェクトの設定に書いても効かない"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/managed-mcp",
+    "title": "Control MCP server access for your organization"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/managed-settings",
+    "title": "Deploy managed settings"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-scheduled-tasks",
+  "title": "Claude Code のクラウドの scheduled tasks(旧称 routines)",
+  "summary": "クラウドの scheduled task(旧称 routine)は、プロンプト、1 つ以上のリポジトリ、コネクターをまとめて保存した Claude Code の設定で、Anthropic が管理するクラウド(または組織のセルフホストの環境)で自動で動くため、ノート PC を閉じていても動き続けます(リサーチプレビュー)。トリガーとして、定期・1 回だけのスケジュール、bearer のトークンで POST する API、GitHub のイベントを付けられます。API トリガーを使うと、アラートの仕組みやデプロイのパイプラインから Claude Code を起動できます。",
+  "points": [
+   "API トリガーは task に専用の HTTP エンドポイントを与え、/fire に bearer のトークンを付けて POST すると新しいセッションが始まり、セッションの URL が返る。API トリガーの追加とトークンの管理は Web から行い、CLI ではできない",
+   "/fire の本文の任意の text には、アラートの本文や失敗のログのような実行ごとの文脈を入れられ、保存されたプロンプトと一緒に渡される",
+   "text はそのままのメッセージとしては届かず、信頼できないデータと示す routine-fire-payload のブロックに包まれる。保存されたプロンプトが payload を明示的に参照しない限り、ただの文脈として扱われる",
+   "トークンを持つ人は誰でも text を送れる。トークンが誤っていればリクエストは 401 で失敗する",
+   "GitHub トリガーは、プルリクエスト、リリース、Issue のイベントで動く"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/routines",
+    "title": "Automate work with scheduled tasks"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "owasp-llm-top-10",
+  "title": "OWASP Top 10 for LLM Applications(Excessive Agency を中心に)",
+  "summary": "OWASP Top 10 for LLM Applications 2025 は、LLM のアプリケーションの主なリスクを 10 項目に並べたもので、CCDV-P の試験ガイドは、ツールを使うエージェントの攻撃面の分析で参照する資料に挙げています。項目は LLM01 Prompt Injection、LLM02 Sensitive Information Disclosure、LLM03 Supply Chain、LLM04 Data and Model Poisoning、LLM05 Improper Output Handling、LLM06 Excessive Agency、LLM07 System Prompt Leakage、LLM08 Vector and Embedding Weaknesses、LLM09 Misinformation、LLM10 Unbounded Consumption です。LLM06 の Excessive Agency は、LLM に与えた機能、権限、自律性が大きすぎるために、操作された出力が被害のある行動につながるリスクです。",
+  "points": [
+   "LLM06 の根本の原因は、過剰な機能(必要のない機能を持つ拡張)、過剰な権限(利用者の文脈で動くべき拡張が高い権限の汎用の ID で下流に接続する)、過剰な自律性(影響の大きい行動を確認せずに行う)",
+   "LLM06 の対策: 拡張を最小にする、拡張の機能を最小にする、シェルの実行や URL の取得のような何でもできる拡張を避ける、拡張の権限を最小にする、利用者の文脈で実行する、影響の大きい行動に人の承認を求める",
+   "完全な仲介: 行動を許可するかの判断を LLM に任せず、下流のシステムで認可を行い、すべての要求をセキュリティのポリシーで確かめる",
+   "LLM06 のメールの要約の例: メールを読むだけの拡張で過剰な機能を、読み取り専用のスコープの OAuth で過剰な権限を、利用者が下書きを確かめて送る形で過剰な自律性を取り除く",
+   "LLM05(Improper Output Handling)の対策: モデルをほかの利用者と同じく信頼せず、モデルの応答を下流の関数に渡す前に入力として検証する。LLM の出力を使うデータベースの操作には、パラメーター化したクエリかプリペアドステートメントを使う"
+  ],
+  "sources": [
+   {
+    "url": "https://genai.owasp.org/llm-top-10/",
+    "title": "OWASP Top 10 for LLM Applications 2025"
+   },
+   {
+    "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+    "title": "LLM06:2025 Excessive Agency"
+   },
+   {
+    "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
+    "title": "LLM05:2025 Improper Output Handling"
+   }
+  ],
+  "checked": "2026-11-29"
+ }
+]

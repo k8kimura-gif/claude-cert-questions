@@ -2,8 +2,8 @@
 // Claude 資格対策アプリ。バックエンドなし。学習記録は端末の localStorage に資格ごとに保存する。
 
 const KEY = 'ccq:v1:';
-const CERTS = ['developer', 'architect', 'architect-pro', 'associate'];
-const CERT_LABEL = { developer: ['Developer', 'Foundations'], architect: ['Architect', 'Foundations'], 'architect-pro': ['Architect', 'Professional'], associate: ['Associate', 'Foundations'] };
+const CERTS = ['developer', 'developer-pro', 'architect', 'architect-pro', 'associate'];
+const CERT_LABEL = { developer: ['Developer', 'Foundations'], 'developer-pro': ['Developer', 'Professional'], architect: ['Architect', 'Foundations'], 'architect-pro': ['Architect', 'Professional'], associate: ['Associate', 'Foundations'] };
 const INTERVALS = [1, 3, 7, 14]; // 連続正解数ごとの復習間隔(日)
 const RESERVE_DAYS = 2;          // 試験直前は新規問題を出さず、模試と復習に充てる
 const MIN_DAILY = 5;
@@ -616,7 +616,7 @@ routes.settings = (msg) => {
     msg && el('div', { class: 'notice' }, msg),
     el('div', { class: 'card' }, el('strong', {}, '試験日'),
       el('p', { class: 'muted' }, '試験日までに全問を一巡できるよう、毎日の出題量を決めます。'),
-      dateRow('developer', 'Developer (CCDV-F)'), dateRow('architect', 'Architect (CCAR-F)'), dateRow('architect-pro', 'Architect Professional (CCAR-P)'), dateRow('associate', 'Associate (CCAO-F)')),
+      dateRow('developer', 'Developer (CCDV-F)'), dateRow('developer-pro', 'Developer Professional (CCDV-P)'), dateRow('architect', 'Architect (CCAR-F)'), dateRow('architect-pro', 'Architect Professional (CCAR-P)'), dateRow('associate', 'Associate (CCAO-F)')),
     el('div', { class: 'card' }, el('strong', {}, '学習記録の書き出し・読み込み'),
       el('p', { class: 'muted' }, '記録は端末ごとに保存されます。別の端末に移すときは、書き出した文字列をコピーして移行先で読み込みます。すべての資格の記録が対象です。'),
       box,

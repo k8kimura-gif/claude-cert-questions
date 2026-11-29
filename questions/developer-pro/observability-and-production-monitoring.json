@@ -1,0 +1,285 @@
+[
+ {
+  "id": "dvp-obs-001",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "ゼロデータ保持(ZDR)の契約を結んでいる組織が、Claude API の OpenTelemetry でトレースを書き出し、失敗したリクエストのプロンプトと応答を確かめたいと考えている。HIPAA などのデータの扱いの制限はない。ドキュメントの記述に合うものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ZDR の組織では書き出しは常に Metadata only に固定される。プロンプトと応答を確かめるには、ZDR の契約を外す必要がある。",
+    "why": "メタデータだけに限られるのは、HIPAA、FERPA、K-12 のデータの扱いの制限がある組織の書き出し先である。ZDR では Full content も使える。"
+   },
+   {
+    "id": "b",
+    "text": "ZDR でも Full content を使えるが、Anthropic が書き出した内容を 30 日間保存し、そこから書き出し先へ再送する。",
+    "why": "Messages API のリクエストでは、API は書き出す内容を、書き出し先に届けるまでメモリにだけ保持する。30 日間保存するという記述はない。"
+   },
+   {
+    "id": "c",
+    "text": "ZDR でも Full content を使える。Messages API のリクエストでは、API は書き出す内容を届けるまでメモリにだけ置く。書き出し先が保存する内容の保持の設定は、自分で確かめる必要がある。",
+    "why": "正しい。ドキュメントは、ZDR でも Full content を使えること、内容は届けるまでメモリにだけ置かれること、書き出し先のプラットフォームが自分のアクセスと保持の設定で内容を保存することを述べる。"
+   },
+   {
+    "id": "d",
+    "text": "ZDR でも Full content を使え、Claude Managed Agents のセッションも同じく ZDR の対象として扱われる。",
+    "why": "ドキュメントは、Claude Managed Agents は ZDR の対象ではなく、OpenTelemetry を使ってもデータの保持は変わらないと述べている。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント(OpenTelemetry tracing for the Claude API)によると、書き出し先と SDK のクライアントにはそれぞれ content mode があり、既定の Metadata only では識別子、時間、状態、トークン数などだけを、Full content ではプロンプトと応答も含めます。ZDR でも Full content を使え、Messages API のリクエストでは API が書き出す内容を、書き出し先に届けるまでメモリにだけ保持します。書き出し先のプラットフォームは自分のアクセスと保持の設定で内容を保存するため、組織の要件に合うかを確かめるよう注意しています。\n\n見分け方: (a) について、メタデータだけに限られるのは HIPAA、FERPA、K-12 の制限がある組織の書き出し先です。(b) の 30 日間の保存はドキュメントにありません。(d) について、Managed Agents は ZDR の対象ではありません。",
+  "refs": [
+   "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+  ],
+  "topics": [
+   "claude-api-opentelemetry"
+  ]
+ },
+ {
+  "id": "dvp-obs-002",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Anthropic SDK のトレースと Claude API のトレースの両方を同じ書き出し先に送っている。ダッシュボードのトークン数が請求より多く、漏えいした API キーの検出にもこの数字を使おうとしている。ドキュメントに沿った見直しはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "1 つのリクエストでは API のスパン(kind が SERVER の anthropic.messages.create)だけを合計し、gen_ai.usage.input_tokens にキャッシュの属性を足さない。キーごとの利用量は Usage and Cost Analytics API を api_key_id で集計して確かめる。",
+    "why": "正しい。ドキュメントは、トークンは 1 つの出どころだけで数え、SDK と API の両方のスパンがあれば API のスパンを合計するよう述べる。スパンの配信は確実ではないため、キーごとの利用量は Usage and Cost Analytics API で確かめるよう案内している。"
+   },
+   {
+    "id": "b",
+    "text": "SDK のスパンと API のスパンの両方を合計し、さらにキャッシュの読み書きの属性を input_tokens に足す。漏れなく数えるには全部を足す必要がある。",
+    "why": "SDK と API のスパンの両方を足すと二重に数える。gen_ai.usage.input_tokens は既にキャッシュの読み書きのトークンを含んでいる。"
+   },
+   {
+    "id": "c",
+    "text": "書き出されたスパンは API の利用の完全な記録なので、キーの漏えいの検出もスパンだけで行う。重複したスパンはそのまま数えてよい。",
+    "why": "スパンの配信はベストエフォートで、失われることがあり、traceparent の sampled のフラグで省かれることもある。重複も起きうるため、トレース ID とスパン ID で 1 回だけ数える。"
+   },
+   {
+    "id": "d",
+    "text": "SDK のスパン(kind が CLIENT)だけを数えれば十分である。API のスパンは SDK のスパンの写しで、トークンの属性を持たない。",
+    "why": "API のスパンもトークンの利用の属性を持つ。ドキュメントは、両方があるときは API のスパンを合計するよう述べている。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント(OpenTelemetry tracing for the Claude API の Counting tokens)によると、トークンを 1 回ずつ数えるには、リクエストごとに 1 つの出どころのスパンだけを合計します。SDK のスパンと API のスパンの両方があるときは API のスパンを合計し、どちらも anthropic.messages.create なので、kind(SDK は CLIENT、その子の API のスパンは SERVER)で見分けます。gen_ai.usage.input_tokens はキャッシュの読み書きを既に含むため、キャッシュの属性を足しません。書き出したスパンは利用の完全な記録ではないため、漏えいしたキーの発見などには Usage and Cost Analytics API を api_key_id で集計して使うよう案内しています。\n\n見分け方: (b) は二重に数えます。(c) について、配信はベストエフォートで、重複はトレース ID とスパン ID で 1 回だけ数えます。(d) について、両方があるときに合計するのは API のスパンです。",
+  "refs": [
+   "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+   "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api"
+  ],
+  "topics": [
+   "claude-api-opentelemetry",
+   "usage-cost-analytics-api"
+  ]
+ },
+ {
+  "id": "dvp-obs-003",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "プラットフォームチームが、全開発者の Claude Code の利用をチームと原価センターごとに OpenTelemetry で集計したい。開発者が送り先を変えられないようにし、プロンプトの本文は集めない方針である。ドキュメントに沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "各リポジトリの .claude/settings.json の env に CLAUDE_CODE_ENABLE_TELEMETRY と OTLP の送り先を書いてコミットし、リポジトリごとに設定をそろえる。",
+    "why": "Claude Code は、リポジトリの .claude/settings.json と .claude/settings.local.json に書かれた OpenTelemetry の書き出しの変数を無視する。管理設定か各自のシェルで設定する。"
+   },
+   {
+    "id": "b",
+    "text": "管理設定で書き出しを有効にし、OTEL_LOG_USER_PROMPTS=1 も設定する。プロンプトの本文は、集計の段階で捨てればよい。",
+    "why": "OTEL_LOG_USER_PROMPTS は既定で無効で、有効にするとプロンプトの本文が記録される。本文を集めない方針なら設定しない。"
+   },
+   {
+    "id": "c",
+    "text": "開発者に各自のシェルで OTEL_EXPORTER_OTLP_ENDPOINT を設定してもらい、チーム名は Claude Code が組織のディレクトリから自動で付ける。",
+    "why": "各自の設定では送り先を固定できない。チームの識別は、OTEL_RESOURCE_ATTRIBUTES で独自の属性を付けて行う。"
+   },
+   {
+    "id": "d",
+    "text": "管理設定の env に CLAUDE_CODE_ENABLE_TELEMETRY、エクスポーター、OTEL_EXPORTER_OTLP_ENDPOINT を書き、OTEL_RESOURCE_ATTRIBUTES でチームと原価センターを付ける。OTEL_LOG_USER_PROMPTS は設定しない。",
+    "why": "正しい。管理設定で OTLP の送り先を決めると、開発者が設定した競合する送り先は起動時に取り除かれる。独自の属性で原価センターごとに集計でき、プロンプトの本文は既定で記録されない。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code のドキュメント(Monitoring)によると、管理者は管理設定の env で全利用者の OpenTelemetry を設定できます。管理設定で OTEL_EXPORTER_OTLP_ENDPOINT を設定すると、開発者が設定した送り先の変数は起動時に取り除かれます。ただしエクスポーターの選択(OTEL_METRICS_EXPORTER など)は通常の優先順位に従うため、固定したいときは管理設定にも書きます。OTEL_RESOURCE_ATTRIBUTES で department や cost_center などの属性を付けると、すべての指標とイベントに含まれ、原価センターごとの費用を追えます。プロンプトの本文の記録(OTEL_LOG_USER_PROMPTS)は既定で無効です。\n\n見分け方: (a) について、リポジトリの設定ファイルに書いた書き出しの変数は無視されます。(b) は集めない方針の本文を記録してしまいます。(c) は送り先を固定できず、チーム名が自動で付くという記述もありません。",
+  "refs": [
+   "https://code.claude.com/docs/en/monitoring-usage"
+  ],
+  "topics": [
+   "claude-code-monitoring"
+  ]
+ },
+ {
+  "id": "dvp-obs-004",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "サーバーレスの関数の中で Agent SDK の query() を短時間だけ動かしている。トレースのスパンが一部欠け、エージェントの実行がアプリケーションのトレースとつながらない独立したルートとして表示される。ドキュメントに沿った対策を2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "OTEL_METRIC_EXPORT_INTERVAL、OTEL_LOGS_EXPORT_INTERVAL、OTEL_TRACES_EXPORT_INTERVAL を短くし、短い処理の間にデータが送られるようにする。",
+    "why": "正しい。CLI はテレメトリーをまとめて一定間隔で送り、終了時の送り出しには短いタイムアウトがある。ドキュメントは、短い呼び出しでは送る間隔を短くするよう示している。"
+   },
+   {
+    "id": "b",
+    "text": "アプリケーションの OpenTelemetry のスパンが有効な状態で query() を呼ぶ。SDK が TRACEPARENT を子プロセスに渡し、エージェントの実行がそのスパンの子になる。",
+    "why": "正しい。アプリケーションのスパンが有効なときに query() を呼ぶと、SDK は W3C のトレースコンテキストを子プロセスに自動で渡す。"
+   },
+   {
+    "id": "c",
+    "text": "Agent SDK 自身はテレメトリーを出すので、アプリケーションの側に SDK 用のエクスポーターを別に組み込み、CLI の書き出しは止める。",
+    "why": "SDK は自分ではテレメトリーを出さず、設定を CLI のプロセスに渡すだけである。書き出すのは CLI である。"
+   },
+   {
+    "id": "d",
+    "text": "OTEL_METRICS_INCLUDE_SESSION_ID を偽の値にしてスパンを小さくし、終了の前に送り終えられるようにする。",
+    "why": "この変数は session.id の属性を省くためのものである。送り出しの欠けや、トレースのつながりの問題は解決しない。"
+   }
+  ],
+  "answer": [
+   "a",
+   "b"
+  ],
+  "explanation": "正解は a と b です。Agent SDK のドキュメント(Observability with OpenTelemetry)によると、SDK は Claude Code の CLI を子プロセスとして動かし、テレメトリーを書き出すのは CLI です。CLI はデータをまとめて一定間隔で送り(既定は指標が 60 秒、トレースとログが 5 秒)、終了時の送り出しには短いタイムアウトがあるため、短い呼び出しでは送る間隔を短くします。また、アプリケーションのスパンが有効な状態で query() を呼ぶと、SDK は TRACEPARENT と TRACESTATE を子プロセスに渡し、CLI の claude_code.interaction のスパンがアプリケーションのスパンの子になります。\n\n見分け方: (c) について、SDK は自分ではテレメトリーを出しません。(d) は session.id の属性を省く変数で、欠けやつながりの問題とは関係がありません。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/observability"
+  ],
+  "topics": [
+   "agent-sdk-observability"
+  ]
+ },
+ {
+  "id": "dvp-obs-005",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "キャッシュの指標を見ると、毎回のリクエストで cache_creation_input_tokens が大きく、cache_read_input_tokens は 0 のままである。システムプロンプトの末尾に現在時刻を入れ、cache_control はシステムプロンプトの最後のブロックに付けている。原因と対策として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "キャッシュの最小の長さに達していないため書き込みだけが起きている。システムプロンプトにさらに文章を足して長くする。",
+    "why": "最小の長さに達していなければ、キャッシュは書き込まれない。cache_creation_input_tokens が毎回大きいことは、書き込み自体は起きていることを示す。"
+   },
+   {
+    "id": "b",
+    "text": "ブレークポイントを含むブロックが毎回変わるため、前回の書き込みに当たらない。cache_control を毎回同じ内容の最後のブロックに移し、時刻はその後ろに置く。",
+    "why": "正しい。ドキュメントは、タイムスタンプのような毎回変わる内容があるとプレフィックスのハッシュが変わり、毎回書き込みが起きて読み出しが起きないと述べ、cache_control を毎回同じ最後のブロックに置くよう勧めている。"
+   },
+   {
+    "id": "c",
+    "text": "TTL が 5 分では短すぎるため、1 時間の TTL に変える。TTL が長ければ、時刻の部分が変わっていても、前回の書き込みに当たるようになり、読み出しが増える。",
+    "why": "キャッシュに当たるには、プレフィックスが前回と完全に一致する必要がある。TTL を延ばしても、毎回変わる内容があれば当たらない。"
+   },
+   {
+    "id": "d",
+    "text": "API は 20 ブロックの範囲を遡って同じ内容を探し、自動でキャッシュに書き込むので、ブレークポイントの位置は関係ない。キャッシュの不具合としてサポートに問い合わせる。",
+    "why": "遡って探すのは、以前のリクエストが書き込んだ位置だけで、書き込みはブレークポイントでしか起きない。遡りの仕組みが、変わらない内容を見つけてキャッシュするわけではない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント(Prompt caching)によると、キャッシュは tools、system、messages の順のプレフィックスを、cache_control を付けたブロックまで含めて扱い、当たるにはプレフィックスが完全に一致する必要があります。ブレークポイントの前にタイムスタンプがあるとハッシュが毎回変わり、遡り(20 ブロック)の範囲にも以前の書き込みがないため、毎回新しく書き込むだけで読み出しは起きません。遡りが見つけるのは以前のリクエストが書き込んだ位置だけで、書き込みはブレークポイントでしか起きません。cache_control は、共有したいリクエストの間で同じ内容の最後のブロックに置きます。\n\n見分け方: (a) について、書き込みが起きているので長さの問題ではありません。(c) について、TTL を延ばしても内容が変われば当たりません。(d) は遡りの仕組みを取り違えています。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  ],
+  "topics": [
+   "prompt-caching"
+  ]
+ },
+ {
+  "id": "dvp-obs-006",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "1 日に数十万件のエージェントのセッションのうち、約 2% が利用者の目的を達成できずに終わっている。失敗したトレースを 1 件ずつ読んでも、原因はばらばらに見える。個々のトレースでは見えない系統的な問題を見つける進め方として、最も適切なものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "失敗したトレースを毎日 10 件ずつ無作為に選んで読み続け、担当者の印象で原因の分類を少しずつ増やしていく。",
+    "why": "少数を読むことは失敗の様子をつかむのに役立つが、2% の失敗のうちどの集団に偏りがあるかを量として示すことはできない。"
+   },
+   {
+    "id": "b",
+    "text": "トレースの量が多すぎるので記録をやめ、利用者からの評価(低評価のボタン)だけを失敗の指標にする。",
+    "why": "利用者のフィードバックは少なく、偏りがあり、理由もめったに書かれない。トレースをやめると、原因を調べる手段を失う。"
+   },
+   {
+    "id": "c",
+    "text": "失敗と成功のセッションを、モデルの版、プロンプトの版、使ったツール、テナント、ターン数などの属性で集計して比べ、失敗が偏る集団を見つけてから、その集団のトレースを読む。",
+    "why": "正しい。失敗の集団(コホート)を属性で切り分けて成功の集団と比べれば、個々のトレースでは見えない偏りを量として示せる。その後に該当する集団のトレースを読んで原因を確かめる。"
+   },
+   {
+    "id": "d",
+    "text": "失敗したセッションをすべて最上位のモデルで再実行し、成功した場合は失敗をモデルの能力の問題と結論付ける。",
+    "why": "再実行の結果だけでは、失敗が偏る条件(ツール、データ、版など)は分からない。費用も大きい。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。試験ガイドの「Trace Analysis at Scale」は、サンプリング、集計、失敗のコホート分析で、個々のトレースでは見えない系統的な問題を見つけて量で示すことを求めています。失敗と成功を属性で切り分けて比べる進め方は、公式ドキュメントに手順として書かれたものではなく、一般的なデータ分析の定石です。記事「Demystifying evals for AI agents」は、本番の監視が実際の利用での失敗を捉える一方で、信号に雑音が多いこと、利用者のフィードバックは少なく偏りがあることを挙げ、トレースを読むことの大切さも述べています。\n\n見分け方: (a) は少数を読むだけで、偏りを量で示せません。(b) について、フィードバックは少なく偏りがあり、トレースをやめると原因を調べられません。(d) は、失敗が偏る条件を明らかにしません。",
+  "refs": [
+   "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+  ],
+  "topics": [
+   "agent-evals"
+  ]
+ },
+ {
+  "id": "dvp-obs-007",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のセッションの状態を、Webhook のイベントだけを受けて運用のダッシュボードに表示している。同じイベントが二重に数えられたり、とうに待機中になったセッションが「実行中」のまま残ったりする。ドキュメントに沿った直し方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "event.id で重複を除き、状態はイベントが届いた順ではなく、取得したリソースの状態から決める。取りこぼしに備えて、定期的にリソースを取得して照合する。",
+    "why": "正しい。ドキュメントは、同じイベントが複数回届くので event.id で重複を除くこと、届く順は保証されないので取得したリソースで状態を決めること、Webhook は確実な記録ではないことを述べる。"
+   },
+   {
+    "id": "b",
+    "text": "webhook-timestamp ヘッダーの時刻でイベントを並べ替え、最も新しい時刻のイベントの状態を表示する。",
+    "why": "webhook-timestamp は配信の試行ごとに付け直される時刻で、イベントが起きた時刻ではない。起きた時刻はペイロードの created_at である。"
+   },
+   {
+    "id": "c",
+    "text": "受信に失敗したイベントは、Anthropic が届くまで何度でも再送し続ける。取りこぼしは起きないので、エンドポイントの処理を速くすることだけに集中すればよい。",
+    "why": "配信は最大 3 回まで試行され、最後の試行が失敗するとイベントは捨てられる。失われたことを知らせる信号もない。"
+   },
+   {
+    "id": "d",
+    "text": "エンドポイントの URL を移したときは 3xx でリダイレクトさせ、新しい URL でイベントを受け続ける。",
+    "why": "リダイレクトはたどられず、3xx を返したエンドポイントは最初の試行で自動的に無効にされる。新しい URL のエンドポイントを追加する。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Managed Agents のドキュメント(Webhooks の Delivery behavior)によると、エンドポイントは同じイベントを複数回受け取ることがあり、どの試行でも同じ event.id が届くので、それで重複を除きます。イベントが起きた順に届く保証はなく(session.status_idled が先に届くこともある)、届いた順ではなく取得したリソースから状態を決めるよう述べています。配信は最大 3 回まで試行され、最後の試行が失敗するとイベントは捨てられ、失われたことを示す信号もありません。Webhook は確実な記録ではありません。\n\n見分け方: (b) の webhook-timestamp は試行ごとに付け直される時刻で、起きた時刻はペイロードの created_at です。(c) について、再送は最大 3 回までです。(d) について、3xx を返すとエンドポイントは最初の試行で自動的に無効になります。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/webhooks"
+  ],
+  "topics": [
+   "managed-agents-webhooks"
+  ]
+ }
+]

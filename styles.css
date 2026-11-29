@@ -2,6 +2,7 @@
   --bg: #f6f5f1; --card: #ffffff; --text: #1f1e1c; --muted: #6b6860; --line: #dedbd2;
   --accent: #2f6fde; --ok: #1e8a4c; --ok-bg: #e4f4ea; --ng: #c53a2f; --ng-bg: #fbe7e4; --warn-bg: #fdf3d7;
 }
+:root[data-cert="developer-pro"] { --accent: #1d5a8c; }
 :root[data-cert="architect"] { --accent: #7a4fd6; }
 :root[data-cert="architect-pro"] { --accent: #b3416b; }
 :root[data-cert="associate"] { --accent: #1f7f7a; }
@@ -10,6 +11,7 @@
     --bg: #171614; --card: #23211e; --text: #eeebe4; --muted: #a29e94; --line: #3a3732;
     --accent: #6fa0f5; --ok: #55c483; --ok-bg: #173324; --ng: #f0786c; --ng-bg: #3d1f1c; --warn-bg: #3a3118;
   }
+  :root[data-cert="developer-pro"] { --accent: #7fb6e6; }
   :root[data-cert="architect"] { --accent: #a98bf0; }
   :root[data-cert="architect-pro"] { --accent: #ee8aab; }
   :root[data-cert="associate"] { --accent: #5cc6bf; }
@@ -35,6 +37,7 @@ p { margin: 8px 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
 .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .seg button { border: 0; background: var(--card); color: var(--text); font: inherit; padding: 12px 8px; cursor: pointer; }
+.seg button:last-child:nth-child(odd) { grid-column: span 2; }
 .seg button small { display: block; color: var(--muted); font-size: 12px; }
 .seg button.on { background: var(--accent); color: #fff; font-weight: 700; }
 .seg button.on small { color: #fff; opacity: .85; }

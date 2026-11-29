@@ -163,3 +163,12 @@
 
 - 記事(`www.anthropic.com/research/*`)や MCP のページから抜き出した本文は、単語の間に空白が 2 つ以上入ることがある。照合の正規表現では、語の間を `\s+` でつなぐ。
 - `server_tools` のような短いキーは、Claude のドキュメントと MCP の仕様の両方のページに一致する。`2026_07_28_server_tools` のように長くする。
+
+## CCDV-P の作問で見つかったもの(2026-11-29)
+
+- 資格 ID が別の資格 ID を含むと(`developer` と `developer-pro`、`architect` と `architect-pro`)、`length-bias.mjs` などの `path.includes(cert)` が両方に一致していた。`startsWith(`questions/${cert}/`)` に直した。それまでの CCAR-F の長さの集計には CCAR-P の問題が混ざっていた(直した後の CCAR-F は 1 位 22%)。
+- architect-pro の `rate-limits` トピックの points に「Message Batches API は(ランプ制限の)対象」とあるが、Rate limits のページは「isn’t subject to ramp limits」。developer-pro に流用した版では「対象外」に直した。architect-pro の版は未修正。
+- 書いた直後の CCDV-P は、単一選択の 89% で正解が最長だった。解説の根拠を正解の文に書き込みがちなので、誤答にも条件や理由を足して長さをそろえる。
+- Rate limits のページには「OTPM は max_tokens に影響されない」とあるが、「ITPM が max_tokens から見積もられる」という記述はない。誤答の why で出典にない仕組みを書かない。
+- 本文の「256 MB」の間はノーブレークスペースで、正規表現の空白に一致しない。`\s` か `.` でつなぐ。
+- Claude Approvals の `mode: observe` は、AI のレビューを「シャドーモード」で入れる手段として使える(試験ガイドの Verification and AI Code Review Operations)。observe でもレビューと分類器は課金される。
