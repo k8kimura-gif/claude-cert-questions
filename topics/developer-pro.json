@@ -207,7 +207,8 @@
    "1 時間の TTL は cache_control に ttl: \"1h\" を書く。5 分より間隔が空くが 1 時間以内に再利用するプロンプトに向く。5 分より頻繁に使うプロンプトは、追加料金なしで更新され続ける 5 分のままにする。レイテンシは 5 分と 1 時間で同じ",
    "1 つのリクエストで 1 時間と 5 分の cache_control を併用できるが、長い TTL のエントリを短いものより前に置く",
    "毎回変わる内容(時刻など)を含むブロックにブレークポイントを置くと、毎回書き込みの料金がかかるだけで読み出しは起きない。読み出しのさかのぼりは以前の書き込みを探すだけで、安定した内容を見つけてキャッシュはしない。自動キャッシュも最後のキャッシュ可能なブロックに置くので同じ問題が起き、静的な部分の末尾に明示のブレークポイントを置く",
-   "Message Batches API と併用でき割引は重なるが、バッチ内のキャッシュの命中はベストエフォート。max_tokens: 0 による事前の温め(pre-warming)はバッチ内では使えない"
+   "Message Batches API と併用でき割引は重なるが、バッチ内のキャッシュの命中はベストエフォート。max_tokens: 0 による事前の温め(pre-warming)はバッチ内では使えない",
+   "キャッシュの書き込みはブレークポイントでだけ起き、読み出しはブレークポイントから前の書き込みを探して最大 20 の位置まで遡る(連続する tool_use や tool_result のブロックはそれぞれ 1 つの位置)。伸びる会話で前の書き込みから 20 以上離れると当たらないので、最初から手前に 2 つ目のブレークポイントを置いて書き込みを貯めておく"
   ],
   "sources": [
    {
@@ -215,7 +216,7 @@
     "title": "Prompt caching"
    }
   ],
-  "checked": "2026-11-23"
+  "checked": "2026-11-29"
  },
  {
   "id": "tool-search",
@@ -1841,6 +1842,326 @@
    {
     "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
     "title": "Model deprecations"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "structured-outputs",
+  "title": "構造化出力(JSON outputs と strict tool use)",
+  "summary": "構造化出力は、制約付きデコードによって、Claude の出力を指定したスキーマに従わせる機能です。2 つの機能があります。JSON outputs は、リクエストの output_config.format に type: \"json_schema\" とスキーマを指定し、Claude の応答(何を言うか)をスキーマに合う JSON にします。strict tool use は、ツール定義に strict: true を付け、ツールの名前と入力(関数をどう呼ぶか)をスキーマで検証します。両者は別の問題を解くもので、別々にも同じリクエストでも使えます。JSON の構文エラーがなく、型と必須フィールドが保証され、スキーマ違反のための再試行が要らなくなると説明されています。構造化出力を使わず、プロンプトだけに頼ると、不正な JSON、必須フィールドの欠落、型の不一致が起こりえます。ただし、拒否したときと max_tokens で打ち切られたときは、出力がスキーマに合わないことがあります。",
+  "points": [
+   "例外: 拒否(stop_reason が \"refusal\")のときは、拒否の文がスキーマより優先される。HTTP 200 が返り、生成したトークンは課金される",
+   "例外: max_tokens で打ち切られた(stop_reason が \"max_tokens\")ときは、出力が不完全でスキーマに合わないことがある。max_tokens を上げて再試行する",
+   "enum と const の文字列の大文字・小文字は保証されない。比較は大文字・小文字を区別せずに行う",
+   "Citations とは併用できず、引用を有効にした文書と output_config.format を同時に指定すると 400 エラー。メッセージの事前入力(prefill)とも併用できない",
+   "バッチ処理、トークンのカウント、ストリーミングとは併用できる",
+   "文法の制約は Claude の直接の出力だけにかかり、ツールの呼び出しや thinking には及ばない",
+   "SDK のヘルパー(Python の client.messages.parse() など)は、型からスキーマを作り、応答を検証して解析済みの値を返す",
+   "データの扱い(ZDR の対象): プロンプトと Claude の出力は保存されず、キャッシュされるのは JSON スキーマだけで、最後の使用から最大 24 時間。strict tool use も同じ文法のパイプラインを使う。スキーマはメッセージとは別にキャッシュされるので、HIPAA の対象でもスキーマに PHI を入れない",
+   "構造化出力はコンパイルした文法を使う。特定のスキーマの初回は文法のコンパイルで遅延が出るが、コンパイルした文法は最後の使用から 24 時間キャッシュされる。JSON のスキーマの構造(JSON outputs と tool use を併用するときはツールの集合)を変えるとキャッシュは無効になり、name や description だけの変更では無効にならない。output_config.format を変えると、その会話のプロンプトキャッシュも無効になる",
+   "複雑さの上限: strict のツールは 1 リクエストで 20 個、省略可能な引数は合計 24 個、union 型(anyOf や型の配列)の引数は合計 16 個。上限の内側でも合計の複雑さが大きいと 400 の「Schema is too complex for compilation」になり、コンパイルには 180 秒の打ち切りがある。対処はまず重要なツールだけを strict にし、次に省略可能な引数を減らす、入れ子を浅くする、リクエストを分ける"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "title": "Structured outputs"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "title": "Strict tool use"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+    "title": "Citations"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/api/errors",
+    "title": "Claude API errors"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "streaming",
+  "title": "ストリーミング(server-sent events)",
+  "summary": "Messages API のリクエストで \"stream\": true を指定すると、応答が server-sent events(SSE)で少しずつ届きます。イベントの流れは、content が空の Message を運ぶ message_start、コンテンツブロックごとの content_block_start、任意の数の content_block_delta、content_block_stop、最終的な Message の最上位の変更を知らせる 1 つ以上の message_delta、最後の message_stop です。途中には任意の数の ping イベントが入りえます。差分の種類は、テキストの text_delta、ツールの入力の input_json_delta、思考の thinking_delta などです。個々のイベントを処理する必要がなければ、SDK の .stream() と最終メッセージのヘルパー(Python の get_final_message()、TypeScript の finalMessage() など)で、非ストリーミングと同じ完成した Message を受け取れます。max_tokens の大きいリクエストでは、SDK は HTTP のタイムアウトを避けるためにストリーミングを求めます。",
+  "points": [
+   "stop_reason は message_start では null で、message_delta で届く。message_delta の usage のトークン数は累積値",
+   "input_json_delta は部分的な JSON の文字列。断片を連結し、content_block_stop を受け取ってからパースする。最終的な tool_use.input は常にオブジェクト",
+   "API が 200 を返した後でも、ストリームの中でエラーイベントが届くことがある(例: 非ストリーミングなら 529 にあたる overloaded_error)",
+   "新しいイベントの種類が追加されうるので、未知のイベントを扱えるようにする",
+   "中断したときは受信済みの内容を保存し、続きを求めるリクエストで再開できる。Claude 4.5 以前は部分的な応答を assistant メッセージに、4.6 以降は user メッセージに入れて続きを指示する。tool_use と thinking のブロックは部分的には復旧できない",
+   "Python SDK は、非ストリーミングのリクエストがおよそ 10 分を超えると見込まれると ValueError を出す"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+    "title": "Streaming messages"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/api/errors",
+    "title": "Claude API errors"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python",
+    "title": "Python SDK"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "mcp-connector",
+  "title": "MCP コネクタ(Messages API からリモートの MCP サーバーを使う)",
+  "summary": "MCP コネクタは、別の MCP クライアントを用意せずに、Messages API から直接リモートの MCP サーバーに接続する機能です(ベータ)。2 つの部品を使います。mcp_servers 配列には、サーバーの接続情報(type: \"url\"、https:// で始まる url、一意の name、必要なら OAuth の authorization_token)を書きます。tools 配列には、type: \"mcp_toolset\" のツールセットを置き、mcp_server_name でサーバーを指定して、どのツールを有効にするかを設定します。すべてを有効にする、許可リストで一部だけ有効にする、拒否リストで一部を無効にする、ツールごとに設定を変える、といった構成ができます。Claude が MCP のツールを使うと、応答に mcp_tool_use と mcp_tool_result のブロックが入ります。1 回のリクエストで複数のサーバーに接続できます。",
+  "points": [
+   "ベータ用のヘッダー mcp-client-2026-09-15 または mcp-client-2025-11-20 が必要。mcp-client-2025-04-04 は非推奨",
+   "対応するのは MCP 仕様のうちツールの呼び出しだけ",
+   "サーバーは HTTP で公開されている必要がある(Streamable HTTP と SSE に対応)。ローカルの STDIO サーバーには直接接続できない",
+   "mcp_servers の各サーバーは、tools の MCPToolset のちょうど 1 つから参照される必要がある",
+   "defer_loading: true にしたツールは、最初は説明が送られず、ツール検索と組み合わせて使う",
+   "Claude は、接続したサービスに関する一般的な知識の質問では MCP のツールを呼ばない",
+   "ツールの設定は configs のツールごとの設定、default_config、システムの既定(enabled: true)の順に優先される。許可リストは default_config を enabled: false にして、使わせるツールだけを configs で有効にする",
+   "拒否リスト(既定で有効にして一部を無効にする)は、読み取り専用のアシスタントを作るときや、状態を変える前に人の確認を入れたいときに勧められている。1 つの MCP サーバーを参照できる MCPToolset は 1 つだけ。configs にサーバーにないツール名を書いても、警告が記録されるだけでエラーにはならない"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+    "title": "MCP connector"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "fine-grained-tool-streaming",
+  "title": "Fine-grained tool streaming(ツール入力の細かいストリーミング)",
+  "summary": "Fine-grained tool streaming は、Claude が生成するツールの入力を、サーバー側でバッファや JSON の検証をせずにクライアントへ送る機能です。文書やコードのような大きなパラメータの最初の断片が届くまでの時間が短くなり、断片は通常のツール使用と同じストリーミングのイベント(input_json_delta の partial_json)で届きます。有効にするには、必要なユーザー定義のツールごとに eager_input_streaming を true にし、リクエストのストリーミングを有効にします。省略すると標準のストリーミングになり、API は各パラメータの値をバッファして検証してから送るので、大きなパラメータは生成を終えるまで何も届きません。検証されない断片が届くため、連結した入力は不完全または不正な JSON になりえます。",
+  "points": [
+   "有効化はツールごとの eager_input_streaming: true とストリーミングの有効化。省略すると標準(バッファあり)のストリーミング",
+   "以前の fine-grained-tool-streaming-2025-05-14 ベータヘッダーはツールごとの設定に置き換えられた。明示的な false はヘッダーがあってもバッファを保つ",
+   "このヘッダーは computer use や browser use のツールセットと同時に送れず、API はリクエストを拒否する",
+   "content_block_start の input: {} は場所を示すだけで、partial_json の断片を連結し、ブロックが閉じたら解析する",
+   "解析は失敗に備えて行う。max_tokens で止まるとパラメータが途中で切れることもあるので stop_reason を確かめる",
+   "不正な入力は INVALID_JSON をキーにした JSON 文字列を content にし、is_error: true の tool_result で Claude に返す。ラッパーは文字列の連結ではなく JSON ライブラリで作る",
+   "対応モデルはページの一覧(Claude Opus 5.5、Sonnet 5.5、Haiku 5.5 など)のとおり。ゼロデータ保持(Covered Models を除く)と HIPAA readiness の対象"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming",
+    "title": "Fine-grained tool streaming"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "mcp-2026-07-28-changes",
+  "title": "MCP 仕様 2026-07-28 版の主な変更(ステートレス化・MRTR・非推奨の機能)",
+  "summary": "MCP 仕様の 2026-07-28 版は、前の版(2025-11-25)から大きく変わりました。Key Changes によると、Streamable HTTP からプロトコルのレベルのセッションと Mcp-Session-Id ヘッダーが削除され、initialize / notifications/initialized のハンドシェイクもなくなり、MCP はステートレスになりました。各要求は _meta にプロトコルのバージョンとクライアントの機能を載せ、サーバーは server/discover を実装しなければなりません。呼び出しをまたぐ状態が要るサーバーは、サーバーが発行するハンドルを通常のツールの引数として受け取ります。サーバーから利用者への問い合わせ(sampling/createMessage、elicitation/create など)は、Multi Round-Trip Requests(MRTR)の形に置き換わりました。また、Roots、Sampling、Logging が非推奨になりました。",
+  "points": [
+   "HTTP GET のエンドポイントと resources/subscribe / unsubscribe は subscriptions/listen に置き換えられた。クライアントは toolsListChanged、promptsListChanged、resourcesListChanged、resourceSubscriptions の種類を選んで購読し、指定したリソースの更新は notifications/resources/updated で届く",
+   "ping、logging/setLevel、notifications/roots/list_changed は削除。ログの詳細度は要求ごとに _meta の io.modelcontextprotocol/logLevel で指定し、これを含まない要求に notifications/message を送ってはならない",
+   "MRTR: サーバーは InputRequiredResult(resultType: \"input_required\")の inputRequests で追加の情報を求め、クライアントは inputResponses を付けて元の要求を再試行する。すべての結果が resultType を持つ",
+   "SSE のストリームの再開と再送(Last-Event-ID)は削除。ストリームが切れた要求は、新しい要求 ID で出し直す",
+   "Streamable HTTP の POST に Mcp-Method と Mcp-Name のヘッダーが必須になった。_meta の traceparent、tracestate、baggage は OpenTelemetry のトレースコンテキストの伝播のために予約された",
+   "非推奨(新しい実装は採用しない): Roots、Sampling、Logging。移行先は、Roots がツールの引数、リソースの URI、サーバーの設定、Sampling が LLM プロバイダーの API との直接の統合、Logging が stderr(stdio)か OpenTelemetry",
+   "URL モードの elicitation の notifications/elicitation/complete と elicitationId は削除。クライアントは元の要求を再試行して結果を知り、サーバーは requestState に自分の識別子を入れて対応付ける",
+   "非推奨の機能は、少なくとも 12 か月の期間を経てから削除の対象になる"
+  ],
+  "sources": [
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+    "title": "Key Changes"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic",
+    "title": "Overview"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+    "title": "Streamable HTTP"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/resources",
+    "title": "Resources"
+   },
+   {
+    "url": "https://modelcontextprotocol.io/specification/2026-07-28/client/sampling",
+    "title": "Sampling"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "files-api",
+  "title": "Files API(ファイルのアップロードと参照)",
+  "summary": "Files API は、ファイルを一度アップロードして一意の file_id を受け取り、以後の Messages API のリクエストでは中身を送り直さずに file_id で参照する仕組みです。メッセージでの参照のしかたはファイルの種類で決まり、PDF(application/pdf)とプレーンテキスト(text/plain)は document ブロック、画像(JPEG、PNG、GIF、WebP)は image ブロックの source に file_id を指定し、コード実行ツールに渡すデータなどは container_upload ブロックを使います。種類とブロックが合わない(画像を document ブロックに入れるなど)と 400 エラーになります。ファイルの一覧、メタデータの取得、削除もでき、スキルやコード実行ツールが作ったファイルはダウンロードできます。Files API はベータを終え、ベータヘッダーは不要になりました。ファイルはエンドユーザーや会話ではなくワークスペースの単位で共有され、そのワークスペースにアクセスできる API キーなら、どのファイルにもアクセスできます。",
+  "points": [
+   "ファイルはエンドユーザーや会話ではなくワークスペースの単位で、そのワークスペースにアクセスできる API キーならどのファイルにもアクセスできる。マルチテナントならテナントごとにワークスペースを作る(ワークスペースがファイルの分離の境界。既定で組織あたり最大 1,000)",
+   "エンドユーザーなど信頼できない相手から file_id を受け取らない",
+   "ファイル 1 つの上限は 500 MB、組織あたりの保存容量は 1 TB。アップロード、一覧、削除などの操作は無料で、メッセージで使ったファイルの内容は入力トークンとして課金される",
+   "自分でアップロードしたファイルはダウンロードできない。ダウンロードできるのはスキルやコード実行ツールが作ったファイルだけ",
+   "アップロード後のファイルは変更や名前の変更ができない。expires_in_seconds(3,600〜7,776,000 秒の整数)で自動の期限を付けられ、期限はアップロード時に一度だけ設定でき、後から変えられない",
+   "期限が来たファイルは、内容のダウンロードが 404 になり、参照する Messages のリクエストは推論の前に失敗する。メタデータは最大 30 日間読める(DELETE で即時に消せる)",
+   ".docx や .xlsx は document ブロックに対応しないので、テキストに変換するなどして渡す",
+   "使えるのは Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Microsoft Foundry (hosted on Anthropic)"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/files",
+    "title": "Files API"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "web-search-tool",
+  "title": "Web 検索ツール",
+  "summary": "Web 検索ツールは、Claude に最新の Web の内容へのアクセスを与えるサーバーツールで、知識の期限より後の情報にも答えられるようにします。Messages API では、リクエストの tools に web_search ツールを加え、max_uses、ドメインの一覧、user_location などの設定もそのツールに書きます。Claude はプロンプトに応じて検索するかどうかを決め、API が検索を実行して結果を Claude に渡します。これは 1 回のリクエストの中で何度も繰り返されることがあり、ターンの最後に Claude は出典を付けた最終的な回答を返します。Web 検索では引用(citations)が常に有効で、各引用には出典の url、title、引用した文言(最大 150 文字)などが入ります。Claude API のほか、Claude Platform on AWS などでも使えます。",
+  "points": [
+   "max_uses で 1 ターンの検索回数の上限を決められる。失敗した検索も数えられ、超えると web_search_tool_result が max_uses_exceeded のエラーになる",
+   "1 ターンは複数のリクエストにまたがることがある(pause_turn の後の再開や、最後のメッセージが tool_result だけのリクエスト)。同じターンの以前のリクエストの検索も max_uses に数えられる(dynamic filtering でコード実行から行ったものを除く)",
+   "allowed_domains か blocked_domains で検索先を絞れる。両方を指定すると 400 エラー。ドメインはスキームを付けずに書き、web search では example.com/blog のようにパスも指定できる。ワイルドカードはドメインの部分には使えない",
+   "リクエストの allowed_domains は、Claude Console の組織の許可一覧の部分集合でなければならない",
+   "Claude API での料金は 1,000 回の検索あたり 10 ドルに、検索結果などのトークンの通常料金が加わる",
+   "組織の管理者は Console で Web 検索を無効にしたり、検索できるドメインを制限したりできる",
+   "ユーザーに API の出力をそのまま表示するときは、元の出典への引用を含める必要がある"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+    "title": "Web search tool"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools",
+    "title": "Server tools"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "web-fetch-tool",
+  "title": "Web fetch ツールと持ち出しの対策",
+  "summary": "Web fetch ツールは、指定した URL の内容を取得して Claude のコンテキストに加えるサーバーツールです。ドキュメント(Web fetch tool)は、信頼できない入力と機密データを同時に扱う環境でこのツールを有効にすると、データの持ち出しのリスクがあると警告しています。リスクを抑えるため、Claude は自分の出力にだけ現れた URL は取得できず、会話にすでに現れた URL(user メッセージ、クライアントツールの結果、以前の web search や web fetch の結果)だけを取得できます。システムプロンプトにだけある URL も取得できず、取得させるには user メッセージにも含めます。ただし既定では、クライアントツールの結果も取得元として認められます。Claude が書いたコードを実行するツールは、Claude がコードに入れた URL をそのまま出力しうるので注意が要ります。",
+  "points": [
+   "url_sources で 3 つの取得元をそれぞれ止めたり、ツールの結果を特定のツールに限ったりできる。キーの既定は {\"type\": \"all\"}。client_tool_results の type は all、none、only、except",
+   "Claude が書いたコードを実行するツールは、client_tool_results の except でその名前を挙げると、その結果を取得元から外せる",
+   "持ち出しの対策として、max_uses で回数を抑える、allowed_domains で既知の安全なドメインに限る、url_sources でクライアントツールの結果を取得元から外す、が挙げられている",
+   "max_uses は 1 ターンの取得回数の上限で、失敗した取得も数える。既定の上限はない。超えると max_uses_exceeded のエラー",
+   "会話に現れていない URL(または url_sources で除いた取得元にだけある URL)は url_not_in_prior_context、ドメインの絞り込みなどで止められた URL は url_not_allowed のエラーになる",
+   "認証情報(API キーやパスワード)を含むように見える URL は、その認証情報がシステムプロンプトか user メッセージの本文にない限り取得しない",
+   "ドメインの絞り込みはドメインだけで照合し、パスを含む指定は web fetch の URL に一致しない"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool",
+    "title": "Web fetch tool"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools",
+    "title": "Server tools"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "api-versioning",
+  "title": "API バージョン(anthropic-version)とパラメータの廃止",
+  "summary": "Claude API に HTTP で直接リクエストを送るときは anthropic-version ヘッダーが必要で、クライアント SDK は自動で設定します。API versions のページによると、Anthropic はどの API バージョンについても、既存の入力パラメータと出力パラメータを保ちます。一方で、任意の入力の追加、出力への値の追加、特定のエラーの種類が返る条件の変更、列挙型の出力値への新しい値の追加(ストリーミングのイベントの種類など)は行うことがあります。ドキュメントどおりに使っていれば通常は利用が壊れることはないとし、可能な限り最新の API バージョンを使うよう勧めています。最新のバージョンは 2026-10-21 で、Messages API の temperature、top_p、top_k が削除され、送るとどのモデルでも 400 エラーになります。Model deprecations のページは、新しいモデルが非推奨のパラメータを拒否することも、新しい API バージョンがすべてのモデルでパラメータを削除することもあると説明しています。",
+  "points": [
+   "temperature、top_p、top_k は、2026-10-21 より前のバージョンでも、Claude 4.7 以降のモデルで既定以外の値を指定すると 400 エラー。推奨される代替は、パラメータを省いてプロンプトで挙動を導くこと",
+   "2026-10-21 では、assistant メッセージに直接 document ブロックを置くリクエストと、user メッセージで citations が空でない text ブロックを送るリクエストも 400 エラーになる",
+   "2026-10-21 では Admin API のフィールドも変わった(API キーの workspace_id は scope.workspace_id に、など)",
+   "Amazon Bedrock では、2026-10-21 は Claude 4.7 以降のモデルで使える。それより前のモデルでは今のバージョンを使い続ける",
+   "2023-06-01 では、ストリーミングの SSE の形式が変わった(増分で送る、すべて名前付きのイベントにする)",
+   "SDK を使うと、リクエストはその SDK のメジャーバージョンが出た時点の API バージョンを使う。2026-10-21 を送る新しいメジャーバージョンの SDK と CLI は、API キーを X-Api-Key ではなく Authorization: Bearer で送るので、X-Api-Key を読むプロキシやゲートウェイは直す必要がある(Claude API はどちらのヘッダーも受け付ける)"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/api/versioning",
+    "title": "API versions"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "title": "Model deprecations"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+    "title": "Migrating to API version 2026-10-21"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "beta-headers",
+  "title": "beta 機能と anthropic-beta ヘッダー",
+  "summary": "Beta headers のページによると、beta の機能は anthropic-beta ヘッダーで有効にし、SDK では betas パラメータで渡します。beta の機能は実験的で、通知のうえでの破壊的な変更、非推奨や削除、レート制限や料金の違い、すべての地域で使えるとは限らない、といった可能性があります。beta 名は通常 feature-name-YYYY-MM-DD の形で、日付は beta のリリース日を表します。名前は各機能のドキュメントに書かれたとおりの正確なものを使います。無効な beta 名や、組織が利用できない beta を送ると 400 エラー(invalid_request_error)になります。beta の機能の更新はリリースノートで確認し、本番の問題はサポートに相談するよう案内されています。",
+  "points": [
+   "複数の beta は、1 つのヘッダーにカンマ区切りで入れるか、ヘッダーを複数回送る。Claude Models on Google Cloud (Google managed) は 1 つの anthropic-beta ヘッダーしか読まないので、1 つにまとめる",
+   "beta 名はプラットフォームによらず同じだが、すべてのプラットフォームがすべての beta を受け付けるわけではない",
+   "Amazon Bedrock の InvokeModel API はヘッダーではなく本文の anthropic_beta 配列から beta 名を読む。bedrock-mantle のエンドポイントはヘッダーで受け取る",
+   "エンドポイント固有のヘッダーがある。/v1/agents、/v1/sessions、/v1/environments には managed-agents-2026-04-01 が必要。SDK の client.beta はこれらを自動で付ける",
+   "Usage and Cost Analytics API も beta で、すべてのリクエストに anthropic-beta: analytics-usage-cost-2026-08-24 が要る"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/api/beta-headers",
+    "title": "Beta headers"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api",
+    "title": "Usage and Cost Analytics API"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "server-tools",
+  "title": "サーバーツールの扱い(pause_turn・クライアントツールとの混在・ドメインの絞り込み)",
+  "summary": "サーバーツールは、Web 検索や Web fetch のように Anthropic が実行するツールで、応答には server_tool_use ブロックと結果ブロックが入ります。Server tools のドキュメントによると、サーバー側のループが反復の上限(既定で 1 リクエストあたり 10 回)に達すると stop_reason が pause_turn になり、応答の content を変えずに assistant メッセージとして加え、同じ tools で、user メッセージを付けずに送り直して続けます。Claude がサーバーツールとクライアントツールを同じ並列呼び出しで使うと、API はサーバーツールを実行せずに stop_reason: \"tool_use\" で返します。このとき、結果ブロックのない server_tool_use ブロックが、まだ実行されていない呼び出しで、ほかに目印はありません。",
+  "points": [
+   "混在したときの続け方: 応答をそのまま assistant メッセージとして加え、クライアントの tool_use ごとの tool_result だけを入れた user メッセージを、同じ tools 配列で送る。待っているサーバーツールには tool_result を返さない。API が待っていたサーバーツールを実行して続ける",
+   "待っているサーバーツールを tools から外すと、but no `web_search` tool was provided を含む 400 invalid_request_error になる。tool_result の後にテキストなどを置くと、サーバーツールが待っているのにターンが終わるので 400 になる",
+   "アプリケーションが実行するツールで止まったときの stop_reason は必ず tool_use で、pause_turn にはならない",
+   "サーバーツールのエラーには is_error を返さない。API が結果ブロックの中でエラーを返す",
+   "ドメインの絞り込み: allowed_domains か blocked_domains のどちらか一方(同じリクエストで併用できない)。スキームは付けない。サブドメインは自動で含まれる",
+   "web search ではパス(example.com/blog)も指定できるが、web fetch はドメインだけで照合し、パスを含む指定は一致しない。ワイルドカードはドメインの部分には使えず、パスの部分だけで使える。不正な形式は 400",
+   "リクエストの allowed_domains は、Claude Console の組織の許可一覧の部分集合でなければならない(外れると検証エラー)"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools",
+    "title": "Server tools"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+    "title": "Stop reasons and fallback"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+    "title": "Handle tool calls"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "strict-tool-use",
+  "title": "strict tool use(スキーマに厳密に従う入力)",
+  "summary": "ツール定義に strict: true を指定すると、モデルのトークン生成をスキーマに合う出力だけに制約する仕組み(文法で制約したサンプリング)によって、Claude のツール入力が JSON Schema に必ず合うようになります。strict がないと、Claude が \"2\" のような型の違う値を返したり、必須のフィールドを省いたりして、関数が実行時エラーになることがあります。strict: true は、ツール定義の最上位に name、description、input_schema と並べて指定します。tool_use ブロックの input は input_schema に厳密に従い、name も必ず有効なものになります。対応するスキーマは JSON 出力(output_config.format)と共通の JSON Schema のサブセットで、オブジェクトでは additionalProperties を false にする必要があります。",
+  "points": [
+   "保証されるのは「入力の形」。ツールを呼ぶかどうかは別の話で、呼び出しの強制は tool_choice の役割",
+   "数値の範囲(minimum、maximum)や文字列の長さ(minLength、maxLength)などの制約、再帰的なスキーマ、oneOf などは使えない。使うと 400 エラーになる",
+   "SDK の補助機能は、使えない制約をスキーマから外して説明文に移し、additionalProperties: false を付けて送る",
+   "スキーマは最大 24 時間キャッシュされる。HIPAA の対象だが、スキーマの定義に保護対象の健康情報(PHI)を入れてはいけない",
+   "すべてのモデルで使える"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "title": "Strict tool use"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "title": "Structured outputs"
    }
   ],
   "checked": "2026-11-29"

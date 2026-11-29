@@ -318,5 +318,250 @@
   "topics": [
    "agent-evals"
   ]
+ },
+ {
+  "id": "dvp-dbg-009",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code のサブエージェント auditor のフロントマターに disallowed_tools: Write, Edit と書いたが、auditor がファイルを編集してしまった。起動時にエラーや警告は出ていない。ドキュメントに照らして、最初に確かめるべき原因はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "フィールド名が disallowedTools ではなく disallowed_tools になっている。複数語のフィールド名は camelCase で表と完全に一致する必要があり、Claude Code は知らないフィールドをエラーなしで無視する。",
+    "why": "ドキュメントのとおり。知らないフィールドはエラーを出さずに無視されるので、綴りの誤りは症状からは分かりにくい。"
+   },
+   {
+    "id": "b",
+    "text": "disallowedTools は tools と同時に指定しないと効かない。tools を省いた定義では disallowedTools の指定は読まれず、サブエージェントはメインの会話のツールをすべて引き継ぐので、Write と Edit も使えてしまう。",
+    "why": "ドキュメントには、disallowedTools を単独で使い、Write と Edit を除いてツールを引き継ぐ例がある。"
+   },
+   {
+    "id": "c",
+    "text": "Write と Edit はサブエージェントから外せない組み込みのツールなので、どの書き方でも外れない。編集を防ぐには、サブエージェントを使わずメインの会話で作業する。",
+    "why": "ドキュメントの例では、disallowedTools: Write, Edit でファイルの書き込みを外している。"
+   },
+   {
+    "id": "d",
+    "text": "フロントマターの変更は Claude Code を再インストールするまで反映されない。定義を直した後は、Claude Code を入れ直してからサブエージェントを起動する。",
+    "why": "再インストールが必要という記述はない。まず確かめるべきは、フィールド名が表と一致しているかである。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のサブエージェントのドキュメントによると、maxTurns や disallowedTools のような複数語のフィールド名は camelCase で、表と完全に一致する必要があります。Claude Code は知らないフィールドをエラーなしで無視するので、disallowed_tools と書くと指定がなかったことになり、auditor は Write と Edit を含むツールを引き継ぎます。\n\n見分け方: disallowedTools は単独で使えます (b)。Write と Edit は disallowedTools で外せます (c)。再インストールが要るという記述はありません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/sub-agents"
+  ],
+  "topics": [
+   "claude-code-subagents"
+  ]
+ },
+ {
+  "id": "dvp-dbg-010",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Python の SDK を API バージョン 2026-10-21 を使う新しいメジャーバージョンに上げた直後から、2 種類の障害が出た。1 つは temperature を 1.0 で送っているリクエストの 400 エラー、もう 1 つは社内の API ゲートウェイでの認証の失敗である。移行ガイドに照らした原因として正しいものはどれか。2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "2026-10-21 では temperature、top_p、top_k が削除され、どれかを送ると、既定の値であっても 400 エラーになる。",
+    "why": "移行ガイドのとおり。既定の値でも 400 になるので、パラメータそのものを外す。"
+   },
+   {
+    "id": "b",
+    "text": "2026-10-21 では temperature の範囲が 0.0〜0.5 に狭まったので、1.0 が範囲外として 400 になる。値を 0.5 以下に下げれば通る。",
+    "why": "移行ガイドによると、範囲が狭まったのではなく、パラメータが削除された。どの値でも 400 になる。"
+   },
+   {
+    "id": "c",
+    "text": "新しい SDK は API キーを X-Api-Key ではなく Authorization: Bearer で送るので、X-Api-Key を読むゲートウェイがキーを見つけられない。",
+    "why": "移行ガイドのとおり。ゲートウェイを Authorization を読むよう直すか、X-Api-Key で送るよう SDK を設定する。"
+   },
+   {
+    "id": "d",
+    "text": "2026-10-21 の Claude API は X-Api-Key ヘッダーを受け付けなくなったので、ゲートウェイが X-Api-Key でキーを付け直すと Claude API が拒否する。",
+    "why": "移行ガイドによると、Claude API はどちらのヘッダーのキーも受け付ける。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。API バージョン 2026-10-21 への移行ガイドによると、SDK の新しいメジャーバージョンは anthropic-version: 2026-10-21 を送ります。このバージョンでは temperature、top_p、top_k が削除され、どれかを送ると既定の値でも 400 エラーになります。また、新しい SDK と CLI は API キーを X-Api-Key ではなく Authorization: Bearer で送るので、X-Api-Key を読むプロキシやゲートウェイは Authorization を読むよう直す必要があります。\n\n見分け方: 範囲が狭まったのではなく、パラメータが削除されました (b)。Claude API はどちらのヘッダーのキーも受け付けます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+   "https://platform.claude.com/docs/en/api/versioning"
+  ],
+  "topics": [
+   "api-versioning"
+  ]
+ },
+ {
+  "id": "dvp-dbg-011",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のエージェントに新しいツールを 1 つ足すため、エージェントの更新のリクエストの tools にそのツールだけを入れて送った。その後に作ったセッションでは、以前からあったツールが使えなくなっていた。エージェントの ID を文字列で渡して作った古いセッションのうち、更新より前に作ったものは影響を受けていない。原因として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "更新で省いたフィールドは保たれるが、tools のような配列のフィールドは送った配列で丸ごと置き換わる。新しい版の tools は新しいツール 1 つだけになり、ID の文字列で作った新しいセッションはその最新の版を使った。",
+    "why": "ドキュメントの更新の規則のとおり。配列は丸ごと置き換わり、ID の文字列で作るセッションは最新の版を使う。"
+   },
+   {
+    "id": "b",
+    "text": "更新のリクエストで version を省いたので、エージェントのすべての設定が既定値に戻った。現在の版の番号を version に付けて更新し直せば、送ったツールは既存のツールの一覧に足される形で反映される。版の番号が要点である。",
+    "why": "version を省いた更新は、現在の版にかかわらず無条件に適用される。省いたフィールドは保たれ、既定値には戻らない。"
+   },
+   {
+    "id": "c",
+    "text": "新しいツールの名前が既存のツールと衝突したので、API が既存のツールを無効にした。名前を変えて更新し直せば、既存のツールも使えるようになる。",
+    "why": "名前の衝突で既存のツールが無効になるという記述はない。原因は配列の置き換えである。"
+   },
+   {
+    "id": "d",
+    "text": "更新したエージェントは自動でアーカイブされ、新しいセッションでは一部のツールしか読み込まれなくなる。アーカイブを解除すれば元に戻る。",
+    "why": "更新でエージェントがアーカイブされることはない。アーカイブは別の操作で、エージェントを読み取り専用にする。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Managed Agents のエージェントの更新の規則によると、更新で省いたフィールドは保たれますが、tools、mcp_servers、skills のような配列のフィールドは送った配列で丸ごと置き換わります。設定が変わる更新では新しい版ができ、エージェントの ID を文字列で渡して作るセッションは最新の版を使います。そのため、更新の後に作ったセッションだけが、新しいツール 1 つの版で動きました。\n\n見分け方: version を省いた更新は無条件に適用されるだけで、既定値には戻りません (b)。名前の衝突という記述はありません (c)。更新でアーカイブされることはありません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/agent-setup",
+   "https://platform.claude.com/docs/en/managed-agents/sessions"
+  ],
+  "topics": [
+   "managed-agents-sessions"
+  ]
+ },
+ {
+  "id": "dvp-dbg-012",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "output_config.format で JSON の出力を得ている抽出の処理で、まれに後段の処理が失敗する。記録を見ると、失敗の一部は JSON が途中で切れており、別の一部はスキーマの enum が \"Conversation topic 3\" なのに \"Conversation Topic 3\" が返っていた。structured outputs のドキュメントに沿った対処の組み合わせはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "どちらも構造化出力の不具合なので、失敗した応答を request_id とともにサポートに報告し、修正まで構造化出力の利用を止める。スキーマへの準拠は常に保証されているので、利用者の側でできる対処はない。",
+    "why": "ドキュメントは、スキーマに合わない出力が起きる場合として、拒否、max_tokens での打ち切り、enum の大文字小文字を挙げ、それぞれの対処を示している。"
+   },
+   {
+    "id": "b",
+    "text": "途中で切れたものは stop_reason を確かめ、max_tokens なら値を上げて再試行する。enum は大文字小文字を区別せずに比べ、大文字小文字だけが違う enum の値を使わないようにする。",
+    "why": "ドキュメントの「Invalid outputs」の max_tokens と enum の大文字小文字の対処と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "途中で切れたものは、スキーマの複雑さの上限に当たったのが原因なので、省略可能な引数を減らす。enum の違いは、スキーマに additionalProperties: false がないためなので、付け足す。",
+    "why": "途中で切れるのは max_tokens に達した場合である。enum の大文字小文字は additionalProperties とは関係がない。"
+   },
+   {
+    "id": "d",
+    "text": "途中で切れたものは拒否された応答なので、stop_reason が refusal の応答として扱って再試行しない。enum の違いは、temperature を 0 にして出力を決定的にすれば起きなくなる。",
+    "why": "途中で切れるのは stop_reason が max_tokens の場合である。ドキュメントは enum の大文字小文字を、値の比べ方と値の選び方で扱うよう述べている。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。structured outputs のドキュメントによると、構造化出力はほとんどの場合にスキーマへの準拠を保証しますが、合わない場合があります。max_tokens に達して切れた応答は stop_reason が max_tokens で、不完全なことがあるので、値を上げて再試行します。また、文字列の enum と const の値の大文字小文字は保証されず、エラーも特別な stop_reason もなく完了するので、値は大文字小文字を区別せずに比べ、大文字小文字だけが違う enum の値は避けます。\n\n見分け方: 利用者側の対処があります (a)。途中の切れは複雑さの上限によるものではありません (c)。途中の切れは拒否ではなく max_tokens です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  ],
+  "topics": [
+   "structured-outputs",
+   "stop-reasons"
+  ]
+ },
+ {
+  "id": "dvp-dbg-013",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "web search とコード実行を使う調査の機能で、回答が途中で終わったような内容になることがある。調べると、stop_reason が pause_turn の応答を最終の回答として利用者に返していた。修正の際には、続きのリクエストで tools を省いたところ、検証のエラーになった。サーバーツールのドキュメントに沿った修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "pause_turn は失敗のしるしなので、そのリクエストを最初から送り直す。送り直しでは前の応答を messages に含めず、利用者の質問だけを送れば、同じ調査がやり直される。",
+    "why": "ドキュメントによると、pause_turn では一時停止した応答をそのまま返して続ける。前の応答を省くと、その作業を失い、400 エラーになることもある。"
+   },
+   {
+    "id": "b",
+    "text": "pause_turn を受けたら、max_tokens を上げて同じリクエストを送り直す。一時停止は出力の上限に達したことを示すので、上限を上げれば一度で最後まで生成される。",
+    "why": "pause_turn はサーバー側のループの一時停止で、max_tokens とは別の stop_reason である。"
+   },
+   {
+    "id": "c",
+    "text": "一時停止した応答をそのまま messages に加えて続きのリクエストを送る。同じ tools を含め、container があればその ID も送る。続きがまた一時停止することもあるので、別の stop_reason になるまで、回数に上限を設けて繰り返す。",
+    "why": "ドキュメントの pause_turn の扱いと一致する。同じ tools、container の ID、回数の上限を付けた繰り返しが必要である。"
+   },
+   {
+    "id": "d",
+    "text": "一時停止した応答の server_tool_use ブロックを取り除いてから続きを送る。未実行のサーバーツールが残っていると検証のエラーになるので、ブロックを消せば tools を省いても通る。",
+    "why": "ドキュメントは、一時停止した応答をそのまま返し、同じ tools を含めるよう述べている。未実行のツールが tools にないと検証のエラーになる。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。サーバーツールのドキュメントによると、サーバー側のループが長くなると API はループを一時停止し、stop_reason が pause_turn の応答を返します。続けるには、一時停止した応答をそのまま次のリクエストに含めます。一時停止したターンは未実行のサーバーツールの server_tool_use で終わることがあるので、同じ tools を含めないと検証のエラーになります。container があればその ID を送り、続きがまた一時停止することもあるので、回数に上限を設けて繰り返します。\n\n見分け方: 最初からの送り直しは前の作業を失います (a)。pause_turn は max_tokens とは別です (b)。ブロックを消すのではなく、応答をそのまま返して同じ tools を含めます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools"
+  ],
+  "topics": [
+   "server-tools",
+   "stop-reasons"
+  ]
+ },
+ {
+  "id": "dvp-dbg-014",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "分類の木を受け取る update_category ツールの input_schema は、子の分類として自分自身を $ref で参照している。このツールをコードから呼べるよう allowed_callers にコード実行のツールの版を加えたところ、リクエストが 400 の invalid_request_error になり、メッセージに「Circular $ref detected」とあった。プログラムによるツール呼び出しのドキュメントに沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "input_schema の $ref を、外部の URL に置いたスキーマへの参照に書き換える。外部のスキーマを参照すれば、循環は API の側で解決されるので、プログラムからも呼べる。スキーマの中身を変える必要はない。",
+    "why": "外部の参照に変えれば循環が解決されるという記述はない。ドキュメントの対処は、直接呼び出しだけにするか、循環をなくすことである。"
+   },
+   {
+    "id": "b",
+    "text": "tool_choice で update_category の呼び出しを強制する。強制したツールは、循環を含むスキーマでもプログラムから呼べるので、400 エラーは出なくなり、スキーマもそのまま使える。",
+    "why": "tool_choice でプログラムによる呼び出しを強制することはできない。また循環するスキーマはプログラムによる呼び出しで使えない。"
+   },
+   {
+    "id": "c",
+    "text": "ツールに strict: true を付ける。strict を付けるとスキーマが事前に検証され、循環する参照も展開されるので、プログラムからの呼び出しが通る。",
+    "why": "strict: true のツールはプログラムによる呼び出しに対応しない。"
+   },
+   {
+    "id": "d",
+    "text": "allowed_callers を省いて直接の呼び出しだけにするか、再帰を決まった深さまで展開してスキーマの循環をなくす。同じリクエストのほかのツールは、プログラムから呼べるままにできる。",
+    "why": "ドキュメントの「Input schema limitations」の 2 つの対処と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。プログラムによるツール呼び出しのドキュメントによると、input_schema に自分自身を参照するような循環する $ref を含むカスタムツールは、プログラムからの呼び出しに使えません。allowed_callers にコード実行のツールの版を入れると、「Circular $ref detected」を含む 400 の invalid_request_error になります。同じスキーマは直接の呼び出しでは受け付けられます。対処は、allowed_callers を省いて (または [\"direct\"] にして) 直接の呼び出しだけにするか、再帰を決まった深さまで展開するなどして循環をなくすことです。\n\n見分け方: 外部の参照に変える方法は書かれていません (a)。tool_choice での強制はできません (b)。strict: true は対応しません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+  ],
+  "topics": [
+   "programmatic-tool-calling"
+  ]
  }
 ]
