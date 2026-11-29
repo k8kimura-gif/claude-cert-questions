@@ -443,5 +443,214 @@
   "topics": [
    "prompt-caching"
   ]
+ },
+ {
+  "id": "dvp-cst-012",
+  "cert": "developer-pro",
+  "domain": "cost-and-latency-optimization-at-scale",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "エージェントで、計画を立てる手順では深く考えさせ、定型の確認の手順では考えを減らしたい。今はターンごとに output_config.effort を high と low で切り替えているが、プロンプトキャッシュのヒットが大きく減った。ドキュメント「Thinking steering and cost」に沿った対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "会話ごとに思考の設定と最上位の effort を 1 つに決めて保つ。effort の値はプロンプトに反映されるので、変えるとキャッシュが外れうる。一部のターンだけ変えたいときは、対応するモデルで per-message effort (beta) を使う。",
+    "why": "ドキュメントの、キャッシュを保つための説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "effort はキャッシュに影響しないので、切り替えはそのまま続ける。ヒットが減ったのは thinking ブロックの有無がターンごとに変わるためなので、すべてのターンで thinking ブロックを取り除いて送り返す。",
+    "why": "ドキュメントによると、解決された effort の値はプロンプトに反映されるので、変えるとキャッシュが外れる。thinking ブロックは改変せずに送り返すよう述べている。"
+   },
+   {
+    "id": "c",
+    "text": "effort の切り替えをやめ、代わりに thinking の budget_tokens をターンごとに変える。budget_tokens はプロンプトに反映されないので、キャッシュを保ったまま、計画の手順と確認の手順のそれぞれで思考の量を調整できる。",
+    "why": "budget_tokens による手動の予算は非推奨で、新しいモデルでは拒否される。またドキュメントによると、budget_tokens もプロンプトに反映され、変えるとキャッシュが外れる。"
+   },
+   {
+    "id": "d",
+    "text": "計画の手順と確認の手順で、それぞれ別のキャッシュのブレークポイントを置く。ブレークポイントを手順ごとに分けておけば、effort が変わっても、その手順に対応する側のキャッシュがそのまま読まれる。",
+    "why": "effort の値はプロンプトに反映されるので、ブレークポイントを分けてもキャッシュが外れることは変わらない。そうした回避策はドキュメントにない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Thinking steering and cost」によると、思考の設定と effort を同じに保った連続するリクエストはキャッシュが保たれますが、解決された effort の値はプロンプトに反映されるため、変えるとキャッシュが外れます。そのため会話ごとに思考の設定と最上位の effort を決めて保ち、一部のターンだけ思考を増減したいときは、対応するモデルで per-message effort (beta) を使うよう勧めています。\n\n見分け方: effort はキャッシュに影響し、thinking ブロックは改変せずに送り返します (b)。budget_tokens は非推奨で、これもキャッシュを外します (c)。ブレークポイントを分けても effort の影響は避けられません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+   "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
+  ],
+  "topics": [
+   "thinking",
+   "effort"
+  ]
+ },
+ {
+  "id": "dvp-cst-013",
+  "cert": "developer-pro",
+  "domain": "cost-and-latency-optimization-at-scale",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "high の effort で動かしているエージェントで、stop_reason が \"max_tokens\" の応答が増え、回答の本文が途中で切れる。チームの一人は「思考のトークンは max_tokens に数えないので、原因は本文が長すぎることだ」と言う。ドキュメント「Thinking steering and cost」に沿った説明と対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "その説明のとおりなので、本文を短く書くようシステムプロンプトで指示する。思考は effort が決める別の予算で数えられ、max_tokens は本文だけに適用される上限である。",
+    "why": "ドキュメントによると、max_tokens は思考と本文を合わせた出力の上限で、思考も max_tokens に数えられる。"
+   },
+   {
+    "id": "b",
+    "text": "思考は max_tokens に数えられるが、ツールを使うループでは max_tokens はターン全体の上限なので、ツールの呼び出しの回数を減らせば、そのターンに残る分が増えて、回答の本文が途中で切れなくなる。",
+    "why": "ドキュメントによると、ツールを使うループでは各リクエストがそれぞれの max_tokens を持ち、max_tokens はターン全体の上限ではない。"
+   },
+   {
+    "id": "c",
+    "text": "思考のトークンの予算を budget_tokens で別に指定する。budget_tokens を指定すると思考は max_tokens の外で数えられるので、max_tokens を変えずに本文に使える分を確保できる。",
+    "why": "現行の思考では思考のトークンの予算を指定しない。手動の budget_tokens も max_tokens の内側で数えられ、新しいモデルでは受け付けられない。"
+   },
+   {
+    "id": "d",
+    "text": "思考は max_tokens に数えられ、max_tokens は思考と本文を合わせた出力の厳密な上限である。max_tokens を上げて推論と回答の両方の余地を作るか、effort を下げて思考を減らす。",
+    "why": "ドキュメントの費用の制御と、stop_reason が \"max_tokens\" になったときの対処の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Thinking steering and cost」によると、思考のトークンの予算は指定せず、費用は 2 つで抑えます。max_tokens は思考と本文を合わせた、リクエストの出力の厳密な上限で、effort は出力のうち思考に割く量の柔らかい目安です。思考は max_tokens に数えられるので、high 以上では予算を使い切りやすく、stop_reason が \"max_tokens\" になったら max_tokens を上げるか effort を下げます。\n\n見分け方: 思考も max_tokens に数えられます (a)。ツールを使うループでは各リクエストが別の max_tokens を持ちます (b)。現行の思考では予算を指定せず、budget_tokens も max_tokens の内側です (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+   "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
+  ],
+  "topics": [
+   "thinking",
+   "effort"
+  ]
+ },
+ {
+  "id": "dvp-cst-014",
+  "cert": "developer-pro",
+  "domain": "cost-and-latency-optimization-at-scale",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "大量のリクエストを処理するエージェントで、ツールの定義が大きく、会話も長くなる。ドキュメント「Manage tool context」が、こうした高ボリュームのエージェントの出発点として挙げる進め方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "最初から 4 つの手法をすべて有効にする。tool search、programmatic tool calling、プロンプトキャッシュ、context editing は互いに排他ではないうえ、後から足すとそのたびにキャッシュが外れるので、初日にそろえておくのがよい。",
+    "why": "ドキュメントは、プロンプトキャッシュから始め、必要に応じて段階的に足す進め方を示している。初日にすべてそろえるよう勧めてはいない。"
+   },
+   {
+    "id": "b",
+    "text": "ツールの定義には最初からプロンプトキャッシュを使う。書き込みは基本の入力料金より 25% 高いが、キャッシュを読む 2 回目のリクエストで元が取れる。ツールが 10 個以上になれば tool search を、会話が長くなれば context editing を足す。",
+    "why": "ドキュメントの出発点の手順と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "ツールの定義にはプロンプトキャッシュを使わない。キャッシュではコンテキストのトークン数が減らないので、まず tool search で定義を後回しにし、キャッシュはツールが 50 個を超えてから考える。",
+    "why": "ドキュメントは、ツールの定義に最初からプロンプトキャッシュを使うよう勧めている。キャッシュはトークン数を減らさないが、繰り返し払う費用を減らす。"
+   },
+   {
+    "id": "d",
+    "text": "最初に programmatic tool calling を入れ、すべてのツール呼び出しをコードの実行にまとめる。中間の結果が会話の履歴に入らなくなるので、ツールの定義が大きくても会話が長くても、tool search や context editing は要らなくなる。",
+    "why": "ドキュメントによると、programmatic tool calling は小さなツール呼び出しの繰り返しに気付いたときに検討するもので、各手法は別々の問題を解く。ほかを不要にするものではない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント「Manage tool context」は、高ボリュームのエージェントの出発点として次の順を挙げています。ツールの定義には最初からプロンプトキャッシュを使います (書き込みは基本の入力料金より 25% 高いが、キャッシュを読む 2 回目のリクエストで元が取れる)。ツールが 10 個以上になるか、基本のコンテキストの使用量が目立ってきたら tool search を足し、会話が長くなって初期の結果が不要になったら context editing を足します。小さなツール呼び出しの繰り返しに気付いたら programmatic tool calling を検討します。\n\n見分け方: 段階的に足す進め方です (a)。キャッシュは最初から使います (c)。各手法は別々の問題を解くので、1 つでほかが不要にはなりません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context"
+  ],
+  "topics": [
+   "manage-tool-context",
+   "prompt-caching"
+  ]
+ },
+ {
+  "id": "dvp-cst-015",
+  "cert": "developer-pro",
+  "domain": "cost-and-latency-optimization-at-scale",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "長い会話のアプリで、システムプロンプトとツールの定義と会話の履歴をプロンプトキャッシュに乗せている。ある手順のときだけ tool_choice を {\"type\": \"auto\"} から {\"type\": \"any\"} に切り替えるようにしたところ、その手順でキャッシュの読み込みが大きく減った。ドキュメント「Define tools」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "tool_choice を変えると、ツールの定義、システムプロンプト、メッセージのすべてのキャッシュが外れる。tool_choice はリクエストの先頭に置かれるので、変えるとその後ろの前置きがすべて変わる。",
+    "why": "ドキュメントによると、tool_choice を変えてもツールの定義とシステムプロンプトのキャッシュは残り、作り直しになるのはメッセージの内容である。"
+   },
+   {
+    "id": "b",
+    "text": "tool_choice を変えてもキャッシュには影響しない。読み込みが減ったのは、\"any\" のときに Claude が tool_use から応答を始め、出力が短くなったためで、入力のキャッシュとは関係がない。",
+    "why": "ドキュメントによると、tool_choice を変えると、キャッシュされたメッセージのブロックは無効になる。"
+   },
+   {
+    "id": "c",
+    "text": "tool_choice を変えると、ツールの定義とシステムプロンプトのキャッシュは残るが、キャッシュされたメッセージのブロックが無効になり、メッセージの内容は処理し直しになる。",
+    "why": "ドキュメントの、tool_choice とプロンプトキャッシュの説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "tool_choice を変えると、ツールの定義のキャッシュだけが外れ、システムプロンプトとメッセージのキャッシュは残る。tool_choice はツールの定義の一部として扱われるためである。",
+    "why": "ドキュメントによると、ツールの定義とシステムプロンプトは残り、外れるのはメッセージのブロックである。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Define tools」によると、プロンプトキャッシュを使っているとき、tool_choice を変えると、キャッシュされたメッセージのブロックが無効になります。ツールの定義とシステムプロンプトはキャッシュに残りますが、メッセージの内容は処理し直しになります。長い会話の履歴をキャッシュに乗せている場合、手順ごとに tool_choice を切り替えると、その都度、履歴の分のキャッシュが読めなくなります。\n\n見分け方: ツールの定義とシステムプロンプトは残ります (a)。tool_choice はキャッシュに影響します (b)。外れるのはツールの定義ではなくメッセージです (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  ],
+  "topics": [
+   "prompt-caching",
+   "define-tools"
+  ]
+ },
+ {
+  "id": "dvp-cst-016",
+  "cert": "developer-pro",
+  "domain": "cost-and-latency-optimization-at-scale",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Haiku 5.5 で、毎回 90,000 トークンの資料をプロンプトキャッシュから読み込み、それに 15,000 トークンの新しい入力を足して質問するサービスがある。チームは「キャッシュから読む分は数えないので、プロンプトは 100,000 トークン未満の料金になる」と考えている。料金のページに沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "チームの考えのとおりである。料金を決めるプロンプトの長さは、キャッシュに書き込んだ分とキャッシュから読んだ分を除いた入力トークンで数えるので、このリクエストは 15,000 トークンのプロンプトとして扱われ、標準の料金になる。",
+    "why": "料金のページによると、プロンプトの長さはキャッシュの読み込みと書き込みを含むすべての入力トークンで数える。"
+   },
+   {
+    "id": "b",
+    "text": "キャッシュから読んだ分は数えるが、同じ会話の最初のリクエストの料金が以降のリクエストにも引き継がれる。最初のリクエストが 100,000 トークン未満なら、以降も標準の料金になる。",
+    "why": "料金のページによると、各リクエストはそれぞれ単独で料金が決まり、前のリクエストの料金は引き継がれない。"
+   },
+   {
+    "id": "c",
+    "text": "Claude Haiku 5.5 も、ほかの Claude 4.6 以降のモデルと同じく 1M トークンのコンテキストウィンドウ全体を標準の料金で使えるので、プロンプトの長さで料金は変わらない。",
+    "why": "料金のページによると、標準の料金で 1M トークン全体を使えるモデルから、Claude Haiku 5.5 は除かれている。"
+   },
+   {
+    "id": "d",
+    "text": "プロンプトの長さはキャッシュの読み込みと書き込みを含むすべての入力トークンで数えるので、このリクエストは 100,000 トークンを超え、高い料金になる。プロンプトの一部がキャッシュに当たっていても、各リクエストはそれぞれ単独で料金が決まる。",
+    "why": "料金のページの Long context pricing の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。料金のページの Long context pricing によると、Claude 4.6 以降のモデル (Claude Haiku 5.5 を除く) は 1M トークンのコンテキストウィンドウ全体を標準の料金で使えます。Claude Haiku 5.5 はプロンプトの長さで料金が決まり、100,000 トークンを超えるプロンプトのリクエストは高い料金になります。プロンプトの長さはキャッシュの読み込みと書き込みを含むすべての入力トークンで数え、各リクエストは単独で料金が決まるため、一部がキャッシュに当たっても閾値を超えれば高い料金です。\n\n見分け方: キャッシュの分も長さに数えます (a)。前のリクエストの料金は引き継がれません (b)。Claude Haiku 5.5 は例外です (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/about-claude/pricing",
+   "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+  ],
+  "topics": [
+   "api-pricing",
+   "context-windows"
+  ]
  }
 ]

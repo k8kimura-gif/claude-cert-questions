@@ -1141,5 +1141,494 @@
    "streaming",
    "api-errors"
   ]
+ },
+ {
+  "id": "dvp-int-029",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Python の公式 SDK で Messages API を呼ぶサービスに、自前の再試行のループ (最大 5 回) を被せている。SDK の再試行の設定は既定のままである。障害の振り返りで、1 件のリクエストが API に十数回も送られていたことが分かった。Python SDK のドキュメントに沿った説明と対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "SDK は既定で、接続のエラー、タイムアウト、408、409、429、5xx を最大 2 回再試行する (全体で 3 回)。自前のループと重なると試行が掛け算で増えるので、どちらか一方に寄せる。SDK の側は max_retries で変えるか、0 にして止められる。",
+    "why": "Python SDK のドキュメントの Retries の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "SDK は既定では再試行しないので、十数回になったのは自前のループの不具合である。自前のループの回数の数え方を直せば、1 件のリクエストが送られる回数は最大 5 回に収まる。",
+    "why": "ドキュメントによると、SDK は既定で一部のエラーを 2 回まで再試行する。自前のループと重なると回数が掛け算になる。"
+   },
+   {
+    "id": "c",
+    "text": "SDK は 429 だけを無制限に再試行し、retry-after の時間が過ぎるまで待ち続ける。十数回の再送は、429 が続いたときの SDK の仕様どおりの動きなので、自前のループのほうを外せば解決する。",
+    "why": "ドキュメントによると、SDK の再試行は既定で最大 2 回で、無制限ではない。対象も 429 だけではない。"
+   },
+   {
+    "id": "d",
+    "text": "SDK は応答の x-should-retry ヘッダーを無視して、状態コードだけで再試行するかを決める。そのため、サーバーが再試行は不要だと示した応答でも再送が起きてしまうので、SDK の再試行は止めたうえで、x-should-retry を読む自前のループに一本化する。",
+    "why": "ドキュメントによると、応答に x-should-retry ヘッダーがあれば、SDK は状態コードではなくそれに従う。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Python SDK のドキュメントによると、SDK は既定で一部のエラーを最大 2 回 (全体で 3 回) 再試行します。対象は接続のエラー、タイムアウト、408 Request Timeout、409 Conflict、429 Too Many Requests、5xx のサーバーエラーです。応答に x-should-retry ヘッダーがあれば状態コードより優先し、待ち時間は retry-after ヘッダーか短い指数バックオフで決めます。max_retries で回数を変えたり止めたりできます。自前のループで 5 回試すと、SDK の 3 回と掛け合わさって 1 件が最大 15 回送られます。\n\n見分け方: SDK は既定で再試行します (b)。無制限でも 429 だけでもありません (c)。x-should-retry には従います (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+  ],
+  "topics": [
+   "client-sdks",
+   "api-errors"
+  ]
+ },
+ {
+  "id": "dvp-int-030",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "ツールを使う機能で、tool_choice: {\"type\": \"tool\", \"name\": \"lookup_policy\"} により特定のツールを必ず呼ばせている。利用者に見せるため、ツールを呼ぶ前にその理由を一言書いてほしいとシステムプロンプトに書いたが、応答はいつも tool_use ブロックから始まり、thinking ブロックもない。ドキュメント「Define tools」に沿った説明と対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "理由の指示がシステムプロンプトの後ろのほうにあり、ツールの定義に埋もれて読まれていないためである。指示を user メッセージの先頭に移せば、tool_choice が \"tool\" のままでも、tool_use の前に理由が書かれる。",
+    "why": "ドキュメントによると、\"any\" や \"tool\" では、指示があっても tool_use の前に文章は出ない。指示の位置の問題ではない。"
+   },
+   {
+    "id": "b",
+    "text": "tool_choice を \"any\" に変える。\"any\" ならどのツールを呼ぶかを Claude が選ぶので、選んだ理由を tool_use の前に文章で書くようになり、thinking も行われるようになる。",
+    "why": "ドキュメントによると、\"any\" でも \"tool\" と同じく応答が tool_use から始まり、文章も thinking も前に出ない。"
+   },
+   {
+    "id": "c",
+    "text": "tool_choice が \"any\" か \"tool\" のとき、API は応答をツールの呼び出しから始めさせるので、前に文章は出ず、thinking も飛ばされる。説明や思考が要るなら、tool_choice を \"auto\" にして、そのツールを使うよう指示で求める。",
+    "why": "ドキュメントの tool_choice と強制的なツールの使用の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "tool_choice を \"none\" に変え、ツールを呼ぶ代わりに理由と引数を JSON の文章で書かせる。\"none\" は文章と thinking を出しつつ、ツールの呼び出しの形だけを止める設定なので、後段のコードで JSON を読み取ってからツールを実行すればよい。",
+    "why": "\"none\" は Claude がツールを使わないようにする設定である。ツールを確実に呼ばせる要件を満たさなくなる。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Define tools」によると、tool_choice が \"any\" か \"tool\" のとき、API は Claude の応答をツールの呼び出しから始めさせるため、頼んでも tool_use ブロックの前に文章や説明は出ません。強制的なツールの使用は、受け付けるすべてのモデルで thinking も飛ばします。ツールを特定しつつ説明や思考をさせたい場合は、tool_choice を \"auto\" (既定) にして、user メッセージの中でそのツールを使うよう明示的に指示するよう述べています。\n\n見分け方: 指示の位置の問題ではありません (a)。\"any\" でも応答は tool_use から始まります (b)。\"none\" はツールを使わせない設定です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "define-tools"
+  ]
+ },
+ {
+  "id": "dvp-int-031",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "入れ子のオブジェクトと書式の決まった引数 (日付の範囲や通貨のコード) を持つ create_report ツールで、Claude が省略可能な引数を付け忘れたり、書式を誤ったりする。説明文はすでに詳しく書いてある。ドキュメント「Define tools」に沿った改善はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "input_schema の各プロパティの description に、正しい値と誤った値の例を数十個ずつ書き足す。プロパティの説明の中の例はトークンとして数えられないので、いくら増やしても入力トークンは増えない。",
+    "why": "ツールの定義はすべて入力トークンとして数えられる。ドキュメントが複雑な入力の例を示す手段として挙げているのは input_examples である。"
+   },
+   {
+    "id": "b",
+    "text": "input_examples を使うのは避け、代わりにシステムプロンプトに呼び出しの例を並べる。input_examples に書いた例は API がスキーマと照合しないので、形の誤った例がそのまま Claude に見えてしまい、かえって誤った呼び出しを招くおそれがある。",
+    "why": "ドキュメントによると、API は input_examples の例をスキーマと照合し、合わなければ通常は 400 を返す。ただし pattern を含むスキーマなどでは照合されないことがあるので、自分でも確かめるよう述べている。"
+   },
+   {
+    "id": "c",
+    "text": "ツールの定義に strict: true だけを付ける。strict を付ければスキーマへの適合が保証されるので、省略可能な引数をいつ付けるかや、日付の範囲の書き方も、Claude がスキーマから正しく判断するようになる。",
+    "why": "strict は入力がスキーマに合うことを保証するが、省略可能な引数をいつ使うかといった使い方の型を示すものではない。"
+   },
+   {
+    "id": "d",
+    "text": "ツールの定義に input_examples を加え、input_schema に合う入力の例を配列で示す。省略可能な引数を含めるときや書式の型を Claude が例から読み取れる。例はスキーマに合うか自分でも確かめ、1 例ごとに入力トークンが増える点も考える。",
+    "why": "ドキュメントの input_examples の使い方と、要件・制約の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Define tools」によると、説明が最も重要ですが、入れ子のオブジェクトや書式に敏感な引数を持つ複雑なツールでは、input_examples で、スキーマに合う具体的な入力の例を示せます。例はスキーマとともにプロンプトに入り、省略可能な引数をいつ含めるか、どの書式を使うかを示します。API は通常、スキーマに合わない例を 400 で拒否しますが、pattern を含むスキーマなどでは照合を飛ばすので、自分でも確かめます。例ごとに約 100〜200 の入力トークンが増えます。\n\n見分け方: 定義の中の文字も入力トークンです (a)。input_examples は通常スキーマと照合されます (b)。strict は使い方の型を教えるものではありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "define-tools"
+  ]
+ },
+ {
+  "id": "dvp-int-032",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "GitHub、Slack、社内のチケットの 3 つのサービスにまたがる 40 個のツールを持つエージェントで、Claude が似た名前のツールを取り違えることが多い。ツールは create_pr、review_pr、merge_pr のように操作ごとに分かれ、応答には内部のデータベースの行をそのまま返している。ドキュメント「Define tools」のツールの定義のベストプラクティスに沿った改善を 2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ツールの名前は短いほど選びやすいので、github_list_prs のような接頭辞は外して list_prs のようにする。サービスの区別は、ツールの説明文の最後に一言書き添えれば十分である。",
+    "why": "ドキュメントは、ツールが複数のサービスにまたがるときは、名前にサービスの接頭辞を付けるよう勧めている。"
+   },
+   {
+    "id": "b",
+    "text": "関連する操作を、action の引数を持つ少数のツールにまとめる。また github_list_prs、slack_send_message のように、名前にサービスの接頭辞を付けて区別できるようにする。",
+    "why": "ドキュメントの「Consolidate related operations into fewer tools」と「Use meaningful namespacing in tool names」と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "応答には内部の参照をそのまま返す。Claude は内部の ID でも後のツール呼び出しにそのまま使えるので、応答を加工する手間をかけるより、すべての列を返して情報を落とさないほうがよい。",
+    "why": "ドキュメントは、内部の参照ではなく意味のある安定した識別子を返し、次の判断に要る項目だけを含めるよう勧めている。"
+   },
+   {
+    "id": "d",
+    "text": "応答は、Claude が次の判断に要る項目だけに絞り、内部の参照ではなく slug や UUID のような意味のある安定した識別子を返す。余分な応答はコンテキストを無駄にし、Claude が判断しにくくなる。",
+    "why": "ドキュメントの「Design tool responses to return only high-signal information」と一致する。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。ドキュメント「Define tools」のベストプラクティスは、操作ごとに別のツール (create_pr、review_pr、merge_pr) を作るより、action の引数を持つ 1 つのツールにまとめるよう勧めています。少ないツールは選択の曖昧さを減らします。複数のサービスにまたがるときは、github_list_prs、slack_send_message のように名前にサービスの接頭辞を付けると選択が明確になります (b)。応答は、内部の参照ではなく slug や UUID のような意味のある安定した識別子を返し、次の判断に要る項目だけにします (d)。\n\n見分け方: 接頭辞を外すと、ほかのサービスの同じ名前の操作と区別しにくくなります (a)。内部の行をそのまま返すのは、ドキュメントが避けるよう述べている形です (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "define-tools",
+   "writing-tools-for-agents"
+  ]
+ },
+ {
+  "id": "dvp-int-033",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "AWS で Claude を使う構成を選ぶ。要件は次の 2 つである。(1) 費用の支払いは AWS で行いたい。(2) 新しい機能やベータの機能を、Claude API とほぼ同じ時期に使いたい。HIPAA readiness や FedRAMP High は要件にない。ドキュメント「Claude Platform on AWS」に沿った選択と、その特徴の説明として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Claude in Amazon Bedrock を選ぶ。Bedrock は Anthropic が運用しているので、新しい機能は Claude API と同じ日に使え、ベータの機能も anthropic-beta ヘッダーですべて使える。レート制限も Anthropic が一元的に管理する。",
+    "why": "ドキュメントによると、Bedrock は AWS が運用し、機能は Amazon Bedrock の公開の予定に従う。レート制限と割り当ても AWS が管理する。"
+   },
+   {
+    "id": "b",
+    "text": "Claude Platform on AWS を選ぶ。Anthropic が運用する Claude API を AWS Marketplace で支払う形で、機能は通常 Claude API と同じ日に使える。Claude API や Bedrock とは別の処理能力のプールを使う。",
+    "why": "ドキュメントの比較の表と説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "Claude Platform on AWS を選ぶ。既存の Claude API の組織をそのまま Claude Platform on AWS の組織に切り替えられるので、API キーやワークスペースを移す作業は要らない。",
+    "why": "ドキュメントによると、Claude Platform on AWS に登録すると、必ず新しい Anthropic の組織が作られる。既存の組織をそのまま変えることはできない。"
+   },
+   {
+    "id": "d",
+    "text": "Claude in Amazon Bedrock を選ぶ。AWS の請求にまとめて支払えるのは Bedrock だけで、Claude Platform on AWS の費用は Anthropic から別に請求されるため、要件 (1) を満たせない。機能の時期は要件 (2) より優先度が低いと考える。",
+    "why": "ドキュメントによると、Claude Platform on AWS の費用は AWS Marketplace で支払う。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント「Claude Platform on AWS」の比較の表によると、Claude Platform on AWS は Anthropic が運用する Claude API で、支払いは AWS Marketplace、機能は通常 Claude API と同じ日に使え、ベータの機能も anthropic-beta ヘッダーで通ります (一部の制限を除く)。レート制限と割り当ては Anthropic が管理し、Claude API とも Bedrock とも別の処理能力のプールを使います。HIPAA readiness や FedRAMP High が要る場合や、AWS を唯一のデータ処理者にしたい場合は、Bedrock を選ぶよう述べています。\n\n見分け方: Bedrock は AWS が運用し、機能は Bedrock の予定に従います (a)。登録すると新しい組織が作られます (c)。Claude Platform on AWS も AWS で支払います (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws"
+  ],
+  "topics": [
+   "cloud-platforms"
+  ]
+ },
+ {
+  "id": "dvp-int-034",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "ストリーミングで回答を表示するチャットで、ストリームが stop_reason \"refusal\" で終わることがある。今の実装は、stop_details.category の値で利用者への表示を分け、その後は同じ会話の履歴に利用者の次のメッセージを足して送っているが、その後も拒否が続くという報告がある。ドキュメント「Handle streaming refusals」に沿った修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "category の値を表示に使うのはやめ、stop_reason を見て拒否を扱う。拒否の原因になったターンを消すか言い換えて会話を作り直してから続ける。category と explanation は null のことがあるので、それを前提に表示を用意する。",
+    "why": "ドキュメントの、拒否の検出と会話のリセットの説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "拒否を受けたら、同じ会話の履歴のまま同じリクエストを数回再送する。ストリーミングの分類器の判定は確率的なので、何度か送れば拒否されずに最後まで生成される回答が得られる。",
+    "why": "ドキュメントによると、拒否の後は会話の文脈をリセットしてから続ける必要があり、リセットせずに続けると拒否が続く。"
+   },
+   {
+    "id": "c",
+    "text": "拒否はストリームの途中で HTTP の 400 エラーとして届くので、HTTP の状態コードで拒否を検出し、エラーの本文にある category を利用者への表示に使う。stop_reason は拒否のときには返らないため、stop_reason で分岐する処理は要らない。",
+    "why": "ドキュメントによると、ストリーミングの分類器による拒否は stop_reason が \"refusal\" の応答として返り、stop_details は message_delta イベントで届く。400 は入力の検証による拒否である。"
+   },
+   {
+    "id": "d",
+    "text": "拒否された応答は課金されず、usage も返らないので、記録には残さない。会話はそのまま続けてよく、次のメッセージで話題が変われば、分類器は前のターンを考慮しない。",
+    "why": "ドキュメントによると、拒否された応答でも usage は返る。また文脈をリセットせずに続けると拒否が続く。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Handle streaming refusals」によると、Claude 4 以降のモデルでは、ストリーミングの分類器が介入すると stop_reason が \"refusal\" の応答になり、stop_details は message_delta イベントで届きます。stop_details は必ずありますが、category と explanation は null のことがあるため、stop_reason か stop_details.type で分岐し、表示を用意するよう述べています。拒否を受けたら、原因のターンを消すか言い換えるか、履歴を消して会話の文脈をリセットしてから続ける必要があり、リセットしないと拒否が続きます。\n\n見分け方: 同じ履歴での再送では拒否が続きます (b)。ストリーミングの拒否は 400 ではなく stop_reason で届きます (c)。拒否でも usage は返ります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals"
+  ],
+  "topics": [
+   "refusals-and-fallback",
+   "streaming"
+  ]
+ },
+ {
+  "id": "dvp-int-035",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Opus 5.5 (コンテキストウィンドウ 1M トークン) で、800 ページの PDF をまとめて 1 回のリクエストで読ませる機能を作った。トークン数は 1M に収まると見積もったが、リクエストが受け付けられない。ドキュメント「Context windows」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "1 回のリクエストに含められる画像と PDF のページは最大 600 (200k トークンのモデルでは 100) である。大きな文書を送ると、トークンの上限より先にリクエストのサイズの上限に達することもある。",
+    "why": "ドキュメントの画像と PDF のページ数の上限と、リクエストのサイズの上限の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "1M トークンのコンテキストウィンドウを使うには、ベータのヘッダーを付ける必要がある。付けていないので 200k トークンとして扱われ、800 ページの PDF が収まらなかった。",
+    "why": "ドキュメントによると、1M トークンのモデルでは 1M が既定で、ベータのヘッダーは要らない。"
+   },
+   {
+    "id": "c",
+    "text": "PDF のページはテキストとして数えられるので、ページ数には上限がない。受け付けられないのは出力の max_tokens が 128k を超えているためで、max_tokens を下げれば同じ PDF のまま送れる。",
+    "why": "ドキュメントによると、1 回のリクエストの画像と PDF のページには上限がある。ページ数に上限がないという説明は誤りである。"
+   },
+   {
+    "id": "d",
+    "text": "コンテキストウィンドウに数えられるのは messages の内容だけで、PDF は数えられないので、トークン数の見積もりは関係ない。PDF は Files API に上げて file_id で渡せば、ページ数にかかわらず受け付けられる。",
+    "why": "ドキュメントによると、文書や画像を含め、リクエストのすべてがコンテキストウィンドウに数えられる。file_id で渡してもページ数の上限がなくなるという記述はない。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Context windows」によると、1 回のリクエストに含められる画像と PDF のページは最大 600 (200k トークンのモデルでは 100) です。多くの画像や大きな文書を送ると、トークンの上限より先にリクエストのサイズの上限に達することがあるとも述べています。Claude Opus 5.5 などの 1M トークンのモデルでは 1M が既定で、ベータのヘッダーは要りません。システムプロンプト、messages の内容 (ツールの結果、画像、文書を含む)、ツールの定義、出力がすべてコンテキストウィンドウに数えられます。\n\n見分け方: 1M にベータのヘッダーは要りません (b)。PDF のページには上限があります (c)。文書もコンテキストに数えられます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/context-windows"
+  ],
+  "topics": [
+   "context-windows"
+  ]
+ },
+ {
+  "id": "dvp-int-036",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の環境を limited の networking にし、allowed_hosts に \"example.com\" を入れた。ところがエージェントが web_fetch で docs.example.com のページを取ろうとするとエラーになり、web_search の結果にも docs.example.com のページが出てこない。ドキュメント「Environments」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "allowed_hosts はサンドボックスから出る通信にだけ効き、Anthropic のサーバーで動く web_fetch と web_search には効かない。エラーの原因は取得先のサイトの側の制限なので、環境の設定では直せない。",
+    "why": "ドキュメントによると、limited の networking では allowed_hosts が web_search と web_fetch にも適用される。"
+   },
+   {
+    "id": "b",
+    "text": "allowed_hosts には https:// を付けた URL で書く必要がある。\"example.com\" のように書くと scheme がないので無効な値として無視され、どのホストにも接続できなくなっている。",
+    "why": "ドキュメントによると、allowed_hosts には scheme、ポート、パスを付けず、ホスト名かワイルドカードで書く。"
+   },
+   {
+    "id": "c",
+    "text": "ホスト名だけの指定はそのホストにだけ一致し、\"example.com\" は \"docs.example.com\" に一致しない。\"*.example.com\" か \"docs.example.com\" を足す。limited では allowed_hosts が web_fetch と web_search にも適用される。",
+    "why": "ドキュメントの allowed_hosts の一致の規則と、web_fetch と web_search への適用の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "\"example.com\" を入れるとそのサブドメインもすべて許可されるので、allowed_hosts の設定は正しい。limited の環境では allow_package_managers を true にしていないと web_fetch と web_search が動かないので、これを true にすれば docs.example.com のページも取得できる。",
+    "why": "ドキュメントによると、ホスト名だけの指定はそのホストにだけ一致する。allow_package_managers はパッケージのレジストリとコードのホストへの通信を許す設定である。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Environments」によると、allowed_hosts にはホスト名かワイルドカードを書き、scheme、ポート、パスは付けません。ホスト名だけの指定はそのホストにだけ一致し、\"example.com\" は \"www.example.com\" に一致しません。\"*.example.com\" はすべてのサブドメインに一致しますが、\"example.com\" 自体には一致しません。limited の networking では allowed_hosts が Anthropic のサーバーで動く web_search と web_fetch にも適用され、一致しないホストへの web_fetch はエラーになり、web_search はそのホストの結果を省きます。\n\n見分け方: allowed_hosts は web_fetch と web_search にも効きます (a)。URL ではなくホスト名で書きます (b)。サブドメインには一致せず、allow_package_managers は別の設定です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/environments"
+  ],
+  "topics": [
+   "managed-agents-environments"
+  ]
+ },
+ {
+  "id": "dvp-int-037",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "社内の在庫システムを呼ぶ独自のツールを、Claude Managed Agents のエージェントに持たせたい。ツールの処理は自社のサーバーで動かす。ドキュメント「Define tools」に沿った実装はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "エージェントの定義の tools に type \"custom\" のツールとして宣言する。Claude が呼ぶと agent.custom_tool_use イベントが届くので、自社のサーバーで処理し、結果を user.custom_tool_result イベントで返す。",
+    "why": "ドキュメントの、Managed Agents での独自のツールの使い方と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "セッションを作るたびに Messages API の tools にツールを定義して送る。Managed Agents のセッションは Messages API のリクエストを内部で組み立てるので、tool_use ブロックを受けたら tool_result ブロックで返せばよい。",
+    "why": "Messages API では tools に定義して tool_result ブロックで返すが、Managed Agents ではエージェントの定義に type \"custom\" で宣言し、イベントでやり取りする。"
+   },
+   {
+    "id": "c",
+    "text": "ツールの処理をサンドボックスの中のスクリプトとして置き、システムプロンプトで bash からそのスクリプトを呼ぶよう指示する。Managed Agents では独自のツールを定義できない仕様なので、bash を経由して自社のサーバーを呼ぶのが唯一の実装の方法になる。",
+    "why": "ドキュメントによると、Managed Agents でも独自のツールを type \"custom\" で宣言できる。"
+   },
+   {
+    "id": "d",
+    "text": "在庫システムを MCP サーバーとして公開し、セッションの vault に認証情報を入れる。Managed Agents の独自のツールは MCP サーバー経由でしか使えず、エージェントの定義に直接ツールを宣言することはできない。",
+    "why": "ドキュメントによると、MCP を使わなくても、エージェントの定義に type \"custom\" のツールを宣言できる。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Define tools」によると、独自のツールの使い方は製品によって異なります。Messages API では、リクエストの tools に定義し、Claude の応答の tool_use ブロックに対して、次のリクエストで tool_result ブロックを送ります。Claude Managed Agents では、エージェントに type \"custom\" のツールとして宣言し、呼び出しは agent.custom_tool_use イベントとして届き、user.custom_tool_result イベントで結果を返します。\n\n見分け方: Managed Agents ではリクエストごとに tools を送るのではなく、エージェントに宣言します (b)。独自のツールは定義でき、bash だけが方法ではありません (c)。MCP を使わずに宣言できます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "define-tools",
+   "managed-agents-sessions"
+  ]
+ },
+ {
+  "id": "dvp-int-038",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Python の公式 SDK で、応答の速さが求められる経路と、長い文書を処理する夜間の経路の両方から Messages API を呼んでいる。応答の速さが求められる経路で、まれに 30 分近く待たされてから APITimeoutError になる。SDK の設定は既定のままである。Python SDK のドキュメントに沿った説明と対処はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "既定のタイムアウトは 30 秒で、タイムアウトしたリクエストは再試行されない。30 分かかるのは途中のネットワークの問題なので、SDK の設定では直せない。TCP の keep-alive を止めておけば、つながらなくなった接続を早く切れる。",
+    "why": "ドキュメントによると、既定のタイムアウトは 10 分で、タイムアウトしたリクエストは既定で 2 回再試行される。"
+   },
+   {
+    "id": "b",
+    "text": "既定のタイムアウトは無制限なので、応答が返るまで待ち続ける。timeout の値はクライアントの作成時にしか指定できないので、応答の速さが求められる経路のためだけに、別のクライアントを用意する必要がある。",
+    "why": "ドキュメントによると、既定は 10 分で、timeout はクライアントでもリクエスト単位でも指定できる。"
+   },
+   {
+    "id": "c",
+    "text": "既定のタイムアウトは 10 分で、タイムアウトしたリクエストは既定で 2 回再試行されるので、最悪で約 30 分になる。応答の速さが求められる経路では、timeout と max_retries をその経路のリクエストに合わせて小さくする。",
+    "why": "Python SDK のドキュメントの Timeouts と Retries の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "既定のタイムアウトは 10 分だが、タイムアウトは再試行の対象外なので、30 分になるのは API が応答を 30 分保留しているためである。stream=True にすれば API が保留しなくなるので、タイムアウトの設定を変える必要はない。",
+    "why": "ドキュメントによると、タイムアウトしたリクエストは既定で 2 回再試行される。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Python SDK のドキュメントによると、リクエストは既定で 10 分でタイムアウトし、timeout の値 (float か httpx の Timeout オブジェクト) で変えられます。タイムアウトすると APITimeoutError になり、タイムアウトしたリクエストは既定で 2 回再試行されます。そのため既定のままでは、1 件のリクエストが最悪で約 30 分かかります。応答の速さが求められる経路では、timeout と max_retries をその経路に合わせて設定します。\n\n見分け方: 既定は 30 秒ではなく 10 分で、タイムアウトは再試行されます (a)。既定は無制限ではなく、timeout はリクエスト単位でも指定できます (b)。タイムアウトは再試行の対象です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+  ],
+  "topics": [
+   "client-sdks"
+  ]
+ },
+ {
+  "id": "dvp-int-039",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "思考を有効にした多ターンの会話アプリを Claude Haiku 4.5 から Claude Haiku 5.5 に移したところ、会話の入力トークンが以前より速く増えるようになった。アプリは thinking ブロックを含む assistant のターンをそのまま送り返しており、調べると、増えた分の大半は前のターンの thinking ブロックの分だった。ドキュメント「Context windows」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Claude Haiku 5.5 では、API が前のターンの thinking ブロックを既定で残し、ほかの入力と同じくコンテキストウィンドウに数えて入力トークンとして課金する。Claude Haiku 4.5 では、送り返した前の thinking ブロックを API が自動で取り除いていた。",
+    "why": "ドキュメントの、モデルごとの thinking ブロックの扱いの説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "Claude Haiku 5.5 では thinking ブロックを送り返すとエラーになるので、アプリが再送を繰り返して入力トークンが増えている。送り返す前に、すべての thinking ブロックを自分で取り除く必要がある。",
+    "why": "ドキュメントによると、thinking ブロックを送り返してもエラーにはならない。前の thinking ブロックを残すか取り除くかは、モデルごとに API が決める。"
+   },
+   {
+    "id": "c",
+    "text": "どちらのモデルでも前のターンの thinking ブロックは API が自動で取り除くので、thinking の分は入力に数えられない。増えたように見えるのは、usage の input_tokens に thinking の出力トークンが合算されて表示されるためである。",
+    "why": "ドキュメントによると、Claude Haiku 5.5 は前の thinking ブロックを既定で残すモデルに含まれ、残したブロックは入力トークンとして数えられる。"
+   },
+   {
+    "id": "d",
+    "text": "Claude Haiku 5.5 では thinking のトークンが出力ではなく入力として課金されるので、同じ量の思考でも入力トークンが増えて見える。生成された thinking は、出力トークンには数えられない。",
+    "why": "ドキュメントによると、thinking のトークンは生成されたときに出力トークンとして 1 回課金される。残された前の thinking が後のリクエストの入力として課金される。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Context windows」によると、前の assistant のターンの thinking ブロックがコンテキストウィンドウに残るかはモデルによります。Claude Opus 4.5 以降の Opus、Claude Sonnet 4.6 以降の Sonnet、Claude Haiku 5.5 などでは、API が既定で残し、ほかの入力と同じく数えられ、後のリクエストの入力トークンとして課金されます。それより前の Opus と Sonnet、Claude Haiku 4.5 までの Haiku では、送り返した前の thinking ブロックを API が自動で取り除きます。なお料金のページによると、Claude 4.7 以降のモデルは新しいトークナイザーで、同じ文章のトークン数が約 30% 多くなります。\n\n見分け方: 送り返してもエラーにはなりません (b)。Claude Haiku 5.5 は残すモデルです (c)。thinking は生成時に出力として課金されます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+   "https://platform.claude.com/docs/en/build-with-claude/thinking",
+   "https://platform.claude.com/docs/en/about-claude/pricing"
+  ],
+  "topics": [
+   "context-windows",
+   "thinking"
+  ]
+ },
+ {
+  "id": "dvp-int-040",
+  "cert": "developer-pro",
+  "domain": "production-integration-reliability-and-knowledge-grounding",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の環境を limited の networking にし、allowed_hosts には社内の API のホストだけを入れた。エージェントには社外の MCP サーバーを宣言しているが、そのホストは allowed_hosts に入れていない。この状態でセッションを作るとどうなるか。ドキュメントに沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "セッションは作られ、エージェントが MCP のツールを呼んだ時点で 403 のエラーが tool_result として返る。MCP サーバーへの通信は、呼ばれるまでは許可の確認が行われないためである。",
+    "why": "ドキュメントによると、allow_mcp_servers が false のままでは、MCP サーバーのホストが allowed_hosts にないとセッションの作成が 400 で失敗する。"
+   },
+   {
+    "id": "b",
+    "text": "セッションは作られ、MCP サーバーへの通信もそのまま通る。MCP サーバーのエンドポイントは allowed_hosts の確認の対象外で、エージェントの定義に宣言したサーバーには、環境の networking の設定が limited でも unrestricted でも常に接続できるので、環境の側に追加の設定は要らない。",
+    "why": "ドキュメントによると、MCP サーバーのホストへの通信を allowed_hosts の外で許すのは allow_mcp_servers で、既定は false である。"
+   },
+   {
+    "id": "c",
+    "text": "セッションは作られるが、エージェントは MCP サーバーを使えないことに気付かず、ほかのツールで代わりの処理をしようとする。原因は session.error イベントでしか分からないので、イベントを監視する必要がある。",
+    "why": "ドキュメントによると、この場合はセッションの作成そのものが 400 で失敗する。"
+   },
+   {
+    "id": "d",
+    "text": "allow_mcp_servers の既定は false なので、エージェントが宣言した MCP サーバーのホストが allowed_hosts にないと、セッションの作成が 400 のエラーで失敗する。allow_mcp_servers を true にするか、そのホストを allowed_hosts に入れる。",
+    "why": "ドキュメントの allow_mcp_servers の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Environments」によると、limited の networking では、allow_mcp_servers がエージェントに設定された MCP サーバーのエンドポイントへの通信を、allowed_hosts の外で許します。既定は false で、false の間は、エージェント (またはそれが委任できるエージェント) が allowed_hosts にないホストの MCP サーバーを宣言していると、セッションの作成が 400 のエラーで失敗します。「Multiagent orchestration」のページも、allow_mcp_servers を true にするとこの確認が外れると述べています。\n\n見分け方: ツールを呼んだ時点ではなく、作成の時点で失敗します (a)。MCP サーバーへの通信は既定では許されません (b)。セッションは作られません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/environments",
+   "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+  ],
+  "topics": [
+   "managed-agents-environments"
+  ]
  }
 ]

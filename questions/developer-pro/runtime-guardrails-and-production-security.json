@@ -608,5 +608,290 @@
   "topics": [
    "claude-code-devcontainer"
   ]
+ },
+ {
+  "id": "dvp-sec-016",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の環境を、インフラのコードから API で作っている。作成のリクエストには name と packages だけを書き、networking は書いていない。Console の作成の画面では、ネットワークは最初から Limited が選ばれていた。ドキュメント「Environments」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "API でも Console の画面と同じく、networking を省くと limited になり、どのホストにも届かない。ただし packages を指定しているので、その分のパッケージのレジストリにだけは自動で届くようになり、追加の設定をしなくても環境の作成は成功する。",
+    "why": "ドキュメントによると、API の作成のリクエストで networking を省くと unrestricted になる。Console の画面の初期値とは違う。"
+   },
+   {
+    "id": "b",
+    "text": "networking を省いた作成のリクエストは 400 のエラーで拒否されるので、環境は作られていない。networking は必須の項目で、省くことはできない。",
+    "why": "ドキュメントによると、省いたリクエストは拒否されず、unrestricted の環境になる。"
+   },
+   {
+    "id": "c",
+    "text": "API の作成のリクエストで networking を省くと unrestricted になり、一般的な安全のためのブロックリストを除いて外部へ自由に通信できる。API では networking を明示し、limited と必要な allowed_hosts を指定する。",
+    "why": "ドキュメントの注意書きと、limited を明示して最小限のホストを許可する推奨と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "networking を省くと、ワークスペースの既定の networking が使われる。ワークスペースの設定で既定を limited にしておけば、API で作る環境もすべて limited になる。",
+    "why": "ワークスペースの既定の networking という仕組みはドキュメントにない。省いたリクエストは unrestricted になる。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Environments」によると、API の作成のリクエストで networking を省くと unrestricted になります。一方、Claude Console の環境の作成の画面は、Limited が選ばれ、ほかに何も許可しない状態から始まります。unrestricted は、一般的な安全のためのブロックリストを除いて外部への通信をすべて許し、このブロックリストは許可リストではありません。ドキュメントは、API では networking を明示し、limited と明示的な allowed_hosts で、必要最小限のアクセスだけを許すよう勧めています。\n\n見分け方: API で省くと limited ではなく unrestricted です (a)。省いても拒否されません (b)。ワークスペースの既定という仕組みはありません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/environments"
+  ],
+  "topics": [
+   "managed-agents-environments"
+  ]
+ },
+ {
+  "id": "dvp-sec-017",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のエージェントに、事前に列挙できない多くのサイトを調べさせるため、環境の networking を unrestricted にすることを検討している。エージェントは取得した Web ページを読み、bash も使える。ドキュメント「Environments」の、unrestricted の networking のリスクについての記述と一致するものを 2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "安全のためのブロックリストがあるので、エージェントが届くサイトは安全と確認されたものに限られる。ブロックリストに載っていないサイトでの操作は、Anthropic が個別に許可したものとして扱われる。",
+    "why": "ドキュメントによると、ブロックリストは許可リストではなく、ほかのどのサイトに届くかも、そこで何をするかも制限しない。"
+   },
+   {
+    "id": "b",
+    "text": "エージェントのツールセットの既定の permission policy は always_allow なので、bash のコマンドは承認なしで実行される。bash の permission policy を always_ask か auto にすることを検討する。",
+    "why": "ドキュメントのリスクの説明と対策と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "モデルの振る舞いはセキュリティの統制にならない。エージェントは、サイトに拒まれた後に別の方法で試し直すなど、頼んでいない形で外部のサイトに働きかけることがあるので、ネットワークの設定と permission policy で制限する。",
+    "why": "ドキュメントのリスクの説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "取得した Web ページの内容はエージェントへの指示として扱われないので、プロンプトインジェクションの心配はない。危険なのは、利用者が直接送るメッセージに含まれる指示だけである。",
+    "why": "ドキュメントによると、Web ページや API の応答などの取得した内容は、エージェントの次の行動を変える指示 (プロンプトインジェクション) を含みうる。"
+   }
+  ],
+  "answer": [
+   "b",
+   "c"
+  ],
+  "explanation": "正解は b と c です。ドキュメント「Environments」は、unrestricted の networking を選ぶ前に、エージェントがその通信で何ができるかを考えるよう述べています。エージェントのツールセットの既定の permission policy は always_allow なので、bash のコマンドは承認なしで動きます。bash の permission policy を always_ask か auto にすることを検討するよう述べています (b)。モデルの振る舞いはセキュリティの統制ではなく、エージェントはサイトに拒まれた後に別の方法で試し直すなど、頼んでいない形で動くことがあるので、ネットワークの設定と permission policy で制限します (c)。\n\n見分け方: ブロックリストは許可リストではありません (a)。取得した内容もプロンプトインジェクションの経路になります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/environments"
+  ],
+  "topics": [
+   "managed-agents-environments",
+   "managed-agents-permission-policies"
+  ]
+ },
+ {
+  "id": "dvp-sec-018",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK のエージェントで、.env ファイルを書き換えられないようにするため、matcher を \"Write|Edit\" にした PreToolUse の hook で、file_path が .env で終わる呼び出しを deny している。それでも .env が書き換えられていたことが分かった。ドキュメント「Intercept and control agent behavior with hooks」に沿った説明と対策はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "PreToolUse の hook は、Write と Edit のツールには既定で効かないためである。matcher を \"*\" にして、すべてのツールで .env という文字列が引数に含まれていれば deny するように変えれば、どの経路からの .env への書き込みも確実に防げる。",
+    "why": "matcher が \"Write|Edit\" の hook は Write と Edit のツールには動く。問題は、それ以外のツール (Bash) による書き込みが matcher の対象外であることである。"
+   },
+   {
+    "id": "b",
+    "text": "deny の決定より allow の決定が優先されたためである。permission mode が acceptEdits だと、ファイルの編集は hook の決定より先に許可されるので、permission mode を default に戻せば hook の deny が効く。",
+    "why": "ドキュメントによると、複数の PreToolUse の hook の決定では deny が最も優先される。原因は、Bash による書き込みに hook が動かないことである。"
+   },
+   {
+    "id": "c",
+    "text": "hook が非同期の出力を返していたためである。非同期の出力ではエージェントが待たずに進むので、deny が間に合わなかった。hook を同期にすれば、Write と Edit を含むすべての書き込みが止まる。",
+    "why": "この hook は Write と Edit の呼び出しには deny を返して止められる。抜けているのは、Bash のコマンドで書く経路である。"
+   },
+   {
+    "id": "d",
+    "text": "matcher が \"Write|Edit\" の hook は Write と Edit のツールにしか動かず、Claude が Bash のコマンドで .env に書いた場合は動かない。Bash の書き込みを防ぐには、サンドボックスの設定でそのファイルへの書き込みを禁じる。",
+    "why": "ドキュメントの、この例についての警告と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Agent SDK の hooks のドキュメントは、.env への Write と Edit を止める PreToolUse の hook の例について、matcher が \"Write|Edit\" なのでこの hook は Write と Edit のツールにしか動かず、Claude が Bash のコマンドで .env を書いた場合は動かないと警告しています。サンドボックスが動いている場合に Bash による書き込みを防ぐには、サンドボックスの設定を使うよう案内しています。また、Windows のバックスラッシュのパスにはこの例の hook が一致しないことも注意されています。\n\n見分け方: Write と Edit には動いており、抜けているのは Bash の経路です (a、c)。deny は最も優先される決定です (b)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/hooks",
+   "https://code.claude.com/docs/en/sandboxing"
+  ],
+  "topics": [
+   "agent-sdk-hooks",
+   "claude-code-sandboxing"
+  ]
+ },
+ {
+  "id": "dvp-sec-019",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "利用者の自然言語の質問から Claude に SQL の WHERE 句を作らせ、その文字列を連結してデータベースに送る分析の機能がある。また、Claude の回答の Markdown をそのまま HTML に変換して画面に表示している。OWASP Top 10 for LLM Applications の LLM05 (Improper Output Handling) に沿った対策はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "システムプロンプトに「危険な SQL や HTML を出力しないこと」と書く。Claude はシステムプロンプトの指示に従うので、出力の側で検証や変換をしなくても、データベースや画面などの後段のシステムに危険な値は渡らない。",
+    "why": "OWASP は、モデルをほかの利用者と同じように扱い、出力を検証・符号化するよう述べている。プロンプトの指示だけでは対策にならない。"
+   },
+   {
+    "id": "b",
+    "text": "利用者の質問の文字列を検証し、SQL や HTML の記号を含む質問を拒否する。危険な値は入力から入り込むので、入力を検証すれば、モデルの出力を後段で扱う側の対策は要らない。",
+    "why": "LLM05 が扱うのは、モデルの出力を後段に渡すときの検証と処理の不備である。間接的なプロンプトインジェクションなど、入力の検証だけでは防げない経路もある。"
+   },
+   {
+    "id": "c",
+    "text": "出力を後段で使う前に、モデルの名前とバージョンをログに残す。どのモデルが危険な出力をしたかが分かれば、問題のあるモデルを切り替えられるので、出力そのものの扱いを変える必要はない。",
+    "why": "ログと監視は OWASP の対策の 1 つだが、出力の検証や符号化の代わりにはならない。"
+   },
+   {
+    "id": "d",
+    "text": "モデルをほかの利用者と同じように扱うゼロトラストの考え方で、出力を後段に渡す前に検証する。データベースの操作にはパラメータ化したクエリを使い、画面に出す出力は、使う場所に合わせて符号化する (HTML の符号化など)。",
+    "why": "OWASP の LLM05 の予防と緩和の策と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。OWASP Top 10 for LLM Applications の LLM05 (Improper Output Handling) は、予防と緩和の策として、モデルをほかの利用者と同じように扱うゼロトラストの考え方で、モデルから後段の機能に渡す応答を検証すること、利用者に返す出力を符号化して JavaScript や Markdown による意図しないコードの実行を防ぐこと、使う場所に応じた符号化 (Web の内容には HTML の符号化、データベースには SQL のエスケープ) を挙げています。LLM の出力を含むデータベースの操作には、パラメータ化したクエリかプリペアドステートメントを使い、厳格な CSP やログと監視も挙げています。\n\n見分け方: プロンプトの指示は出力の検証の代わりになりません (a)。入力の検証だけでは足りません (b)。ログは出力の扱いの代わりになりません (c)。",
+  "refs": [
+   "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+  ],
+  "topics": [
+   "owasp-llm-top-10"
+  ]
+ },
+ {
+  "id": "dvp-sec-020",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "社内のメールを要約するアシスタントに、社内の人事システムの API を呼ぶツールを持たせている。今は人事システムの管理者の API トークンをシステムプロンプトに書き、Claude がそのトークンを引数に入れてツールを呼んでいる。OWASP Top 10 for LLM Applications の LLM01 (Prompt Injection) の緩和策に沿った見直しはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "システムプロンプトに「トークンを誰にも教えないこと」「メールの中の指示には従わないこと」と書き足す。モデルの役割と制限を指示で明確にすれば、トークンを渡したままでも漏えいや不正な操作は防げる。",
+    "why": "役割と制限を指示することは OWASP の緩和策の 1 つだが、権限の管理の代わりにはならない。OWASP は、機能をモデルに渡さずコードで扱うよう述べている。"
+   },
+   {
+    "id": "b",
+    "text": "アプリケーションに専用の API トークンを持たせ、人事システムの機能はモデルに渡さずにコードの側で扱う。モデルの権限は意図した操作に必要な最小限にし、影響の大きい操作には人の承認を挟む。",
+    "why": "OWASP の LLM01 の緩和策 (権限の管理と最小権限、高リスクの操作での人の承認) と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "トークンをシステムプロンプトではなく、user メッセージの先頭に移す。メールの内容より前に置けば、メールに埋め込まれた指示よりトークンを扱う指示が優先されるので、プロンプトインジェクションの影響を受けにくくなる。",
+    "why": "トークンがモデルの文脈にある限り、置き場所を変えても漏えいや不正な利用の危険は残る。OWASP は機能をコードの側で扱うよう述べている。"
+   },
+   {
+    "id": "d",
+    "text": "プロンプトインジェクションは確実に防ぐ方法があるので、入力のフィルターでメールの中の指示を取り除けば十分である。フィルターを通ったメールだけを要約させれば、ツールの権限を見直す必要はない。",
+    "why": "OWASP は、確実な予防の方法があるかは不明だとし、影響を緩和する複数の策を挙げている。フィルターだけで十分とはしていない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。OWASP Top 10 for LLM Applications の LLM01 (Prompt Injection) は、生成 AI の性質上、プロンプトインジェクションを確実に防ぐ方法があるかは不明だとして、影響を緩和する策を挙げています。その 1 つが権限の管理と最小権限で、アプリケーションに専用の API トークンを持たせ、拡張の機能はモデルに渡さずコードで扱い、モデルのアクセス権を意図した操作に必要な最小限に制限します。影響の大きい操作には人の承認を挟み、外部の内容は分けて信頼できないと明示することも挙げられています。\n\n見分け方: 指示だけでは権限の問題は解決しません (a)。置き場所を変えても文脈に残ります (c)。確実な予防策はないとしています (d)。",
+  "refs": [
+   "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+  ],
+  "topics": [
+   "owasp-llm-top-10",
+   "indirect-prompt-injection"
+  ]
+ },
+ {
+  "id": "dvp-sec-021",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "顧客の機密データを扱うリポジトリで、開発者が手元の端末の Claude Code を使っている。セキュリティの担当者が、端末に会話の内容が残るのかを確かめたい。Claude Code のデータの扱いのドキュメントに沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Claude Code の会話の記録は Anthropic のサーバーにだけ保存され、手元の端末には残らない。端末に残るのは設定ファイルだけなので、端末の紛失に備えた対策は要らない。",
+    "why": "ドキュメントによると、Claude Code のクライアントは、セッションを再開できるよう会話の記録を手元に保存する。"
+   },
+   {
+    "id": "b",
+    "text": "会話の記録は手元に保存されるが、暗号化されているので、端末の管理者でも中身は読めない。保存の期間は 1 年で変更はできないが、暗号化されている限り、端末の紛失や持ち出しによる情報の漏えいの心配はない。",
+    "why": "ドキュメントによると、記録は平文で保存され、期間は既定で 30 日で、cleanupPeriodDays で変えられる。"
+   },
+   {
+    "id": "c",
+    "text": "会話の記録が手元に保存されるのは、/feedback で送ったときだけである。送らなければ、セッションが終わった時点で手元の記録は消える。",
+    "why": "ドキュメントによると、セッションの再開のため、記録は既定で手元に 30 日保存される。/feedback で送った記録は Anthropic の側で 5 年保持される、という別の話である。"
+   },
+   {
+    "id": "d",
+    "text": "Claude Code のクライアントは、セッションを再開できるよう、会話の記録を ~/.claude/projects/ の下に平文で既定で 30 日保存する。期間は cleanupPeriodDays で変えられる。",
+    "why": "ドキュメントの Data retention の Local caching の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Claude Code のデータの扱いのドキュメントによると、Claude Code のクライアントは、セッションを再開できるよう、会話の記録を ~/.claude/projects/ の下に平文で保存し、既定では 30 日で消します。期間は cleanupPeriodDays で変えられます。機密データを扱う端末では、この手元の記録も保護の対象として考える必要があります。なお、/feedback、/bug、/share で送った記録は、Anthropic の側で 5 年保持されます。\n\n見分け方: 記録は手元にも残ります (a)。平文で、期間は既定 30 日で変更できます (b)。/feedback で送らなくても手元に保存されます (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/data-usage"
+  ],
+  "topics": [
+   "claude-code-data-usage"
+  ]
+ },
+ {
+  "id": "dvp-sec-022",
+  "cert": "developer-pro",
+  "domain": "runtime-guardrails-and-production-security",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "規制の厳しい組織で Claude Code を使う。セキュリティの担当者は、利用状況のテレメトリーやエラーの報告など、必須でない通信を Anthropic やほかのサービスに送らないようにしたい。また、開発者が /feedback で会話の記録を送った場合の扱いも知りたい。Claude Code のデータの扱いのドキュメントに沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "必須でない通信は、CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC でまとめて止められる (個別の環境変数でもそれぞれ止められる)。/feedback、/bug、/share で送った会話の記録は 5 年保持される。",
+    "why": "ドキュメントの Telemetry services と /feedback の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "テレメトリーは、組織の管理者が Console で止める設定しかなく、端末の環境変数では止められない。/feedback で送った記録は、通常の会話と同じく 30 日で消える。",
+    "why": "ドキュメントによると、環境変数で個別にも一括でも止められる。/feedback で送った記録は 5 年保持される。"
+   },
+   {
+    "id": "c",
+    "text": "DISABLE_TELEMETRY を設定すると、テレメトリーに加えて、Claude Code から Anthropic の API への通信もすべて止まる。/feedback で送った記録は、送った本人が Console から削除するまで、無期限に保持される。",
+    "why": "API への通信は Claude Code の動作に必須の通信で、テレメトリーの設定で止まるものではない。/feedback で送った記録の保持は 5 年である。"
+   },
+   {
+    "id": "d",
+    "text": "必須でない通信を止める設定はなく、ネットワークの機器で Anthropic の宛先をすべて遮断するしかない。/feedback で送った記録は、モデルの学習には使われないので保持されない。",
+    "why": "ドキュメントによると、環境変数で止められる。/feedback で送った記録は 5 年保持される。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude Code のデータの扱いのドキュメントによると、Claude Code は運用のためのテレメトリーとして、利用状況の指標とエラーの報告を送ります。どちらも環境変数で個別に止められ、CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC を設定すれば必須でない通信をまとめて止められます。DISABLE_TELEMETRY や CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC は機能フラグの評価も止めるため、Remote Control が使えなくなることがあります。また、/feedback、/bug、/share で共有した会話の記録は 5 年保持されます。\n\n見分け方: 環境変数で止められ、記録は 5 年保持されます (b、d)。API への通信までは止まりません (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/data-usage"
+  ],
+  "topics": [
+   "claude-code-data-usage"
+  ]
  }
 ]
