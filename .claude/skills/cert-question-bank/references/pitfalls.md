@@ -175,3 +175,9 @@
 - CCDV-P の 20 問の追加(2026-11-29): 書いた直後は、単一選択 18 問のうち 17 問で正解が最長だった。誤答に条件や理由を書き足して 1 位を 6 問に減らした。目測で足した字数は足りないことが多いので、1 回で直そうとせず、測り直してもう一度直す前提で進める。
 - Claude in Amazon Bedrock(bedrock-mantle)と Claude Models on Google Cloud (Google managed)は、サーバー側のフォールバック(fallbacks パラメータ)、Message Batches、Claude Managed Agents にも対応しない。「Messages API と同じ形」という説明を、機能も同じと読まない。
 - 「10 percent」「20 MB」も、間がノーブレークスペースのことがある。照合の正規表現は `.` でつなぐ。
+- CCDV-P の 60 問の追加(2026-11-29、80 → 140 問): 3 回に分けて書いたが、どの回も書いた直後は単一選択の 7〜9 割で正解が最長だった。誤答の書き足しは、目測ではなく `[...text].length` で字数を測って決める。1 位を減らすと今度は 2 位に偏るので、一部の問題では誤答を 2 つ伸ばして 3 位以下にする。
+- API バージョン 2026-10-21 で temperature、top_p、top_k が削除され、送ると既定の値でも 400 になった。SDK の新しいメジャーバージョンはこのバージョンを送り、API キーを X-Api-Key ではなく Authorization: Bearer で送る。サンプリングのパラメータを前提にした選択肢や解説を書かない。
+- MCP 仕様 2026-07-28 版では、Streamable HTTP のセッション(Mcp-Session-Id)、initialize のハンドシェイク、Last-Event-ID による再開が削除された。それより前の版を前提にした「セッションを保つ」設計を正解にしない。
+- CCAR-P の `api-data-retention` トピックの要約は「取り決めは ZDR と HIPAA readiness の 2 つ」と書いているが、現在のページは Legacy ZDR、HIPAA readiness、Enterprise Frontier Safeguards(EFS ZDR、ベータ)の 3 つとしている。CCDV-P に流用したものは直した。CCAR-P の版は未修正(2026-11-29)。
+- Claude Code のサブエージェントは、2026-11-29 のドキュメントでは既定でメインの会話から 3 層下まで入れ子で起動できる(CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)。「サブエージェントはほかのサブエージェントを起動できない」を正解にしない。
+- LLM による採点のこつ(develop-tests)は、2026-11-29 のドキュメントでは「採点のモデルの thinking を有効にして点数の前に考えさせる」と書いている。

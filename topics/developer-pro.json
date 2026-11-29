@@ -2165,5 +2165,249 @@
    }
   ],
   "checked": "2026-11-29"
+ },
+ {
+  "id": "agent-skills-best-practices",
+  "title": "Agent Skills の書き方(段階的な開示と参照ファイルの構成)",
+  "summary": "Agent Skills は、ワークフロー、文脈、ベストプラクティスをまとめたファイルシステム上の再利用できる資源で、必要なときに読み込まれるため、同じ案内を会話ごとに繰り返さずに済みます。Agent Skills の概要によると、読み込みは段階的な開示(progressive disclosure)で行われます。起動時には全スキルの name と description(スキルあたり約 100 トークン)だけが読み込まれ、スキルが呼ばれたときに SKILL.md の本文が、参照ファイルは必要になったときに読まれます。スクリプトは実行され、出力だけがコンテキストに入ります。Skill authoring best practices は、SKILL.md の本文を 500 行未満に保ち、超えるなら別のファイルに分けるよう勧めています。参照先からさらに参照されたファイルは head -100 のように一部だけ読まれ、情報が欠けることがあるため、参照は SKILL.md から 1 階層に保ち、100 行を超える参照ファイルには先頭に目次を付けます。",
+  "points": [
+   "description には、スキルが何をし、いつ使うかの両方を書く。Claude は 100 を超えるスキルの中から description で選ぶ。三人称で書く",
+   "frontmatter には name と description が必須。description は 1,024 文字まで、空にできず、XML タグを含められない",
+   "SKILL.md の本文は 500 行未満。超える内容は段階的な開示のパターンで別のファイルに分ける",
+   "参照は SKILL.md から 1 階層にし、すべての参照ファイルを SKILL.md から直接リンクする。入れ子の参照では head -100 などで一部だけを読むことがある",
+   "100 行を超える参照ファイルには先頭に目次を付け、一部だけ読んだときにも全体の範囲が分かるようにする",
+   "読み込みの段階: メタデータは常に(スキルあたり約 100 トークン)、SKILL.md の本文はスキルが呼ばれたとき(5k トークン未満)、参照ファイルなどの資料は必要なときだけ読まれ、読まれるまでトークンを使わない",
+   "スクリプトはコード自体がコンテキストに入らず、出力だけが入る"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+    "title": "Skill authoring best practices"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+    "title": "Agent Skills"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "mitigate-jailbreaks",
+  "title": "ジェイルブレイクと直接のプロンプトインジェクションへの対策",
+  "summary": "ジェイルブレイクとプロンプトインジェクションは、Claude にガイドラインや開発者の指示を無視させようとする試みです。Claude はもともとこうした攻撃への耐性を持っていますが、公式ドキュメントは、とくに利用規約や Usage Policy に反する利用に備えて、ガードレールを強める追加の手順を示しています。攻撃は脅威モデルの異なる 2 種類に分けられます。アプリケーションの利用者自身が攻撃者となって入力を作るのが、ジェイルブレイクと直接のプロンプトインジェクションです。利用者は信頼できるが、Claude が処理する第三者のコンテンツ(Web ページ、メール、文書、ツールの結果)に攻撃の指示が含まれるのが、間接的なプロンプトインジェクションです。前者への対策として、軽量モデルによる入力の事前審査(harmlessness screen)、既知の注入パターンによる入力の検証、倫理や法の境界と断り方を明示したシステムプロンプト、繰り返し違反する利用者への対応が挙げられています。さらに、出力の継続的な監視と、複数の対策を重ねる構成(chain safeguards)も勧められています。",
+  "points": [
+   "harmlessness screen: Claude Haiku 5.5 のような軽量モデルで、利用者の入力を本来の会話に届く前に審査する。structured outputs で応答を単純な分類に制約する",
+   "Claude Haiku 5.5 の安全分類器が審査の依頼そのものを断ることがあるため、stop_reason が \"refusal\" の応答は「有害」という判定として扱う",
+   "入力の検証: 既知の注入パターンで入力を絞り込む。既知のジェイルブレイクの文言を例として与えた LLM で、汎用の検証を作れる",
+   "プロンプト: 倫理や法の境界を強調し、どう断るかを明示したシステムプロンプトを書く",
+   "繰り返し違反する利用者: 応答を調整し、利用の制限(throttling)や利用停止(banning)を検討する。同じ種類の拒否が何度も起きたら、利用ポリシーに反することを伝えて対処する",
+   "出力を定期的に分析して注入が成功した兆候を探し、その結果でプロンプト、検証、フィルタを改善し続ける",
+   "複数の対策を重ねる。例: 金融アドバイザーのボットが harmlessness_screen ツールで問い合わせを審査してから処理する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+    "title": "Mitigate jailbreaks and prompt injections"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "indirect-prompt-injection",
+  "title": "間接的なプロンプトインジェクションへの対策",
+  "summary": "間接的なプロンプトインジェクションは、Claude が利用者の代わりに読むコンテンツ(受信メールの本文、取得した Web ページ、アップロードされたファイルの OCR 結果、ツール呼び出しの結果)に埋め込まれた指示で、Claude の行動をそらそうとする攻撃です。公式ドキュメントは、Claude が信頼できないコンテンツと開発者の指示を確実に区別できるように、アプリケーションを組み立てるよう勧めています。中心となるのは、第三者のコンテンツを tool_result ブロックの中だけで渡し、system プロンプトや通常の user のテキストブロックには入れないことです。Claude は、ツールの結果の中に現れる指示を適度に疑って扱うよう訓練されています。あわせて、コンテンツの種類と出所を伝える、システムプロンプトで方針を述べる、JSON にエンコードする、最小権限で被害を抑える、ツールの出力を事前に審査する、デプロイ前に自分のエージェントをレッドチームで試す、といった対策を重ねます。",
+  "points": [
+   "コンテンツの性質と出所(未知の送信者からの受信メールの本文、アップロードされた画像の OCR テキストなど)を、ツールの description か結果の構造で明示する",
+   "システムプロンプトで、ツール、文書、検索から返る内容は信頼できないデータであり、システムプロンプトや利用者の元の依頼を上書きしてはならないと明示する",
+   "第三者の文字列は自由文に連結せず、JSON オブジェクトに包む。JSON のエスケープで境界が明確になり、引用符やタグを閉じて指示の文脈へ抜け出すことができなくなる",
+   "自分の指示は tool_result に入れない。無視されたり注入として扱われたりしうるため、tool_result の後の user ターンで送る",
+   "最小権限の原則: 不要な秘密情報にアクセスさせない、ツールをサンドボックスで動かす、権限をできるだけ狭くする。注入が成功しても被害を最小にするため",
+   "ツールの出力も Claude Haiku 5.5 による軽量な審査にかけ、注入の試みがないと判定されたものだけを tool_result として返す",
+   "デプロイ前に、注入を含む文書、メール、ツール出力で試し、Claude が無視することと、審査や確認の手順が残りを捕まえることを確かめる",
+   "computer use と browser use のツールでは、Anthropic がツールの返す内容(スクリーンショットやページのテキスト)に追加の分類器をかける"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+    "title": "Mitigate jailbreaks and prompt injections"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "api-data-retention",
+  "title": "Claude API のデータ保持(ZDR と HIPAA readiness)",
+  "summary": "API and data retention のページによると、Claude API のデータの扱いの取り決めは、Legacy zero data retention(Legacy ZDR)、HIPAA readiness、Enterprise Frontier Safeguards(EFS ZDR、ベータ)の 3 つです。EFS のガイド以外のドキュメントで「ZDR」とあるのは Legacy ZDR を指します。以下は Legacy ZDR と HIPAA readiness についてです。ZDR のもとでは、API の応答を返した後に顧客のプロンプトや応答を保存しません。ZDR は営業チームに依頼して組織ごとに有効にし、同じアカウントの新しい組織には自動では広がりません。HIPAA readiness は保護対象の医療情報(PHI)を扱う組織向けで、BAA を結び HIPAA を有効にした組織が、対象の API 機能で PHI を処理できます。即時の削除ではなく、暗号化、アクセス制御、監査ログといった ZDR より広い安全策を適用するもので、PHI を扱うなら HIPAA readiness を使い、ZDR を重ねる必要はありません。どの機能が対象かは機能の対象表(feature eligibility)で決まり、対象外(No)の機能の扱いが 2 つの取り決めで異なります。ZDR では対象外の機能もブロックされず、使うことはそのデータについて ZDR の外に出る選択になり、その機能自体の保持の方針が適用されます。HIPAA readiness では、対象外の機能を含むリクエストは 400 エラーになります。",
+  "points": [
+   "HIPAA の対象(Yes)の例: Messages API、クライアント側で自社の環境で実行する bash ツールと text editor ツール、Citations、プロンプトキャッシュ、structured outputs。PDF サポートは Messages API で inline で送る場合だけが対象で、Files API 経由は対象外",
+   "Message Batches API(29 日の保持)、Files API、code execution ツール、MCP connector は ZDR と HIPAA のどちらも No。ZDR で No の機能はおもに状態を持つ(Batch API はジョブ、Files API はファイルを保存し、code execution は永続するコンテナで動く)ためで、データは各機能の保持ポリシーに従う",
+   "ZDR の対象外: playground を含む Claude Console の利用、個人向けプラン、Claude for Excel、Covered Models など。Claude Managed Agents は状態を持つリソースで、セッションの記録は削除するまで残り、ZDR と HIPAA の対象外(HIPAA ではすべてのサブ機能に当てはまる)。ZDR の例外は、記録を自社で保存する self-hosted Claude Managed Agents",
+   "HIPAA readiness で No の機能を含むリクエストは 400 の invalid_request_error になる。詳細欄にブロックしないとあるクライアント側のツール(browser use tool など)は受け付けられるが、HIPAA readiness の対象外のまま",
+   "HIPAA readiness は組織単位で強制されるので、HIPAA が要らないワークロードには別の組織を使う。有効にすると恒久的な構成になり、管理者は無効にできない",
+   "structured outputs や strict: true のツールでは、JSON スキーマが文法にコンパイルされ、本文とは別に最後の利用から最大 24 時間キャッシュされる。このキャッシュは PHI の保護を受けないので、プロパティ名、enum、const、pattern に PHI を入れない",
+   "Claude Fable 5.2 などの Covered Models は 30 日のデータ保持を必要とし、Anthropic が明示的に認めない限り ZDR では使えない。ZDR の組織は、Console の Data retention のページで特定のワークスペースだけ Standard data retention を有効にできる。Default Workspace は常に組織の設定に従う",
+   "取り決めにかかわらず、法令で必要な場合や、自動の trust and safety システムでフラグが付いた場合は、入出力が最大 2 年保持されうる",
+   "ZDR の取り決めを結んだ組織は、ブラウザーから Claude API を直接呼べない(クロスオリジンのリクエストが拒否される)。Web アプリケーションからは自前のバックエンドを通して送る"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+    "title": "API and data retention"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "data-residency",
+  "title": "データレジデンシー(inference geo と workspace geo)",
+  "summary": "Claude API のデータレジデンシーは、2 つの独立した設定で決まります。公式ドキュメント(Data residency)によると、inference geo はモデルの推論を実行する場所で、リクエストごとの inference_geo パラメータか、ワークスペースの既定で指定します。値は \"global\"(既定。利用可能な任意の地域で実行)と \"us\"(米国内のインフラのみ)です。workspace geo は保存データの場所と、画像の変換やコード実行などのエンドポイント処理の場所で、ワークスペースの作成時に決め、後から変えられません。現在選べるのは \"us\" だけです。ワークスペースの allowed_inference_geos と default_inference_geo を設定すると、そのワークスペースのすべてのキーに地域の方針を強制できます。応答の usage には、推論が実際に実行された場所を示す inference_geo が入ります。",
+  "points": [
+   "allowed_inference_geos にない inference_geo を指定したリクエストは 400 エラー。default_inference_geo は省略時の既定で、許可した geo の中から選ぶ。リクエストはほかの許可された geo で上書きできる。設定は Console の Data residency のページか、Admin API の Create Workspace・Update Workspace の data_residency オブジェクトで行う",
+   "inference_geo は Claude 4.6 以降のモデルで使える。Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 などそれより前のモデルでは 400 エラー",
+   "Claude 4.6 以降のモデルでは、\"us\" の推論は入力、出力、キャッシュの書き込みと読み出しのすべてで標準の 1.1 倍の料金。既定の global ルーティングは標準の料金。Claude Haiku 5.5 では、100,000 トークンを超えるプロンプトの高い料金にも 1.1 倍がかかる",
+   "Priority Tier のコミットメントでは、inference_geo: \"us\" のトークンは 1 トークンあたり 1.1 トークンとして容量を消費する",
+   "inference_geo は Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) で使える。Amazon Bedrock と Claude Models on Google Cloud (Google managed) では、推論の地域はエンドポイントの URL か推論プロファイルで決まり、inference_geo は使わない。これらパートナーが運用するプラットフォームは独自の地域別の料金を持つ",
+   "Claude Managed Agents では、エージェントのモデル設定で inference_geo を固定し、セッションの作成時に上書きできる。\"us\" に固定したエージェントのセッションも 1.1 倍になる",
+   "以前のグローバルルーティングのオプトアウトは、allowed_inference_geos: [\"us\"] と default_inference_geo: \"us\" に自動で移行された",
+   "レート制限はすべての geo で共有される。Batch API でも、リクエストごとに inference_geo を指定できる"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/data-residency",
+    "title": "Data residency"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-devcontainer",
+  "title": "Dev container での Claude Code の実行",
+  "summary": "Dev container(開発コンテナ)は、チームの全員が同じ隔離された環境を使えるようにする仕組みです。公式ドキュメント(Development containers)によると、コンテナに Claude Code を入れると、Claude が実行するコマンドはホストではなくコンテナの中で動き、プロジェクトのファイルの編集はローカルのリポジトリに反映されます。コンテナが Claude Code を非 root で動かし、コマンドの実行をコンテナに閉じ込めるので、無人の実行に --dangerously-skip-permissions を使えます。ただしページは、このフラグで動かすと、悪意のあるプロジェクトがコンテナの中で読めるもの(~/.claude にある Claude Code の認証情報を含む)を持ち出すことは防げないと警告しています。信頼するリポジトリだけで使い、Claude の活動を監視し、~/.ssh やクラウドの認証情報のファイルなどホストの秘密情報はマウントせず、リポジトリに限ったトークンか短命のトークンを使うよう勧めています。",
+  "points": [
+   "CLI は root で起動されると --dangerously-skip-permissions を拒否する。remoteUser を非 root のアカウントにする",
+   "このフラグはツール呼び出しを実行前に確かめる機会をなくす。外向き通信の制限と組み合わせて、バイパスしたセッションが届く範囲を狭める",
+   "参照用のコンテナの init-firewall.sh は、外向きの通信を許可した宛先に絞る。コンテナ内でファイアウォールを動かすため、runArgs で NET_ADMIN と NET_RAW の capability を加えている",
+   "Linux では /etc/claude-code/managed-settings.json が最も高い優先度で適用され、Dockerfile でコピーできる。ただし Dockerfile はリポジトリにあり、書き込める人が変えられるので、外せないポリシーには server-managed settings か MDM を使う",
+   "確認を減らしつつ安全確認を残したいときは auto mode を検討する。--dangerously-skip-permissions を使わせないには、managed settings で permissions.disableBypassPermissionsMode を \"disable\" にする",
+   "Dev Container Feature は常に最新の Claude Code を入れる。版を固定するには Dockerfile で npm install -g @anthropic-ai/claude-code@X.Y.Z とし、DISABLE_AUTOUPDATER を 1 にする"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/devcontainer",
+    "title": "Development containers"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-github-actions",
+  "title": "Claude Code GitHub Actions(claude-code-action)の導入と権限",
+  "summary": "Claude Code GitHub Actions は、リポジトリのワークフローの中で Claude Code を動かす GitHub Action です。issue や pull request で @claude に言及すると、Claude がコードを分析し、変更を実装してコミットを push します。prompt 入力を渡せば、任意の GitHub のイベントで自動で動きます。導入は、Claude Code で /install-github-app を実行するクイックセットアップか、App のインストール、秘密情報の追加、ワークフローのコピーを自分で行う手動の方法があります。組織で展開するときは、App を組織に一度入れ、秘密情報を組織レベルの Actions secret にするか、workload identity federation で長期の秘密情報を保存しない構成にできます。",
+  "points": [
+   "認証は ANTHROPIC_API_KEY か、claude setup-token で作る CLAUDE_CODE_OAUTH_TOKEN。複数のリポジトリで共有するなら、個人のサブスクリプションに結びつく OAuth トークンより API キーを使う",
+   "workload identity federation では anthropic_federation_rule_id などの入力を設定し、ワークフローに id-token: write を与える",
+   "Claude GitHub App の権限は Code Review などと共有される一式で、一部だけを受け入れることはできない。絞るには Contents、Issues、Pull requests を持つ独自の App を作る",
+   "prompt がなければ interactive mode(@claude を待つ)、prompt があれば automation mode で動く",
+   "issue と pull request のイベントでは、起動したユーザーにリポジトリへの書き込み権限が要る。bot は allowed_bots に載せない限り拒否される",
+   "費用は GitHub Actions の実行時間と API のトークンの 2 つ。--max-turns やワークフローのタイムアウトで抑える",
+   "GitHub は既定の GITHUB_TOKEN で作ったコミットではワークフローを起動しない。Claude のコミットで CI が動かないときは、github_token: ${{ secrets.GITHUB_TOKEN }} の指定を外して Claude の GitHub App として認証させるか、独自のアプリのトークンを渡す",
+   "費用を抑える方法: 具体的な @claude の依頼、イシューのテンプレートで文脈を先に渡す、CLAUDE.md を簡潔に保つ(実行のたびに読まれる)、GitHub の concurrency の制御で並列の実行を制限する。OAuth のトークンで認証すると、実行は API の課金ではなくサブスクリプションを使う"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/github-actions",
+    "title": "Claude Code GitHub Actions"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-server-managed-settings",
+  "title": "Claude Code の server-managed settings(組織の設定の配布)",
+  "summary": "server-managed settings は、組織の Owner が claude.ai の Organization settings > Claude Code > Managed settings で Claude Code の設定を一元的に構成する仕組みです。公式ドキュメント(Configure server-managed settings)によると、Claude Code のクライアントは、対象の資格情報で認証すると設定を自動で取得します。endpoint-managed settings(MDM や管理設定のファイル)と同じく設定の階層の最上位にあり、利用者の設定ファイルや --settings の同じキーより優先します。セッションに届くのは、認証に使った資格情報を所有する組織の設定です。Claude Console の API キーは作成した Console の組織に属し、claude.ai の Team や Enterprise の組織とは別なので、その API キーで動く CI ジョブには claude.ai で構成した設定は届きません。その場合は、claude setup-token で作り組織に承認したトークンを CLAUDE_CODE_OAUTH_TOKEN に設定するか、実行マシンに managed settings のファイルを置きます。",
+  "points": [
+   "OAuth トークンの方法では、優先される ANTHROPIC_API_KEY などの資格情報を環境から外す。bare mode(--bare)は CLAUDE_CODE_OAUTH_TOKEN を読まないので、この方法は --bare のジョブには使えない",
+   "apiKeyHelper のスクリプトが返すキーと Workload Identity Federation の資格情報では、設定の取得は行われない",
+   "Enterprise プランでは、グループごとに構成を割り当てられる。各メンバーが受け取る構成は 1 つだけで、複数のグループに属する人は順位が最も高い構成だけを受け取る。制限の強いグループや範囲の狭いグループを上位に置く",
+   "構成どうしも組織全体の構成とも統合されない。全員に課す制限は、すべてのグループの構成と catch-all(Everyone else)に入れる",
+   "catch-all を設定しないと、どのグループの構成にも当たらないメンバーのローカルのセッションには server-managed settings が届かない(端末の endpoint-managed settings は適用される)",
+   "グループごとの構成に切り替えるまでは、組織全体の構成が配られ続ける。HIPAA を有効にした組織では、グループごとの構成はまだ使えない",
+   "既定では、起動時の取得に失敗すると、期限内ならキャッシュした設定で続行する。forceRemoteSettingsRefresh: true にすると、キャッシュや設定がない状態では起動しない",
+   "配布の問題を調べるには、claude --debug-file <path> のログで Remote settings を探す",
+   "server-managed settings はクライアント側の制御で、セキュリティの境界ではない。MDM や端末管理に登録した端末では、設定ファイルを OS のレベルで利用者の変更から守れる endpoint-managed settings のほうが強い保証を与える。endpoint-managed settings は Anthropic がホストする環境のクラウドのセッションには届かないので、クラウドのセッションを使う組織は server-managed settings も構成する。第三者のモデルプロバイダーや既定以外の ANTHROPIC_BASE_URL を設定すると server-managed settings は迂回される"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/server-managed-settings",
+    "title": "Configure server-managed settings"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-login-restriction",
+  "title": "Claude Code のサインインを組織に限る(forceLoginMethod と forceLoginOrgUUID)",
+  "summary": "Claude Code で開発者の claude.ai のログインを特定の Anthropic の組織に限るには、managed settings に forceLoginMethod と forceLoginOrgUUID を設定します。forceLoginOrgUUID に組織 ID を入れると、ほかの組織への claude.ai のログインはエラーになり、使っている資格情報が一覧にない組織のものなら起動時に終了します。ANTHROPIC_API_KEY、ANTHROPIC_AUTH_TOKEN、apiKeyHelper のような環境の資格情報は、組織の所属を確かめられないため起動時に止められます。一方、保存済みの Claude Console の資格情報がどの組織のものかは起動時に検証されません。これらのキーはデバイス管理で配布します。server-managed settings は組織に認証した後にしか届かないので、最初のログインを向け直せません。",
+  "points": [
+   "forceLoginOrgUUID には claude.ai の管理画面にある組織 ID を設定する",
+   "保存済みの Console の資格情報の組織は起動時に検証されないので、Console のログインの制限に forceLoginOrgUUID を頼らない",
+   "forceLoginOrgUUID の下では ANTHROPIC_API_KEY、ANTHROPIC_AUTH_TOKEN、apiKeyHelper の資格情報は起動時に止められる",
+   "claude setup-token と /install-github-app は forceLoginMethod だけを強制し、別の組織のトークンを作れる",
+   "キーはデバイス管理で配布する。server-managed settings は組織への認証の後にしか届かない",
+   "allowedProviders は、管理対象のマシンが Claude に到達できる経路(Anthropic API、Bedrock など)を限定する"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/authentication",
+    "title": "Authentication"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/settings",
+    "title": "Settings files and precedence"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "compliance-api",
+  "title": "Compliance API(監査・保全のための記録の取得)",
+  "summary": "Compliance API は、Claude Enterprise と Claude Console の顧客に、組織の Activity Feed へのプログラムからのアクセスを提供します。Claude Enterprise の組織では、ユーザー・役割・グループの一覧、組織ごとの有効な設定、claude.ai のチャット・ファイル・プロジェクト、Cowork や Claude Code などのセッションのトランスクリプトも扱えます。セキュリティ、法務、コンプライアンスのチームが、活動の監査、内容の取得や削除、下流のツールへのイベントの取り込みに使います。エンドポイントは /v1/compliance/* にあり、x-api-key と anthropic-version ヘッダーを使います。キーは、claude.ai で作る Compliance Access Key と、Claude Console で作る Admin API キーの 2 種類です。",
+  "points": [
+   "Compliance Access Key は Safety Cases API の一部を除くすべてのエンドポイントに届く。Admin API キーは Activity Feed に届く",
+   "Activity Feed(GET /v1/compliance/activities)は read:compliance_activities スコープを持つキーで読める",
+   "チャット、ファイル、プロジェクト、セッションなどの内容のエンドポイントは Claude Enterprise のデータだけを返す",
+   "すべての /v1/compliance/* は親の組織ごとに毎分 600 リクエストのレート制限を共有する",
+   "claude.ai の監査ログのエクスポートは、遡れる期間に上限がある CSV で、チャットなどの内容を含まない。継続的な利用は Compliance API に統一するよう勧められている",
+   "Analytics API は集計した利用量と費用を返す別の API で、イベントごとの記録は返さない",
+   "Inference hooks は推論の前に判定する仕組みで、Compliance API は事後に記録を取り出す"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/manage-claude/compliance-api",
+    "title": "Compliance API"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "plugin-evals",
+  "title": "Claude Code のプラグインの評価(claude plugin eval)",
+  "summary": "Test plugins with evals のページによると、claude plugin eval は、Claude Code のプラグインを、現実的なプロンプトと 1 つ以上の採点器(grader)からなるテストケースの集まりで実行して採点するコマンドです。プラグインがどれだけ確実に正しい結果につながるかを測り、プラグインの変更や新しいモデルの公開での回帰を捉え、プラグインなしと比べた寄与を見るのに使います。評価のスイートはプラグインの evals/ ディレクトリに置き、claude plugin eval init で、プラグインを読んだ Claude がケースと採点器を提案して書き出すこともできます。各ケースの実行では、プラグインだけを読み込んだ新しい隔離された非対話のセッションが始まり、採点器が最終の返答、トランスクリプト、作られたファイルを確かめます。評価の実行と LLM の採点は、どれも自分のアカウントでの実際のモデルの呼び出しで、プランの利用量や API の請求に数えられます。",
+  "points": [
+   "非決定的なエージェントの 1 回の実行では分かることが少ないので、各ケースは既定で 3 回実行される。実行の点は通った採点器の割合(重みを付けられる)、ケースの点は実行の平均で、--threshold(既定 1.0)以上ならケースは合格",
+   "高い点だけではプラグインが役立ったかは分からない。各ケースをプラグインなしでも実行し、WITH と W/OUT の 2 つの点と、その差の Δ(プラグインの寄与)を出す。両方で 1.0 なら、そのケースを通したのはプラグインではない",
+   "--ablation none は各ケースを片方の腕だけで実行し、費用を半分にする(採点器の調整中など、比較が要らないとき)。この場合 Δ は出ない",
+   "スキルが呼ばれたかのように、プラグインなしでは必ず失敗する採点器は、両方の腕で点から除き、WITH の腕で合否だけを示す。除かないと W/OUT が 0 に近づき、Δ が水増しされる",
+   "llm の採点器は実行ごとに判定がぶれ、読む文章が長いほどぶれやすい。生成したファイルのような長い出力は regex の採点器で確かめ、llm の採点器は短い出力に、PASS と FAIL の具体的な条件を書いたルーブリックで使う",
+   "各ケースに、結果(最終のメッセージや作られたファイル)を確かめる採点器と、手順(tool_used や tool_order)を確かめる採点器を 1 つずつ置くと、答えが正しいかと、プラグインがそれを生んだかの両方が分かる",
+   "よくある最初の発見は、Δ が 0 に近く、tool_used: Skill の採点器が失敗していること。Claude が自然な言い回しでそのスキルを選んでいないので、スキルの description を見直す"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/plugin-evals",
+    "title": "Test plugins with evals"
+   }
+  ],
+  "checked": "2026-11-29"
  }
 ]
