@@ -181,3 +181,7 @@
 - CCAR-P の `api-data-retention` トピックの要約は「取り決めは ZDR と HIPAA readiness の 2 つ」と書いているが、現在のページは Legacy ZDR、HIPAA readiness、Enterprise Frontier Safeguards(EFS ZDR、ベータ)の 3 つとしている。CCDV-P に流用したものは直した。CCAR-P の版は未修正(2026-11-29)。
 - Claude Code のサブエージェントは、2026-11-29 のドキュメントでは既定でメインの会話から 3 層下まで入れ子で起動できる(CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH)。「サブエージェントはほかのサブエージェントを起動できない」を正解にしない。
 - LLM による採点のこつ(develop-tests)は、2026-11-29 のドキュメントでは「採点のモデルの thinking を有効にして点数の前に考えさせる」と書いている。
+- CCDV-P の 60 問の追加(2026-11-29、140 → 200 問): 「モデルを替えたら入力トークンが速く増えた」という問題で、原因を前の thinking ブロックの保持に絞ったつもりが、Claude 4.7 以降のモデルの新しいトークナイザー(同じ文章で約 30% 多い。料金のページ)も実際の原因になりうるため、誤答の「トークナイザーが違う」が正しくなっていた。問題文で原因を限定し、誤答を差し替えた。誤答を作るときは、別のページに書かれた事実で正しくなってしまわないかも確かめる。
+- Claude Opus 5.5、Sonnet 5.5、Fable 5.2 などは強制的なツールの使用(tool_choice の any と tool)を受け付けず 400 になる(Define tools)。tool_choice の強制を前提にする問題では、モデルを特定しないか、対応するモデルにする。
+- Managed Agents の budget の amount は US セントの整数の文字列("125" は 1.25 ドル)。scheduled deployment の budget は実行ごとにかかり、累計の上限ではない。
+- Agent SDK の結果メッセージの usage はサブエージェントを含まず、total_cost_usd と modelUsage は含む。メッセージの output_tokens は message_start 時点の仮の値。

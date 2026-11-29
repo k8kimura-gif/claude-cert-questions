@@ -564,7 +564,8 @@
    "プロンプトの本文の記録は既定でオフで、OTEL_LOG_USER_PROMPTS=1 で有効にする。応答の本文の OTEL_LOG_ASSISTANT_RESPONSES は、未設定なら OTEL_LOG_USER_PROMPTS の値に従う。ツールの引数(Bash のコマンド、MCP のサーバー名とツール名など)は OTEL_LOG_TOOL_DETAILS=1 で記録する。OTEL_LOG_RAW_API_BODIES は会話の履歴全体を含みうる本文を送り、これらの変数が明かす内容すべてに同意したことになる",
    "Claude Code は OTEL_* の環境変数を、Bash ツール、フック、MCP サーバーなど自分が起動するサブプロセスに渡さない",
    "指標が届くかは、セッションの開始時に送られる claude_code.session.count で確かめる。届かないときは claude --debug-file <path> のログの [3P telemetry] のエラーを見る",
-   "リポジトリの .claude/settings.json と .claude/settings.local.json にある OpenTelemetry の変数は無視されるので、リポジトリからテレメトリを有効にしたり、送り先や内容の記録を変えたりはできない"
+   "リポジトリの .claude/settings.json と .claude/settings.local.json にある OpenTelemetry の変数は無視されるので、リポジトリからテレメトリを有効にしたり、送り先や内容の記録を変えたりはできない",
+   "Claude Code が表示する費用は既定で定価から計算する。契約の料金に合わせるには modelPricing (一律の割引や上乗せは multiplier、モデルごとは overrides) を managed settings で配る。ユーザー、プロジェクト、ローカルの設定のこのキーは無視され、料金は Console から取得されないので、契約が変わったら更新する。値は見積もりで請求書ではない"
   ],
   "sources": [
    {
@@ -1002,7 +1003,9 @@
    "Claude Approvals のチェックがマージを止めるのは、GitHub で必須のチェックにした場合で、observe モードでは通常止めない",
    "observe モードでも、ポリシーが始める Code Review と分類器の実行は使用量のクレジットで課金される",
    "ポリシーの対象のファイルだけを変えるプルリクエストでは自動の Code Review が止まることがあるので、続けるには規則の advisory に claude/code_review を挙げる",
-   "seats: 1 では作者が席を埋められ、ほかの人が見ないままマージされうる。claude: approves の規則はそれ自体では Code Review を始めない"
+   "seats: 1 では作者が席を埋められ、ほかの人が見ないままマージされうる。claude: approves の規則はそれ自体では Code Review を始めない",
+   "Code Review が何を指摘するかは、リポジトリにコミットする CLAUDE.md (すべての作業で読むプロジェクトの指示) と REVIEW.md (レビュー専用の指示) で変える。REVIEW.md には Nit の数の上限、生成されたコードやロックファイルの除外、チームの規則などを書く。レビューの形式は変わらない",
+   "レビューの徹底の度合いや実行のタイミングは、Owner が review level と Review runs の設定で変える。test、vendor、generated などの名前のサブディレクトリにある REVIEW.md は適用されない"
   ],
   "sources": [
    {
@@ -1016,6 +1019,10 @@
    {
     "url": "https://code.claude.com/docs/en/approvals-policy",
     "title": "Claude Approvals policy file reference"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/code-review-customize",
+    "title": "Customize Code Review"
    }
   ],
   "checked": "2026-11-29"
@@ -1093,7 +1100,9 @@
    "LLM06 の対策: 拡張を最小にする、拡張の機能を最小にする、シェルの実行や URL の取得のような何でもできる拡張を避ける、拡張の権限を最小にする、利用者の文脈で実行する、影響の大きい行動に人の承認を求める",
    "完全な仲介: 行動を許可するかの判断を LLM に任せず、下流のシステムで認可を行い、すべての要求をセキュリティのポリシーで確かめる",
    "LLM06 のメールの要約の例: メールを読むだけの拡張で過剰な機能を、読み取り専用のスコープの OAuth で過剰な権限を、利用者が下書きを確かめて送る形で過剰な自律性を取り除く",
-   "LLM05(Improper Output Handling)の対策: モデルをほかの利用者と同じく信頼せず、モデルの応答を下流の関数に渡す前に入力として検証する。LLM の出力を使うデータベースの操作には、パラメーター化したクエリかプリペアドステートメントを使う"
+   "LLM05(Improper Output Handling)の対策: モデルをほかの利用者と同じく信頼せず、モデルの応答を下流の関数に渡す前に入力として検証する。LLM の出力を使うデータベースの操作には、パラメーター化したクエリかプリペアドステートメントを使う",
+   "LLM05 の対策には、利用者に返す出力を符号化すること、使う場所に応じた符号化 (Web の内容には HTML の符号化、データベースには SQL のエスケープ)、厳格な CSP、出力の異常を見つけるログと監視も挙げられている",
+   "LLM01 (Prompt Injection) は、確実な予防の方法があるかは不明だとして、影響を緩和する策を挙げる。モデルの振る舞いの制限、出力の形式の定義と検証、入出力のフィルター、権限の管理と最小権限 (アプリケーションに専用の API トークンを持たせ、機能はモデルに渡さずコードで扱う)、影響の大きい操作での人の承認、外部の内容の分離と明示、敵対的なテスト"
   ],
   "sources": [
    {
@@ -1107,6 +1116,10 @@
    {
     "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
     "title": "LLM05:2025 Improper Output Handling"
+   },
+   {
+    "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+    "title": "LLM01:2025 Prompt Injection"
    }
   ],
   "checked": "2026-11-29"
@@ -1476,7 +1489,8 @@
    "managed settings の model は既定値で、固定ではない。--model や ANTHROPIC_MODEL でそのセッションのモデルを選べるので、選択を制限するには availableModels を配る",
    "端末の管理者権限を持つ開発者は managed の設定元そのものを編集できる。MDM の仕組みで定期的に配り直せる",
    "managed settings が縛るのは Claude Code だけで、ほかのツールから API を直接呼ぶ利用は対象外",
-   "設定が効いているかは、その端末の /status でどの managed の設定元が選ばれたかを確かめ、claude doctor で取り除かれた項目を調べる"
+   "設定が効いているかは、その端末の /status でどの managed の設定元が選ばれたかを確かめ、claude doctor で取り除かれた項目を調べる",
+   "同じキーが複数の場所にあるときの優先度は、高い順に managed settings、コマンドライン (--settings)、プロジェクトのローカル設定、共有のプロジェクト設定、ユーザー設定。managed のキーは自分の設定ファイルでも --settings でも上書きできない。permissions.allow のようなリストのキーは結合される"
   ],
   "sources": [
    {
@@ -1486,6 +1500,10 @@
    {
     "url": "https://code.claude.com/docs/en/permissions",
     "title": "Configure permissions"
+   },
+   {
+    "url": "https://code.claude.com/docs/en/settings",
+    "title": "Settings files and precedence"
    }
   ],
   "checked": "2026-11-29"
@@ -2723,6 +2741,51 @@
    {
     "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python",
     "title": "Python SDK"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "claude-code-data-usage",
+  "title": "Claude Code のデータの扱い(保持・テレメトリ・WebFetch の確認)",
+  "summary": "Claude Code の Data usage のページは、学習への利用、データの保持、外部への通信をまとめています。商用(Team、Enterprise、API など)では、Development Partner Program などで提供を選ばない限り、Claude Code に送ったコードやプロンプトで生成モデルを学習しません。商用の標準の保持期間は 30 日です。運用のテレメトリは利用の指標とエラー報告の 2 種類で、DISABLE_TELEMETRY や DISABLE_ERROR_REPORTING で個別に、CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC でまとめて止められます。WebFetch ツールは取得の前にホスト名を api.anthropic.com に送って遮断リストと照合し、この確認は提供元にも CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC にも左右されません。",
+  "points": [
+   "商用ユーザーの標準の保持期間は 30 日。ZDR は Claude for Enterprise の条件を満たすアカウント向け",
+   "クライアントはセッションのトランスクリプトを ~/.claude/projects/ に既定で 30 日保存し、cleanupPeriodDays で変えられる",
+   "/feedback、/bug、/share で送ったトランスクリプトは 5 年保持される。DISABLE_FEEDBACK_COMMAND で止められる",
+   "Bedrock、Google Cloud、Microsoft Foundry などでは、エラー報告、テレメトリ、バグ報告が既定で無効",
+   "WebFetch の確認はホスト名だけを送り、通過したホスト名は 5 分キャッシュされる",
+   "WebFetch の確認は skipWebFetchPreflight: true で止められる。止めると遮断リストを参照しないので、WebFetch の権限ルールの併用が勧められる"
+  ],
+  "sources": [
+   {
+    "url": "https://code.claude.com/docs/en/data-usage",
+    "title": "Data usage"
+   }
+  ],
+  "checked": "2026-11-29"
+ },
+ {
+  "id": "managed-agents-deployments",
+  "title": "Managed Agents の scheduled deployment",
+  "summary": "Claude Managed Agents の scheduled deployment は、エージェントが決まった間隔でセッションを自動で始め、作業を行う仕組みです。作成時には、セッションの実行に必要な設定 (エージェント、環境、必要ならファイルなど) と、少なくとも 1 つの初期イベント (user.message か user.define_outcome)、schedule (cron の式と IANA のタイムゾーン) を渡します。cron は壁時計の時刻で照合するので、夏時間の切り替えの日には実行されない時刻や 2 回実行される時刻が出ます。実際の実行には負荷を分散するためのゆらぎが加わります。試みのたびに deployment run が記録され、成功も失敗も追えます。budget を設定すると、deployment は上限を起動する各セッションに写すので、上限は実行ごとにかかります。",
+  "points": [
+   "schedule は標準の POSIX の cron の式と IANA のタイムゾーン。指定できる細かさは分まで",
+   "夏時間に入る日に存在しない時刻は実行されず、終わる日に 2 回ある時刻は 2 回実行される。抜けや重複が困る処理は現地時刻の 1〜3 時を避けるか UTC を使う",
+   "実行には間隔の 15% までのゆらぎ (最小 5 秒、最大 9 分) が加わる。組織あたり最大 1,000 個",
+   "セッションの作成のレート制限は session_rate_limited_error の実行としてすぐ記録され、再試行せず次の予定の時刻に試す",
+   "pause は以後の起動を止めるが、実行中のセッションは続く。unpause は次の予定の時刻から再開し、止めていた間の分は埋め合わせない。archive は終端",
+   "budget は実行ごとにかかり、累計の上限ではない。amount は US セントの整数の文字列で、\"2000\" なら各実行が約 20 ドルまで",
+   "エージェントやその委任先が引退したモデルを使っていると、次の起動が unknown_error で失敗し、deployment は一時停止する"
+  ],
+  "sources": [
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/scheduled-deployments",
+    "title": "Scheduled deployments"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/managed-agents/budgets",
+    "title": "Session budgets"
    }
   ],
   "checked": "2026-11-29"

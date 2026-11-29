@@ -563,5 +563,249 @@
   "topics": [
    "compliance-api"
   ]
+ },
+ {
+  "id": "dvp-flt-015",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Code の Code Review を入れたリポジトリで、チームから次の 3 つの要望が出た。(1) 細かい指摘 (Nit) が多すぎる。(2) 生成されたコードのファイルへの指摘をやめてほしい。(3) レビューをもっと徹底して行ってほしい。ドキュメント「Customize Code Review」に沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "(1)〜(3) をすべて CLAUDE.md に書く。Code Review は CLAUDE.md だけを読むので、REVIEW.md に書いた内容は無視される。徹底の度合いも、CLAUDE.md に「詳しくレビューすること」と書けば上がる。",
+    "why": "ドキュメントによると、Code Review は CLAUDE.md と REVIEW.md の両方を読む。徹底の度合いは指示ではなく、Owner が変える review level で決まる。"
+   },
+   {
+    "id": "b",
+    "text": "(1)〜(3) をすべて REVIEW.md に書く。REVIEW.md はレビューの形式や実行の頻度も変えられるので、「すべてのファイルを最も徹底した水準でレビューすること」と書けば (3) も満たせる。",
+    "why": "ドキュメントによると、REVIEW.md は何を見つけて報告するかを変えるもので、レビューの形式は変えない。徹底の度合いや実行のタイミングは、Owner に設定を変えてもらう。"
+   },
+   {
+    "id": "c",
+    "text": "(1) と (2) は REVIEW.md に書く (Nit の数の上限、生成されたファイルの除外)。(3) のようにレビューの徹底の度合いを変えるには、Owner に review level の設定を変えてもらう。",
+    "why": "ドキュメントの、REVIEW.md の使い方と、徹底の度合いや実行のタイミングの変え方の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "(2) は、生成されたコードのディレクトリ generated に REVIEW.md を置き、「このディレクトリは指摘しないこと」と書く。(1) と (3) は、レビューのコメントに返信して Claude に伝えれば、以後のレビューに反映される。",
+    "why": "ドキュメントによると、generated という名前のサブディレクトリにある REVIEW.md は適用されない。そうしたディレクトリへの指示は、ルートか親のディレクトリの REVIEW.md に書く。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Customize Code Review」によると、Code Review が何を指摘するかは、リポジトリにコミットする CLAUDE.md (すべての作業で読むプロジェクトの指示) と REVIEW.md (レビュー専用の指示) で変えます。REVIEW.md には、Nit の数の上限、生成されたコードやロックファイルなどの除外、チームの規則などを書きます。REVIEW.md はレビューの形式は変えません。レビューの徹底の度合いや実行のタイミングを変えるには、Owner に review level や Review runs の設定を変えてもらうよう述べています。\n\n見分け方: Code Review は REVIEW.md も読みます (a)。REVIEW.md は徹底の度合いを変えません (b)。generated の下の REVIEW.md は適用されません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/code-review-customize"
+  ],
+  "topics": [
+   "claude-code-review-approvals"
+  ]
+ },
+ {
+  "id": "dvp-flt-016",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Claude Code の設定が複数の場所にある。組織の managed settings、リポジトリの .claude/settings.json、開発者の .claude/settings.local.json と ~/.claude/settings.json である。ドキュメント「Settings files and precedence」に沿った説明を 2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "同じキーが複数の場所にあるときは、優先度の高い順に managed settings、コマンドライン (--settings)、プロジェクトのローカル設定、共有のプロジェクト設定、ユーザー設定の値が使われる。",
+    "why": "ドキュメントの優先順位の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "permissions.allow のようなリストのキーを複数のファイルで設定すると、優先度の最も高いファイルのリストだけが使われ、ほかのファイルのリストは無視される。",
+    "why": "ドキュメントによると、リストのキーは上書きではなく結合される (一部のモデルの一覧のキーを除く)。"
+   },
+   {
+    "id": "c",
+    "text": "開発者は --settings で起動すれば、そのセッションに限り、managed settings のキーも上書きできる。managed settings を上書きできないのは、設定ファイルに書いた場合だけである。",
+    "why": "ドキュメントによると、自分の設定ファイルでも --settings でも、managed settings のキーは上書きできない。"
+   },
+   {
+    "id": "d",
+    "text": "リストのキーは、複数のファイルにあると結合されるので、各ファイルはほかのファイルの項目を消さずに項目を足せる。一方、managed settings の値は、ユーザー、プロジェクト、ローカルの設定でも --settings でも上書きできない。",
+    "why": "ドキュメントの、リストの結合と managed settings の優先の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "a",
+   "d"
+  ],
+  "explanation": "正解は a と d です。ドキュメント「Settings files and precedence」によると、同じキーが複数の場所にあるときは、最も高い水準の値が使われます。優先度は高い順に、managed settings、コマンドライン (--settings)、プロジェクトのローカル設定 (.claude/settings.local.json)、共有のプロジェクト設定 (.claude/settings.json)、ユーザー設定 (~/.claude/settings.json) です (a)。managed settings のキーは、自分の設定ファイルでも --settings でも上書きできません。permissions.allow のようなリストのキーは、複数のファイルにあると結合されます (d)。\n\n見分け方: リストは結合されます (b)。--settings でも managed settings は上書きできません (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/settings"
+  ],
+  "topics": [
+   "claude-code-managed-settings"
+  ]
+ },
+ {
+  "id": "dvp-flt-017",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の scheduled deployment で、毎日 America/New_York の 2:30 に夜間のバッチ処理を動かしている。年に 2 回、処理が実行されない日と 2 回実行される日がある。ドキュメント「Scheduled deployments」に沿った説明と対策はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "夏時間の切り替えのため、cron は自動で UTC に換算され、毎日同じ UTC の時刻に動く。実行されない日と 2 回の日が出るのは不具合なので、サポートに連絡する。",
+    "why": "ドキュメントによると、cron は壁時計の時刻で照合するので、夏時間の切り替えの日には実行されない時刻と 2 回ある時刻が出る。"
+   },
+   {
+    "id": "b",
+    "text": "cron の式に秒の欄を加え、2:30:00 と秒まで指定する。秒まで指定すれば、夏時間の切り替えの日でも正確に 1 回だけ動く。",
+    "why": "ドキュメントによると、指定できる細かさは分までである。"
+   },
+   {
+    "id": "c",
+    "text": "deployment の実行には最大 9 分のゆらぎ (jitter) が加わるので、2:30 の前後で日付をまたぐことがある。deployment の設定でゆらぎを 0 にする項目を有効にすれば、実行されない日と 2 回実行される日はなくなる。",
+    "why": "ゆらぎは間隔の 15% まで (最小 5 秒、最大 9 分) 加わるが、ゆらぎを止める設定についての記述はない。また原因は夏時間の切り替えである。"
+   },
+   {
+    "id": "d",
+    "text": "cron は壁時計の時刻で照合するので、春の切り替えの日に存在しない時刻は実行されず、秋の切り替えの日に 2 回ある時刻は 2 回実行される。実行の抜けや重複が困る処理は、現地時刻の 1〜3 時を避けるか UTC で指定する。",
+    "why": "ドキュメントの、cron とタイムゾーンの扱いの説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Scheduled deployments」によると、schedule には標準の POSIX の cron の式と IANA のタイムゾーンを指定し、指定できる細かさは分までです。cron は壁時計の時刻で照合するため、夏時間に入る日に存在しない時刻 (2 時台など) は実行されず、夏時間が終わる日に 2 回ある時刻は 2 回実行されます。実行の抜けや重複が許されない場合は、現地時刻の 1〜3 時を避けるか、UTC を使うよう述べています。\n\n見分け方: UTC には換算されず、壁時計の時刻で照合します (a)。秒は指定できません (b)。ゆらぎは原因ではなく、止める設定もありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/scheduled-deployments"
+  ],
+  "topics": [
+   "managed-agents-deployments"
+  ]
+ },
+ {
+  "id": "dvp-flt-018",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の scheduled deployment について、障害のときの動きを運用の手順書にまとめている。ドキュメント「Scheduled deployments」と一致するものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "セッションの作成がレート制限で拒否されると、deployment は数分おきに自動で再試行し、成功するまで続ける。そのため、レート制限による実行の抜けは起きない。",
+    "why": "ドキュメントによると、レート制限の応答は session_rate_limited_error の実行としてすぐに記録され、再試行はせず、次の予定の時刻にまた試す。"
+   },
+   {
+    "id": "b",
+    "text": "deployment を一時停止 (pause) すると、実行中のセッションもすべて止まる。再開 (unpause) すると、止めていた間に実行されなかった分がまとめて実行される。",
+    "why": "ドキュメントによると、一時停止しても実行中のセッションは続き、再開は次の予定の時刻から始まり、止めていた間の分は埋め合わせない。"
+   },
+   {
+    "id": "c",
+    "text": "セッションの作成がレート制限で拒否されると、session_rate_limited_error の deployment run としてすぐに記録され、再試行はせず、次の予定の時刻にまた試す。一時停止から再開しても、止めていた間の分は埋め合わせない。",
+    "why": "ドキュメントの Failure behavior と、pause・unpause の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "deployment の起動に失敗しても記録は残らないので、セッションのイベントを監視して、来なかった実行を自分で数える必要がある。また archive した deployment も、unpause の操作で元の予定に戻せるので、誤って archive しても問題はない。",
+    "why": "ドキュメントによると、試みのたびに deployment run が記録され、失敗の種類も残る。archive は終端の操作で、元に戻せない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Scheduled deployments」によると、deployment は環境の archive やセッションの作成のレート制限などで起動に失敗することがあり、試みのたびに deployment run が記録されます。セッションの作成のレート制限の応答は、session_rate_limited_error の実行としてすぐに記録され、再試行はせず、次の予定の時刻にまた試します。pause は以後の予定の起動を止めますが、実行中のセッションは続きます。unpause は次の予定の時刻から再開し、止めていた間の分は埋め合わせません。archive は終端の操作です。\n\n見分け方: レート制限では再試行しません (a)。pause で実行中のセッションは止まらず、埋め合わせもありません (b)。失敗も記録され、archive は戻せません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/scheduled-deployments"
+  ],
+  "topics": [
+   "managed-agents-deployments"
+  ]
+ },
+ {
+  "id": "dvp-flt-019",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の scheduled deployment に budget を設定し、max_list_cost の amount を \"2000\" (USD) にした。この deployment は 1 日に 4 回動く。ドキュメント「Scheduled deployments」と「Session budgets」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "amount はドル単位なので、すべての実行を合わせた累計で 2,000 ドルに達すると、deployment が自動で一時停止する。累計は月の初めにリセットされる。",
+    "why": "ドキュメントによると、amount は US セントの整数で、\"2000\" は約 20 ドルである。上限は実行ごとにかかり、累計の上限ではない。"
+   },
+   {
+    "id": "b",
+    "text": "amount はセント単位で、\"2000\" は 20 ドルである。この上限は 1 日のすべての実行を合わせた累計にかかるので、4 回の実行で合わせて 20 ドルに達すると、その日の残りの実行は起動しないまま翌日に持ち越される。",
+    "why": "ドキュメントによると、deployment は上限を起動するセッションごとに写すので、上限は実行ごとに別々にかかる。累計の上限ではない。"
+   },
+   {
+    "id": "c",
+    "text": "budget を deployment に付けることはできず、セッションごとにしか設定できない。deployment が起動するセッションに上限をかけるには、起動のたびに API でセッションの budget を更新する。",
+    "why": "ドキュメントによると、deployment の作成時か更新時に budget を渡せる。"
+   },
+   {
+    "id": "d",
+    "text": "amount は US セントの整数を書いた文字列で、\"2000\" は 20 ドルである。deployment は上限を起動する各セッションに写すので、上限は実行ごとに別々にかかり、どの実行も約 20 ドルまで使える。",
+    "why": "ドキュメントの、budget の単位と、deployment での上限のかかり方の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Session budgets」によると、max_list_cost の amount は、先頭に 0 を付けない US セントの整数を書いた文字列です (\"125\" は 1.25 ドル)。「Scheduled deployments」によると、deployment の作成時か更新時に、セッションの budget と同じ形の budget を渡せます。deployment は上限を起動する各セッションに写すため、上限は実行ごとに別々にかかり、複数の実行の累計の上限にはなりません。\"2000\" の上限なら、どの実行も約 20 ドルまで使えます。上限に達したセッションは budget_reached で止まります。\n\n見分け方: amount はドルではなくセントです (a)。上限は累計ではなく実行ごとです (b)。deployment に budget を付けられます (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/scheduled-deployments",
+   "https://platform.claude.com/docs/en/managed-agents/budgets"
+  ],
+  "topics": [
+   "managed-agents-deployments",
+   "managed-agents-sessions"
+  ]
+ },
+ {
+  "id": "dvp-flt-020",
+  "cert": "developer-pro",
+  "domain": "agent-fleet-operations-for-software-delivery",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "組織は Anthropic と契約した割引の料金で Claude Code を使っている。開発者が /usage で見る費用や、OpenTelemetry に出る費用の値が、実際の請求と合わない。ドキュメント「Manage costs effectively」に沿った対応はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "各開発者の ~/.claude/settings.json に modelPricing を書いてもらう。ユーザー設定に書けば、その開発者の /usage と OpenTelemetry の値が契約の料金で計算され、請求と完全に一致する。",
+    "why": "ドキュメントによると、Claude Code は modelPricing をユーザー、プロジェクト、ローカルの設定では無視し、managed settings からだけ読む。また値は見積もりで、請求書ではない。"
+   },
+   {
+    "id": "b",
+    "text": "Claude Code が Claude Console から契約の料金を自動で取得するのを待つ。料金は契約の開始から数日で反映されるので、設定を変える必要はない。",
+    "why": "ドキュメントによると、Claude Code は契約の料金を Console から取得しない。契約が変わったら設定を更新する。"
+   },
+   {
+    "id": "c",
+    "text": "契約の料金を modelPricing に書き (一律の割引なら multiplier、モデルごとなら overrides)、managed settings で配る。Claude Code は料金を Console から取得しないので、契約が変わったら更新する。表示は契約の料金での見積もりで、請求書ではない。",
+    "why": "ドキュメントの「Report spend at your contracted rates」の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "OpenTelemetry の出力を止め、費用は Console の Cost のページだけで見るよう開発者に案内する。Claude Code が表示する費用は定価で固定されており、契約の料金に合わせる方法はない。",
+    "why": "ドキュメントによると、modelPricing を managed settings で配れば、/usage、ステータスライン、OpenTelemetry の値を契約の料金に合わせられる。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Manage costs effectively」によると、Claude Code は表示する費用を既定で定価から計算するため、契約の料金で支払っている組織では、/usage、ステータスライン、OpenTelemetry の値が請求と合いません。合わせるには、契約の 100 万トークンあたりの料金を modelPricing に書き (一律の割引や上乗せは multiplier、モデルごとの料金は overrides)、managed settings で配ります。Claude Code はユーザー、プロジェクト、ローカルの設定のこのキーを無視し、料金を Console から取得しないので、契約が変わったら更新します。値は見積もりで、請求書ではありません。\n\n見分け方: ユーザー設定の modelPricing は無視されます (a)。Console からは取得しません (b)。modelPricing で合わせられます (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/costs"
+  ],
+  "topics": [
+   "claude-code-monitoring",
+   "claude-code-managed-settings"
+  ]
  }
 ]

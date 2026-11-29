@@ -624,7 +624,7 @@
    },
    {
     "id": "c",
-    "text": "permissionMode を \"bypassPermissions\" にする。MCP のツールを承認できるのは bypassPermissions だけなので、無人で MCP のツールを使うにはこれが唯一の方法になる。",
+    "text": "permissionMode を \"bypassPermissions\" にする。MCP のツールを承認できる permission mode は bypassPermissions だけなので、無人で MCP のツールを使うには、これが唯一の方法になる。",
     "why": "bypassPermissions は MCP のツールを承認するが、ほかの安全確認の多くも止める。ドキュメントは、MCP へのアクセスには allowedTools を使うよう勧めている。"
    },
    {
