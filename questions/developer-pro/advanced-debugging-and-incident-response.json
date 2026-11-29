@@ -563,5 +563,247 @@
   "topics": [
    "programmatic-tool-calling"
   ]
+ },
+ {
+  "id": "dvp-dbg-015",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "直近の 2 ターンを一語一句残す compaction (Compaction that keeps recent turns) を実装したところ、compaction のリクエストがときどき API に拒否される。拒否されたときの記録を見ると、compaction に送った古い側のメッセージは、tool_use を含む assistant のターンで終わっており、その tool_result は残す側の最初の user メッセージに入っていた。ドキュメントに沿った原因と修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "compaction のリクエストに、残すターンの数を指定する引数を付けていないためである。API に残すターンの数を渡せば、API がツールの呼び出しと結果の組を自動で同じ側にそろえて要約する。",
+    "why": "ドキュメントによると、残すターンを決める引数はない。区切りの位置は自分で選ぶ。"
+   },
+   {
+    "id": "b",
+    "text": "残す側のメッセージを compaction のリクエストにも含めていないためである。API は送られたメッセージのうち古い側だけを要約するので、履歴の全体を送れば、区切りの位置は API が自動で選ぶ。",
+    "why": "ドキュメントによると、API は送られたメッセージをすべて要約する。残したいターンは compaction のリクエストから外す。"
+   },
+   {
+    "id": "c",
+    "text": "区切りの位置で、ツールの呼び出しが結果のないまま残っているためである。送るメッセージが、結果のない tool_use を含む assistant のターンで終わると、API は compaction のリクエストを拒否する。ツールの呼び出しと結果が同じ側に入る位置で区切る。",
+    "why": "ドキュメントの、区切りの位置の選び方の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "残すターンの thinking ブロックを取り除いていないためである。残すターンは thinking を除いて送る必要があり、thinking を含んだまま送ると compaction のリクエストの検証で拒否されるので、残すターンからは thinking ブロックを削ってから送る。",
+    "why": "ドキュメントによると、残すターンは thinking ブロックも含めて、履歴にあるとおりに送る。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Compaction that keeps recent turns」によると、どのターンを残すかを決める引数はなく、履歴の中に区切りの位置を自分で選びます。区切りより前のメッセージを compaction のリクエストに送り、以降を残します。区切りは、ツールの呼び出しが開いたままにならず、各ツールの呼び出しとその結果が同じ側に入る位置にします。送るメッセージが、結果のないツールの呼び出しを含む assistant のターンで終わると、API は compaction のリクエストを拒否します。\n\n見分け方: 残すターンを指定する引数はありません (a)。API は送られたものをすべて要約するので、残すターンは送りません (b)。残すターンは thinking も含めてそのまま送ります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns"
+  ],
+  "topics": [
+   "compaction"
+  ]
+ },
+ {
+  "id": "dvp-dbg-016",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK のエージェントに MCP サーバー \"crm\" をつなぎ、permissionMode を \"acceptEdits\" にして無人で動かしている。init メッセージの tools には mcp__crm__ で始まるツールが並んでいるのに、Claude はそれらを呼べずに作業が止まる。ドキュメント「Connect MCP servers」に沿った原因と修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "acceptEdits は MCP のツールを自動では承認しない (承認するのはファイルの編集とファイル操作の Bash だけ)。allowedTools に mcp__crm__* のように MCP のツールを挙げて許可する。",
+    "why": "ドキュメントの、MCP のツールの許可の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "MCP サーバーへの接続が最初のターンに間に合っていないためである。init メッセージの tools に並んでいても接続は終わっていないので、MCP_TIMEOUT を長くすれば呼べるようになる。",
+    "why": "ドキュメントによると、MCP のツールは明示的な許可がないと、Claude はツールがあることは分かっても呼べない。tools に並んでいて呼べないのは、許可の問題である。"
+   },
+   {
+    "id": "c",
+    "text": "permissionMode を \"bypassPermissions\" にする。MCP のツールを承認できるのは bypassPermissions だけなので、無人で MCP のツールを使うにはこれが唯一の方法になる。",
+    "why": "bypassPermissions は MCP のツールを承認するが、ほかの安全確認の多くも止める。ドキュメントは、MCP へのアクセスには allowedTools を使うよう勧めている。"
+   },
+   {
+    "id": "d",
+    "text": "allowedTools にサーバー名だけの \"crm\" を挙げる。MCP のツールは、mcpServers に登録したサーバー名で許可する決まりで、mcp__ で始まる長い名前は init メッセージに表示するためだけのものである。",
+    "why": "ドキュメントによると、allowedTools には mcp__<サーバー名>__<ツール名> の完全な名前か、ワイルドカードを使った形を書く。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Agent SDK のドキュメント「Connect MCP servers」によると、MCP のツールは使う前に明示的な許可が要り、許可がないと Claude はツールがあることは分かっても呼べません。permissionMode の \"acceptEdits\" は MCP のツールを自動では承認せず (ファイルの編集とファイル操作の Bash だけ)、\"bypassPermissions\" は承認しますがほかの安全確認の多くも止めるため、範囲が広すぎます。MCP には allowedTools を使い、mcp__crm__* のようなワイルドカードでそのサーバーの全ツールを許可できます。\n\n見分け方: tools に並んでいて呼べないのは許可の問題です (b)。bypassPermissions は必要以上に広い設定です (c)。allowedTools には mcp__ で始まる完全な名前を書きます (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/mcp"
+  ],
+  "topics": [
+   "agent-sdk-mcp",
+   "agent-sdk-permissions"
+  ]
+ },
+ {
+  "id": "dvp-dbg-017",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK のエージェントに、社内の規程サービスへ問い合わせて危険な Bash のコマンドを止める PreToolUse の hook を付けている。規程サービスが落ちていた時間帯に、止めるはずのコマンドがそのまま実行されていた。アプリには hook_callback_failed の警告が届いていた。ドキュメントに沿った原因と修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "hook のタイムアウトが短すぎたためである。規程サービスの応答を待つ間に hook がタイムアウトすると、SDK は既定でそのツールの呼び出しを止める。タイムアウトを長くすれば、規程サービスが落ちていても止まる。",
+    "why": "ドキュメントによると、多くのイベントでは、コールバックが失敗しても操作はそのまま進む。タイムアウトの扱いも onFailure の設定によって変わる。"
+   },
+   {
+    "id": "b",
+    "text": "hook が例外を握りつぶして {} を返していないためである。例外は hook の中ですべて捕まえ、{} を返すようにすれば、SDK はそれを「決定なし」ではなく拒否として扱う。",
+    "why": "ドキュメントによると、{} は意見なしを表し、通常の権限の流れが適用される。例外を捕まえて {} を返すのは失敗ではないので、ブロックされない。"
+   },
+   {
+    "id": "c",
+    "text": "PreToolUse の hook は Bash のツールには動かないためである。Bash のコマンドを止めるには、Bash 専用の PermissionRequest の hook に処理を移す必要があり、PreToolUse の matcher に書いた \"Bash\" は無視されるので、警告が出てもコマンドは止まらない。",
+    "why": "ドキュメントによると、\"Bash\" の matcher で Bash のコマンドに対して callback が動く。この事例でも hook は動いて失敗している。"
+   },
+   {
+    "id": "d",
+    "text": "多くのイベントでは、コールバックが例外を投げると操作はそのまま進み、hook_callback_failed の警告だけが届く。守りの hook の matcher に onFailure: \"block\" (Python は on_failure=\"block\") を設定し、例外はコールバックの外へ伝わるようにする。",
+    "why": "ドキュメントの「Block the action when a callback fails」の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Agent SDK の hooks のドキュメントによると、多くのイベントでは、コールバックが例外を投げたり検証に通らない出力を返したりすると、操作はそのまま進み、アプリには tag が hook_callback_failed の警告が届きます。つまり落ちた PreToolUse の守りの hook はツールを通してしまいます。止めるには matcher に onFailure: \"block\" (Python は on_failure=\"block\") を設定します。例外を自分で捕まえて {} を返すコールバックは失敗とみなされないので、守りの hook では例外を外へ伝えるよう述べています。\n\n見分け方: 失敗しても既定では操作は進みます (a)。{} は意見なしで、ブロックになりません (b)。\"Bash\" の matcher で Bash に対して動きます (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/hooks"
+  ],
+  "topics": [
+   "agent-sdk-hooks"
+  ]
+ },
+ {
+  "id": "dvp-dbg-018",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "思考を有効にしたツール使用のループで、応答の content の最初のブロックを thinking として取り出し、ログに保存するハーネスを使っている。新しいモデルに切り替えた後、ツールの結果を受けた後の応答で、ときどき例外が出てループが止まる。ドキュメント「Thinking steering and cost」に沿った原因と修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "新しいモデルでは thinking ブロックが content の最後に置かれるためである。最初のブロックではなく、最後のブロックを thinking として取り出すようにハーネスを直す。",
+    "why": "thinking ブロックが content の最後に置かれるという記述はない。原因は、thinking ブロックがない応答があることである。"
+   },
+   {
+    "id": "b",
+    "text": "思考は適応的で、Claude がリクエストごとに考えるかどうかを決める。ツールの結果を処理するだけの後続のリクエストでは思考を飛ばすことがあり、その応答には thinking ブロックがない。すべてのターンが thinking から始まる前提をやめる。",
+    "why": "ドキュメントの、思考の判断と turn validation の説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "effort が low に下がっているためである。effort が high 以上なら、すべてのリクエストで必ず thinking ブロックが出るので、ツールの結果を処理する後続のリクエストでも effort を xhigh にそろえれば、例外は出なくなる。",
+    "why": "ドキュメントによると、xhigh や max でも、ツールの結果を処理するだけの後続のリクエストは思考を飛ばすことがある。"
+   },
+   {
+    "id": "d",
+    "text": "ツールの結果を送るときに thinking ブロックを送り返していないためである。送り返さないと次の応答で API が thinking ブロックを省くので、すべての thinking ブロックを要約し直して送り返す。",
+    "why": "ツールの結果を返すときは thinking ブロックを完全かつ改変せずに送り返す必要がある。要約し直すと改変になり、拒否される。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント「Thinking steering and cost」によると、Claude の思考は適応的で、リクエストごとに入力の複雑さを見て考えるかどうかを決めます。同じ会話に thinking のあるターンとないターンが混ざり、思考を飛ばしたターンには thinking ブロックがないため、すべての assistant のターンが thinking から始まる前提のロジックを作らないよう述べています。ツール使用のループでは、新しい入力の後の最初のリクエストが推論の大半を担い、ツールの結果を処理するだけの後続のリクエストは xhigh や max でも思考を飛ばすことがあります。\n\n見分け方: 最後に置かれるという記述はありません (a)。effort を上げても飛ばすことがあります (c)。thinking ブロックは改変せずに送り返します (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost"
+  ],
+  "topics": [
+   "thinking"
+  ]
+ },
+ {
+  "id": "dvp-dbg-019",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "同じ会話の 2 ターン目以降でプロンプトキャッシュが外れる。Cache diagnostics を有効にすると、cache_miss_reason の type は毎回 tools_changed だった。ツールの一覧は毎ターン同じ 12 個で、追加も削除もしていない。ツールの input_schema は、毎回 Python の辞書から組み立てて JSON にしている。ドキュメントに沿った原因と修正はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ツールが 12 個あるとキャッシュの対象から外れるためである。キャッシュできるツールは 10 個までなので、tool search を使って最初に読み込むツールを 10 個以下にする。",
+    "why": "ツールの個数でキャッシュの対象から外れるという記述はない。tools_changed は tools の配列が前回と違うことを示す。"
+   },
+   {
+    "id": "b",
+    "text": "tools_changed は、モデルがフォールバックで切り替わったときにも返る種類なので、ツールの側の問題ではない。モデルを固定するため、fallbacks の設定を外す。",
+    "why": "モデルの変化は model_changed として報告される。tools_changed は tools の配列が違うことを示す。"
+   },
+   {
+    "id": "c",
+    "text": "ツールの並び順、または input_schema の JSON の書き出し方 (キーの順など) が毎回違うためである。毎ターン同じ順でツールを送り、キーを並べ替えるなどしてスキーマを決まった形で書き出す。",
+    "why": "ドキュメントの tools_changed の説明と対処と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "diagnostics を付けたこと自体がキャッシュを外している。diagnostics はリクエストの指紋を保存するためにプロンプトの前置きを書き換えるので、調べ終わったら外す。",
+    "why": "ドキュメントによると、diagnostics はリクエストを止めたり失敗させたりせず、指紋はハッシュとトークン数の見積もりだけである。前置きを書き換えるという記述はない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Cache diagnostics」によると、tools_changed は tools の配列が前回と違うことを示し、ツールの追加、削除、並べ替えのほか、input_schema の JSON が決まった形で書き出されていない場合に起きます。対処は、毎ターン同じツールの一覧を決まった順で送り、スキーマを決まった形 (キーを並べ替えるなど) で書き出すことです。キャッシュは前置きがバイト単位で同じときだけ効くので、見た目が同じスキーマでもキーの順が違えば外れます。\n\n見分け方: ツールの個数で外れるわけではありません (a)。モデルの変化は model_changed です (b)。diagnostics はリクエストを書き換えません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+  ],
+  "topics": [
+   "cache-diagnostics",
+   "prompt-caching"
+  ]
+ },
+ {
+  "id": "dvp-dbg-020",
+  "cert": "developer-pro",
+  "domain": "advanced-debugging-and-incident-response",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のマルチエージェント構成で、調査役のエージェントの定義に社内の MCP サーバーを宣言し、セッションの vault_ids でその認証情報を渡した。ところが調査役の MCP の呼び出しが認証に失敗する。ドキュメント「Multiagent orchestration」が最初に確かめるよう勧めていることはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "調査役が inline agent になっていないかを確かめる。inline agent は vault の認証情報を読めないので、調査役は predefined_agents に登録した agent でなければ、MCP の認証が通らない。",
+    "why": "ドキュメントが認証の失敗について確かめるよう述べているのは、認証情報の mcp_server_url とエージェントの mcp_servers[].url の対応である。"
+   },
+   {
+    "id": "b",
+    "text": "vault の認証情報がセッションを作ったエージェントにしか渡らないことを確かめる。vault はエージェントごとに分かれるので、調査役の分は別の vault を作り、調査役の定義に vault_ids を書く。",
+    "why": "ドキュメントによると、vault の認証情報はセッション単位で、セッションの全エージェントが使う。エージェントの定義に vault_ids を書く仕組みではない。"
+   },
+   {
+    "id": "c",
+    "text": "調査役の定義の permission policy が always_ask になっていないかを確かめる。always_ask の MCP のツールは、承認が出るまで vault の認証情報が渡されないので、承認の待ちが認証の失敗として記録される。",
+    "why": "権限の方針と認証情報の受け渡しを結び付ける記述はない。ドキュメントが挙げる確認の点は URL の対応である。"
+   },
+   {
+    "id": "d",
+    "text": "認証情報の mcp_server_url が、調査役の mcp_servers[].url と同じサーバーを指しているかを確かめる。サーバーを宣言した後で MCP の呼び出しの認証に失敗するときは、この対応を確認するよう述べている。",
+    "why": "ドキュメントの、MCP の認証に失敗するときの確認の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Multiagent orchestration」によると、MCP サーバーはエージェント単位で、各エージェントの定義が自分のサーバーを宣言します。vault の認証情報はセッション単位で、MCP サーバーを認証するには、全エージェントが使うすべての MCP サーバーの認証情報を含めます。サーバーを宣言した後でエージェントの MCP の呼び出しが認証に失敗するときは、認証情報の mcp_server_url が、そのエージェントの mcp_servers[].url と同じサーバーを指しているかを確かめるよう述べています。\n\n見分け方: inline agent が vault を読めないという記述はありません (a)。vault はエージェントごとではなくセッション単位です (b)。権限の方針で認証情報が止まるという記述はありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+  ],
+  "topics": [
+   "managed-agents-multiagent"
+  ]
  }
 ]

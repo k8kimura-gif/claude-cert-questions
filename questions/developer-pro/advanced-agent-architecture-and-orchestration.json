@@ -972,5 +972,412 @@
    "agent-sdk-custom-tools",
    "tool-search"
   ]
+ },
+ {
+  "id": "dvp-agt-025",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK で作るエージェントに、利用者が組織ごとに MCP サーバーを足せるようにした。多くの組織ではツールが数個だけだが、一部の組織では数百のツールが登録される。ツールが少ないときは定義を最初からすべて読み込み、定義が大きくなったときだけ tool search で必要なツールを探させたい。ドキュメント「Scale to many tools with tool search」に沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ENABLE_TOOL_SEARCH を true にする。true のときは SDK がツールの個数を数え、10 個未満なら自動的に定義を最初から読み込むので、組織ごとに設定を切り替える必要はない。",
+    "why": "true は既定 (未設定) と同じく tool search を有効にする値で、最初から読み込むのはモデルや配備先による例外の場合だけである。ツールの個数で切り替わるわけではない。"
+   },
+   {
+    "id": "b",
+    "text": "ENABLE_TOOL_SEARCH は設定せず既定のままにする。既定では tool search は無効で、カタログのツールが上限の 10,000 個に近づいたときだけ自動的に有効になるので、ツールが少ない組織には影響がなく、設定の手間もかからない。",
+    "why": "ドキュメントによると tool search は既定で有効である。10,000 個はカタログに置けるツールの上限であり、有効になる条件ではない。"
+   },
+   {
+    "id": "c",
+    "text": "ENABLE_TOOL_SEARCH を auto にする。後回しにできる定義の合計がモデルのコンテキストウィンドウの 10% に達するまでは最初から読み込み、達したら tool search が働く。auto:5 のように割合も変えられる。",
+    "why": "ドキュメントの auto と auto:N の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "ENABLE_TOOL_SEARCH を false にし、各 MCP サーバーの設定に alwaysLoad: true を付ける。alwaysLoad を付けたサーバーは、ツールが多くなったときだけ自動的に後回しの読み込みに切り替わるので、組織ごとの差を吸収できる。",
+    "why": "false は tool search を無効にし、すべての定義を毎ターン読み込む値である。alwaysLoad は逆に、そのサーバーのツールを後回しの対象から外す設定である。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Agent SDK のドキュメント「Scale to many tools with tool search」によると、ENABLE_TOOL_SEARCH を auto にすると、tool search は最初は無効で定義を最初から読み込み、後回しにできる定義がモデルのコンテキストウィンドウの 10% に達すると有効になります。auto:5 のように割合を指定でき、値が小さいほど早く有効になります。ツールが 10 個程度より少ない場合は、最初から読み込むほうが通常は速いとも書かれています。\n\n見分け方: true は既定と同じく tool search を有効にする値で、個数では切り替わりません (a)。tool search は既定で有効で、10,000 個はカタログの上限です (b)。false は tool search を無効にし、alwaysLoad はサーバーを後回しの対象から外す設定です (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/tool-search",
+   "https://code.claude.com/docs/en/agent-sdk/mcp"
+  ],
+  "topics": [
+   "tool-search",
+   "agent-sdk-mcp"
+  ]
+ },
+ {
+  "id": "dvp-agt-026",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "会話を止めずに要約を作るため、compaction をバックグラウンドで実行する実装にした。compaction のリクエストを送った時点の履歴は 1〜40 番目のメッセージで、その応答が stop_reason \"compaction\" で返るまでに、会話は 46 番目のメッセージまで進んだ。ドキュメント「Compaction in the background」に沿った履歴の差し替えはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "送った 1〜40 番目だけを先頭から取り除いて返ってきたメッセージに置き換え、41〜46 番目はその後ろにそのまま残す。差し替えた履歴は、ブロックが届いた後の最初のリクエストで送る。",
+    "why": "ドキュメントの差し替えの手順 (送った分だけを先頭から置き換え、その後に追加されたターンは残す) と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "返ってきたメッセージで 1〜46 番目をすべて置き換える。41〜46 番目は要約に含まれていないが、直近の内容は次のターンで Claude が利用者に聞き直せば補えるので、履歴を短く保つことを優先する。",
+    "why": "ドキュメントは、リクエストの送信後に追加されたターンを残すよう述べている。46 番目までを置き換えると、要約にない直近のやり取りが失われる。"
+   },
+   {
+    "id": "c",
+    "text": "41〜46 番目が要約に含まれていないので、返ってきたブロックは捨て、1〜46 番目を含む履歴で compaction のリクエストを送り直す。送り直す間は会話を止め、要約と履歴がそろってから差し替える。",
+    "why": "会話を止めずに要約を作るのがバックグラウンドで行う目的である。ドキュメントは、送った分だけを置き換えて、その後のターンを残す手順を示している。"
+   },
+   {
+    "id": "d",
+    "text": "返ってきたブロックを履歴の末尾 (46 番目の後) に追記し、1〜40 番目は残しておく。要約と原文の両方を持たせておけば、Claude は要約で全体をつかみつつ、原文で細部を確かめられる。",
+    "why": "これでは履歴が短くならず、compaction の目的を果たさない。ドキュメントは、送ったメッセージを先頭から取り除いてブロックに置き換えるよう述べている。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Compaction in the background」によると、compaction のリクエストを送るときに履歴のメッセージ数を記録し、待つ間も全履歴で会話を続けます (追記だけを行い、既存の部分は編集しない)。stop_reason が \"compaction\" の応答が届いたら、送った分のメッセージだけを先頭から取り除いて返ってきたメッセージに置き換え、その後に追加されたターンは後ろに残します。差し替えた履歴は、ブロックが届いた後の最初のリクエストで送ります。\n\n見分け方: 追加されたターンまで置き換えると直近のやり取りが失われます (b)。ブロックを捨てて送り直すのは、会話を止めない目的に反します (c)。末尾に追記して原文を残すと、履歴が短くなりません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/compaction-background"
+  ],
+  "topics": [
+   "compaction"
+  ]
+ },
+ {
+  "id": "dvp-agt-027",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents で、売上データを集計して CSV を作るエージェントを outcome 付きのセッションで動かしている。rubric には「データの見た目が良いこと」「分かりやすいこと」とだけ書いたところ、採点の結果が毎回ばらつき、同じような成果物が合格したり不合格になったりする。ドキュメント「Define outcomes」に沿った改善はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "rubric を省き、成果物の説明だけを user.define_outcome に渡す。rubric がなければ grader が説明から基準を組み立てるので、人が書いた曖昧な基準に引きずられることがなくなり、採点が安定する。",
+    "why": "ドキュメントによると rubric は必須である。省くことはできない。"
+   },
+   {
+    "id": "b",
+    "text": "grader が成果物を作った経緯を理解できるよう、主エージェントの作業の記録を rubric に貼り付ける。どう作ったかが分かれば、grader は意図を汲んで採点できるので、判定のばらつきが減る。",
+    "why": "ドキュメントによると、grader は主エージェントの実装の選択に影響されないよう、別のコンテキストウィンドウで評価する。経緯を読ませるのはこの設計に反する。"
+   },
+   {
+    "id": "c",
+    "text": "max_iterations を上限の 20 にする。反復の回数を増やせば grader が同じ成果物を何度も採点することになり、多数決のように判定が平均化されるので、採点のばらつきが打ち消される。",
+    "why": "反復は、grader の指摘を受けてエージェントが成果物を直す周回であり、同じ成果物を採点し直して平均する仕組みではない。基準の曖昧さは直らない。"
+   },
+   {
+    "id": "d",
+    "text": "rubric を「CSV に数値の price 列がある」のような、個別に採点できる明確な基準で書き直す。grader は基準ごとに独立して採点するので、曖昧な基準は採点のばらつきを生む。",
+    "why": "ドキュメントの rubric の書き方の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Define outcomes」によると、rubric は基準ごとの採点を書いた markdown の文書で、必須です。「The data looks good」ではなく「The CSV contains a price column with numeric values」のように、明確で採点できる基準で書くよう勧めています。grader は各基準を独立に採点するため、曖昧な基準は評価のばらつきにつながります。rubric がない場合は、良い成果物の例を Claude に分析させて rubric にする方法も挙げられています。\n\n見分け方: rubric は必須です (a)。grader は主エージェントの実装の選択に影響されないよう別のコンテキストで評価します (b)。反復は成果物を直す周回で、採点の平均ではありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/define-outcomes"
+  ],
+  "topics": [
+   "managed-agents-outcomes"
+  ]
+ },
+ {
+  "id": "dvp-agt-028",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の outcome 付きのセッションで、span.outcome_evaluation_end イベントの result を見て、アプリケーションの後続の処理を分けたい。ドキュメント「Define outcomes」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "needs_revision のときはセッションが idle になる。アプリケーションが user.message で修正の内容を送るまで、エージェントは次の反復を始めないので、grader の指摘を整理して送る処理が必要になる。",
+    "why": "ドキュメントによると、needs_revision ではエージェントが自分で新しい反復を始める。user.message を送ることはできるが必須ではない。"
+   },
+   {
+    "id": "b",
+    "text": "max_iterations_reached のときは、最後に確認の応答が 1 回あってから idle になり、それ以上の評価は行われない。max_iterations は省略すると 3 で、最大で 20 まで指定できる。",
+    "why": "ドキュメントの result の表と、max_iterations の既定値と上限の記述と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "failed は、grader が成果物を採点して基準を 1 つでも満たさないと判断したときに返る。この場合はエージェントが自動で次の反復を始めるので、アプリケーションは何もせずに待てばよい。",
+    "why": "ドキュメントによると、failed は rubric が成果物に当てはまらない場合 (説明と rubric が矛盾する場合など) に返り、セッションは idle になる。"
+   },
+   {
+    "id": "d",
+    "text": "satisfied のあともセッションはその outcome に固定される。別の outcome で作業させたいときは、新しいセッションを作って、user.define_outcome を最初から送り直す必要がある。",
+    "why": "ドキュメントによると、最後の評価のあと、セッションは会話として続けることも、新しい outcome を始めることもできる。outcome は終わった後に次を送って順につなげられる。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント「Define outcomes」の表によると、satisfied と failed ではセッションが idle に移り、needs_revision ではエージェントが新しい反復を始め、max_iterations_reached では最後の確認の応答が 1 回あって idle になり、それ以上の評価は行われません。max_iterations は省略でき、既定は 3、最大は 20 です。outcome は一度に 1 つだけですが、終わりを示す span.outcome_evaluation_end の後に新しい user.define_outcome を送ってつなげられます。\n\n見分け方: needs_revision ではエージェントが自分で次の反復に入ります (a)。failed は rubric が成果物に当てはまらない場合で、idle になります (c)。終わった後も同じセッションで続けられます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/define-outcomes"
+  ],
+  "topics": [
+   "managed-agents-outcomes"
+  ]
+ },
+ {
+  "id": "dvp-agt-029",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents で、顧客ごとのサポートのエージェントを作る。全顧客に共通の社内規程と、顧客ごとのやり取りの記憶を memory store で持たせたい。このエージェントは、顧客から届く文面やウェブの内容も読む。ドキュメント「Memory」に沿った設計を 2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "社内規程は 1 つの store にまとめて多くのセッションに read_only で付け、顧客ごとの記憶は顧客ごとの別の store にして read_write で付ける。1 つのセッションには最大 8 個の store を付けられる。",
+    "why": "ドキュメントが挙げる複数の store の使い分け (共有の参照資料は read_only、利用者ごとの store を分ける) と、1 セッションあたり 8 個という上限に一致する。"
+   },
+   {
+    "id": "b",
+    "text": "顧客との会話の途中で、その顧客の store を必要になった時点でセッションに追加し、不要になったら外す。store の付け外しは実行中のセッションでいつでも行えるので、付けたままにしておく必要はない。",
+    "why": "ドキュメントによると、memory store はセッションの作成時にしか付けられず、実行中のセッションで付け外しはできない。"
+   },
+   {
+    "id": "c",
+    "text": "信頼できない入力を読むエージェントが read_write の store に書けると、プロンプトインジェクションで悪意のある内容が書き込まれ、後のセッションがそれを信頼できる記憶として読む。書く必要のない store は read_only にする。",
+    "why": "ドキュメントの警告と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "社内規程と顧客ごとの記憶を 1 つの read_write の store にまとめ、パスで顧客を分ける。access は API での編集にだけ効き、エージェントのファイル操作には効かないので、store を分けても書き込みは防げない。",
+    "why": "ドキュメントによると、access はファイルシステムの段階で強制され、read_only のマウントへの書き込みは拒否される。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。ドキュメント「Memory」によると、1 つのセッションには最大 8 個の memory store を付けられ、共有の参照資料を read_only の 1 つの store にして多くのセッションに付け、利用者ごとの store を分ける使い方が挙げられています (a)。また store は既定で read_write で付くため、信頼できない入力を扱うエージェントでは、プロンプトインジェクションで書き込まれた悪意のある内容を後のセッションが信頼して読むおそれがあります。書く必要のない store は read_only にするよう述べています (c)。\n\n見分け方: store はセッションの作成時にしか付けられません (b)。access はファイルシステムの段階で強制され、read_only への書き込みは拒否されます (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/memory"
+  ],
+  "topics": [
+   "managed-agents-memory"
+  ]
+ },
+ {
+  "id": "dvp-agt-030",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK で作ったエージェントで、本番のデータベースに書き込むツールが呼ばれたら、すぐには実行せず、担当者が別の画面で承認してから続けたい。承認には数時間かかることがあり、その間プロセスを待たせ続けたくない。ドキュメント「Intercept and control agent behavior with hooks」に沿った実装はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "PostToolUse の hook の中で承認を待ち、承認が出るまで hook から戻らないようにする。hook が戻るまでツールの結果は Claude に渡らないので、承認の前に書き込みが確定することはなく、待つ間の状態も hook の中で管理できる。",
+    "why": "PostToolUse はツールが実行された後に動くため、書き込みはすでに行われている。承認の前に止める手段にはならない。"
+   },
+   {
+    "id": "b",
+    "text": "PreToolUse の hook で permissionDecision に \"defer\" を返す。ターンは stop_reason が \"tool_deferred\" の result メッセージで終わるので、承認が出た後でその呼び出しを再開できる。",
+    "why": "ドキュメントの \"defer\" の説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "PreToolUse の hook で非同期の出力 (async) を返し、承認の処理をバックグラウンドで進める。非同期の出力ならエージェントを止めずに済み、承認が出るまでツールの実行だけを保留しておける。",
+    "why": "ドキュメントによると、非同期の出力ではエージェントがすでに先へ進んでいるため、操作を止めることも変えることもできない。ログなどの副作用にだけ使う。"
+   },
+   {
+    "id": "d",
+    "text": "PreToolUse の hook で permissionDecision に \"ask\" を返す。\"ask\" はセッションを保存してターンを終え、担当者が承認の画面で許可した時点から再開する仕組みなので、承認に数時間かかるような場面に向いている。",
+    "why": "\"ask\" は利用者にその場で確認を求める決定である。ターンを終えて後から再開するのは \"defer\" である。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Agent SDK の hooks のドキュメントによると、PreToolUse の hook は hookSpecificOutput の permissionDecision に \"allow\"、\"deny\"、\"ask\"、\"defer\" を返せます。\"defer\" を返すと、ターンは stop_reason が \"tool_deferred\" の result メッセージで終わり、その呼び出しを後で再開できます。Claude Code の hooks のリファレンスでは、\"ask\" は利用者に確認を求める決定と説明されています。\n\n見分け方: PostToolUse はツールの実行後に動くので、書き込みを止められません (a)。非同期の出力は操作を止めたり変えたりできず、副作用専用です (c)。\"ask\" はその場で確認を求める決定です (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/hooks",
+   "https://code.claude.com/docs/en/hooks"
+  ],
+  "topics": [
+   "agent-sdk-hooks"
+  ]
+ },
+ {
+  "id": "dvp-agt-031",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "大規模なリポジトリに、依頼に応じて変更を加えるコーディングの製品を作る。依頼によって、変更が必要なファイルの数も、各ファイルの変更内容も大きく変わり、事前には分からない。記事「Building effective agents」のワークフローのうち、最も合うものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Parallelization の sectioning。ファイルごとに独立した副作業を事前に決めて並列に実行し、結果をプログラムでまとめる。変更するファイルが事前に分からなくても、全ファイルに 1 つずつ LLM を割り当てれば同じ効果が得られる。",
+    "why": "記事によると、並列化は副作業を事前に決めて並列に実行する形である。全ファイルに LLM を割り当てるのは、必要な副作業を入力から決める仕組みの代わりにならない。"
+   },
+   {
+    "id": "b",
+    "text": "Prompt chaining。作業を決まった順の手順に分け、各 LLM 呼び出しが前の出力を処理する。途中にプログラムの確認 (gate) を挟めば、変更するファイルの数が依頼ごとに変わっても、手順を固定したまま扱える。",
+    "why": "記事によると、prompt chaining は作業を決まった手順に分けられる場合に向く。手順そのものが入力によって変わる場面には合わない。"
+   },
+   {
+    "id": "c",
+    "text": "Routing。依頼を分類して専用の処理に振り分ける。変更するファイルの数に応じて、少ない依頼は小さいモデルに、多い依頼は大きいモデルに振り分ければ、作業を分解する仕組みを作らずに済む。",
+    "why": "routing は入力を分類して振り分ける形で、どのファイルをどう変えるかという作業の分解は行わない。"
+   },
+   {
+    "id": "d",
+    "text": "Orchestrator-workers。中心の LLM が入力に応じて作業を動的に分解して worker に割り振り、結果をまとめる。並列化と形は似ているが、副作業が事前に決まっておらず orchestrator が入力から決める点が違う。",
+    "why": "記事の orchestrator-workers の説明と、その使いどころとして挙げられたコーディングの例と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。記事「Building effective agents」によると、orchestrator-workers では中心の LLM が作業を動的に分解し、worker の LLM に割り振って結果をまとめます。必要な副作業を予測できない複雑な作業に向き、記事はコーディングを例に、変更が必要なファイルの数や各ファイルの変更内容は作業によって決まると述べています。並列化と形は似ていますが、副作業が事前に決まっておらず、orchestrator が入力から決める柔軟さが違いです。\n\n見分け方: 並列化は副作業を事前に決める形です (a)。prompt chaining は決まった手順に分けられる作業に向きます (b)。routing は振り分けるだけで、作業を分解しません (c)。",
+  "refs": [
+   "https://www.anthropic.com/research/building-effective-agents"
+  ],
+  "topics": [
+   "agentic-workflow-patterns",
+   "building-effective-agents"
+  ]
+ },
+ {
+  "id": "dvp-agt-032",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のマルチエージェント構成で、GitHub の MCP サーバーを使えるのは調査役のエージェントだけにしたい。セッションの vault には GitHub の認証情報を入れる。ドキュメント「Multiagent orchestration」に沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "GitHub の MCP サーバーは調査役のエージェントの定義だけに宣言する。inline agent はセッションが動かすエージェントの MCP サーバーとツールを使うので、登録したエージェントだけに絞るため、subagents と workflows の両方で inline_agents を無効にする。",
+    "why": "ドキュメントの、エージェントの使える範囲を絞る方法の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "調査役の定義に GitHub の MCP サーバーを宣言し、vault の認証情報に調査役のエージェント ID を指定する。vault の認証情報はエージェントごとに割り当てられるので、ほかのエージェントは GitHub に接続できなくなる。",
+    "why": "ドキュメントによると、vault の認証情報はセッション単位で、セッションの全エージェントで共有される。エージェントごとに割り当てる仕組みではない。"
+   },
+   {
+    "id": "c",
+    "text": "セッションが動かすエージェントに GitHub の MCP サーバーを宣言し、調査役はそれを引き継ぐ inline agent にする。inline agent は MCP サーバーを持てないので、GitHub を使えるのはセッションが動かすエージェントだけになる。",
+    "why": "ドキュメントによると、inline agent はセッションが動かすエージェントの MCP サーバーとツールを使う。この構成では両方が GitHub を使え、要件と逆になる。"
+   },
+   {
+    "id": "d",
+    "text": "subagents の inline_agents だけを無効にし、workflows の設定はそのままにする。dynamic workflows は predefined_agents に登録したエージェントしか使えない仕組みなので、workflows の側の inline_agents を変える必要はない。",
+    "why": "ドキュメントによると、inline agent は subagents と workflows の両方で既定で有効である。登録したエージェントだけにするには両方で無効にする。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。ドキュメント「Multiagent orchestration」によると、MCP サーバーはエージェント単位で、各エージェントの定義が自分のサーバーとツールを宣言します。inline agent は定義を持たないため、セッションが動かすエージェントの MCP サーバーとツールを使います。エージェントの使える範囲を絞るには、必要なサーバーだけを定義に宣言し、登録したエージェントだけを使わせるには subagents と workflows の両方で inline_agents を無効にします。vault の認証情報はセッション単位です。\n\n見分け方: vault の認証情報はエージェントごとではありません (b)。inline agent は主エージェントのサーバーを使うので、要件と逆になります (c)。inline agent は workflows でも既定で有効です (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration"
+  ],
+  "topics": [
+   "managed-agents-multiagent"
+  ]
+ },
+ {
+  "id": "dvp-agt-033",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "複数の Claude Managed Agents のセッションが同じ memory store を共有しており、運用チームも API で記憶を直している。運用チームの更新が、ほぼ同時に書かれたエージェントの変更を上書きしてしまう事故が起きた。ドキュメント「Memory」に沿った対策はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "記憶を直すときは、いったん削除してから作り直す。削除するとその記憶の memory version も一緒に消えるので、古い版と新しい版が混ざらず、同時に書き込まれても最後の内容だけが確実に残る。",
+    "why": "ドキュメントによると、memory version は store に属し、記憶を削除しても消えない。また削除と作り直しは、同時の書き込みによる上書きを防がない。"
+   },
+   {
+    "id": "b",
+    "text": "上書きされた内容は、memory version の restore エンドポイントで戻す。restore は版を指定して記憶をその時点の内容に戻す専用の API なので、上書きの事故が起きたらその後始末に使う。",
+    "why": "ドキュメントによると、専用の restore エンドポイントはない。戻すには、戻したい版を取得してその content を update で書き戻す。"
+   },
+   {
+    "id": "c",
+    "text": "記憶を更新するときに content_sha256 の前提条件を付ける。保存されている内容のハッシュが読んだ時点と一致するときだけ更新が適用され、一致しなければ読み直してから再試行する。",
+    "why": "ドキュメントの楽観的同時実行制御 (optimistic concurrency) の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "運用チームが直すときは、その store をすべての実行中のセッションから外してから更新する。store は実行中のセッションから外せるので、外している間はエージェントの書き込みと衝突しない。",
+    "why": "ドキュメントによると、memory store はセッションの作成時にしか付けられず、実行中のセッションから外すことはできない。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Memory」によると、同時の書き込みによる上書きを避けるには、更新に content_sha256 の前提条件を付けます。保存されている内容のハッシュが読んだときと一致する場合だけ更新が適用され、一致しない場合は読み直して最新の状態に対して再試行します。なお、記憶への変更はすべて変更できない memory version として残り、監査や巻き戻しに使えます。\n\n見分け方: memory version は store に属し、記憶を削除しても消えません (a)。専用の restore エンドポイントはなく、版の content を update で書き戻します (b)。store は作成時にしか付けられず、実行中に外せません (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/memory"
+  ],
+  "topics": [
+   "managed-agents-memory"
+  ]
+ },
+ {
+  "id": "dvp-agt-034",
+  "cert": "developer-pro",
+  "domain": "advanced-agent-architecture-and-orchestration",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK のエージェントに多くの MCP サーバーをつないでおり、tool search でツールの定義を後回しにして読み込んでいる。ただし社内の決済サーバーのツールだけは、最初のターンから完全なスキーマで使える状態にしておきたい。ドキュメント「Connect MCP servers」に沿った設定はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ENABLE_TOOL_SEARCH を auto:100 にする。割合を 100% にすると、決済サーバーのように重要なサーバーの定義から順に最初に読み込まれ、残りのサーバーの定義は後回しのまま残る。",
+    "why": "auto:N は、後回しにできる定義の合計がコンテキストの N% に達したら tool search を有効にする設定で、サーバーごとに読み込む順を決める仕組みではない。"
+   },
+   {
+    "id": "b",
+    "text": "決済サーバーの設定に alwaysLoad: true を付ける。起動時にそのサーバーのツールを待って読み込むので、最初のターンから完全なスキーマで使え、tool search の後回しの対象からも外れる。",
+    "why": "ドキュメントの alwaysLoad の説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "allowedTools に mcp__payments__* を入れる。allowedTools に挙げたツールは自動で承認されるだけでなく、tool search の後回しの対象からも外れ、最初のターンから完全なスキーマで読み込まれる。",
+    "why": "allowedTools はツールを事前に承認する設定である。後回しの対象から外す働きは、ドキュメントでは alwaysLoad のものとして説明されている。"
+   },
+   {
+    "id": "d",
+    "text": "決済サーバーを、mcpServers の中でほかのサーバーより先に並べる。SDK は並べた順に接続し、最初に接続できたサーバーのツールは tool search を通さずに完全なスキーマで読み込む。",
+    "why": "mcpServers での並べ順によって読み込み方が変わるという記述は、ドキュメントにない。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Agent SDK のドキュメント「Connect MCP servers」によると、サーバーの設定に alwaysLoad: true を付けると、起動時にそのサーバーのツールを待つため、最初のターンから完全なスキーマで使え、tool search による後回しの対象から外れます。tool search は、リモートの MCP サーバーのツールにも SDK の MCP サーバーのツールにも適用されます。\n\n見分け方: auto:N は tool search を有効にする閾値の設定で、サーバーごとの順ではありません (a)。allowedTools はツールの事前承認です (c)。並べ順で読み込み方が変わるという記述はありません (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/mcp",
+   "https://code.claude.com/docs/en/agent-sdk/tool-search"
+  ],
+  "topics": [
+   "agent-sdk-mcp",
+   "tool-search"
+  ]
  }
 ]

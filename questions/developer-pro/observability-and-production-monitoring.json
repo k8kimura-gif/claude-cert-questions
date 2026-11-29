@@ -686,5 +686,288 @@
   "topics": [
    "human-review-and-monitoring"
   ]
+ },
+ {
+  "id": "dvp-obs-018",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK で作ったエージェントは、調査を Haiku のサブエージェントに任せている。結果メッセージの usage の入力・出力トークンをダッシュボードに出しているが、Console で見る使用量と比べてトークン数が明らかに少ない。ドキュメント「Track cost and usage」に沿った見直しはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "結果メッセージの usage は最後のステップの値だけなので、各 assistant メッセージの usage を、メッセージ ID が同じものも含めてすべて足し合わせる。並列のツール呼び出しは、それぞれが別々にトークンを使っているためである。",
+    "why": "ドキュメントによると、並列のツール呼び出しでは同じ ID のメッセージが同じ usage を持つので、ID ごとに 1 回だけ数える。すべて足すと過大になる。"
+   },
+   {
+    "id": "b",
+    "text": "サブエージェントのトークンは、別の query() 呼び出しとして別の結果メッセージで返る。サブエージェントの数だけ結果メッセージを受け取り、それぞれの usage を足し合わせれば合計になる。",
+    "why": "サブエージェントが別の結果メッセージを返すという記述はない。ドキュメントは、木全体のトークンを modelUsage で数えるよう述べている。"
+   },
+   {
+    "id": "c",
+    "text": "usage の数え方は正しく、差は Haiku の価格が SDK の価格表に含まれていないことによる。modelPricing の表を設定すれば、usage のトークン数も Console の使用量と一致するようになる。",
+    "why": "modelPricing は費用の見積もりに使う価格表で、トークン数を変えるものではない。差の原因はサブエージェントの分が usage に含まれないことである。"
+   },
+   {
+    "id": "d",
+    "text": "usage は最上位のエージェントのループだけを数え、サブエージェントの中で使ったトークンを含まない。エージェントの木全体のトークンは、モデルごとに分かれた modelUsage (Python では model_usage) から集計する。",
+    "why": "ドキュメントの表 (usage はサブエージェントを含まず、modelUsage は含む) と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Agent SDK のドキュメント「Track cost and usage」によると、結果メッセージの 3 つの項目は、サブエージェントの扱いが違います。usage は最上位のエージェントのループだけを数え、サブエージェントの中のトークンは加えません。total_cost_usd と modelUsage (Python では model_usage) はサブエージェントのリクエストも含み、modelUsage はモデルごとに分かれます。入れ子があると usage は過小になるので、木全体のトークンは modelUsage で数えるよう述べています。\n\n見分け方: 同じ ID のメッセージは重複なので 1 回だけ数えます (a)。サブエージェントが別の結果メッセージを返すわけではありません (b)。modelPricing は価格表で、トークン数は変わりません (c)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/cost-tracking"
+  ],
+  "topics": [
+   "agent-sdk-cost-tracking"
+  ]
+ },
+ {
+  "id": "dvp-obs-019",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK で、ステップごとのトークン使用量を記録している。並列のツール呼び出しがあるターンでは入力トークンの合計が過大になり、各 assistant メッセージの output_tokens は実際の出力よりずっと小さい値ばかりである。ドキュメント「Track cost and usage」に沿った集計方法はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "同じメッセージ ID の assistant メッセージは同じ usage を持つので、ID ごとに 1 回だけ数える。メッセージの output_tokens は応答の開始時点の仮の値なので、出力トークンは結果メッセージの usage か modelUsage から読む。",
+    "why": "ドキュメントの、ステップごとの集計と出力トークンの読み方の説明と一致する。"
+   },
+   {
+    "id": "b",
+    "text": "並列のツール呼び出しはそれぞれ別の API リクエストとして送られるので、すべての assistant メッセージの usage を足す。output_tokens が小さいのは thinking を含まないためで、thinking の分は token counting の API で別に数える。",
+    "why": "並列のツール呼び出しでは同じ ID のメッセージが同じ usage を持つ。output_tokens が小さいのは、応答の開始時点の仮の値だからである。"
+   },
+   {
+    "id": "c",
+    "text": "入力トークンは結果メッセージの usage だけを使い、ステップごとの値は捨てる。output_tokens はストリーミングの途中の値なので、最後の assistant メッセージの output_tokens が、そのターンの出力トークンの合計になる。",
+    "why": "ドキュメントによると、1 つの応答から作られるメッセージはすべて同じ仮の値を持ち、最後のメッセージの値も合計ではない。出力トークンは結果メッセージから読む。"
+   },
+   {
+    "id": "d",
+    "text": "assistant メッセージの usage は推定値なので使わず、total_cost_usd を価格表で割り戻してトークン数を求める。total_cost_usd は請求と一致する確定値なので、割り戻した値がいちばん正確になる。",
+    "why": "ドキュメントによると、total_cost_usd は手元で計算する概算で、請求の確定値ではない。重複を除いたステップごとの入力とキャッシュのトークンは正確だと述べている。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Agent SDK のドキュメント「Track cost and usage」によると、並列でツールを使うと、複数の assistant メッセージが同じ id と同じ usage を持つため、数えた ID を記録して重複を除きます。重複を除いた入力とキャッシュのトークンは正確ですが、メッセージの output_tokens は応答の開始時点 (message_start) の仮の値です。実際の出力トークンは応答の最後に報告され、結果メッセージの usage と modelUsage に入ります。\n\n見分け方: 同じ ID を全部足すと過大になり、出力が小さいのは仮の値だからです (b)。最後のメッセージの値も仮の値です (c)。total_cost_usd は概算です (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/cost-tracking"
+  ],
+  "topics": [
+   "agent-sdk-cost-tracking"
+  ]
+ },
+ {
+  "id": "dvp-obs-020",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Agent SDK を組み込んだ SaaS で、各利用者のセッションの結果メッセージにある total_cost_usd を、そのまま利用者への請求額に使おうとしている。ドキュメント「Track cost and usage」に沿った評価はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "適切である。total_cost_usd は API の応答に含まれる請求額をそのまま合計した値なので、Console の請求と一致する。ずれるのはセッションが異常終了して値が 0 になった場合だけで、そのときだけ Console の請求で補えばよい。",
+    "why": "ドキュメントによると、total_cost_usd は API が返す請求額ではなく、SDK が手元の価格表から計算する概算である。"
+   },
+   {
+    "id": "b",
+    "text": "適切である。ただし inference_geo が \"us\" の応答は SDK が価格に反映しないので、その応答の分だけ 1.1 倍して補正してから請求する必要がある。",
+    "why": "ドキュメントによると、SDK は inference_geo が \"us\" の応答のトークンの価格を 1.1 倍して計算する。またこの値はそもそも請求に使うものではない。"
+   },
+   {
+    "id": "c",
+    "text": "適切ではない。total_cost_usd は SDK が同梱の価格表から手元で計算する概算で、価格の変更や SDK が知らないモデルなどにより実際の請求とずれうる。ドキュメントは、利用者への請求や金銭の判断に使わないよう述べている。",
+    "why": "ドキュメントの警告と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "適切ではない。total_cost_usd はサブエージェントの費用を含まないので過小になる。代わりに modelUsage の各モデルの cost を足し合わせれば、請求に使える確定値になる。",
+    "why": "ドキュメントによると、total_cost_usd はサブエージェントのリクエストを含む。modelUsage の費用も同じ手元の概算である。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Agent SDK のドキュメント「Track cost and usage」によると、total_cost_usd と costUSD は手元の見積もりで、請求の確定値ではありません。SDK はビルド時に同梱した価格表 (modelPricing の表があればそれ) から計算するため、価格の変更、SDK のバージョンがモデルを知らない場合、手元で再現できない課金の規則によって、実際の請求とずれることがあります。開発中の把握やおおよその予算に使い、利用者への請求や金銭の判断には使わないよう述べています。\n\n見分け方: API の請求額の合計ではありません (a)。inference_geo が \"us\" の 1.1 倍は SDK が反映しています (b)。total_cost_usd はサブエージェントを含み、modelUsage も概算です (d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/agent-sdk/cost-tracking"
+  ],
+  "topics": [
+   "agent-sdk-cost-tracking"
+  ]
+ },
+ {
+  "id": "dvp-obs-021",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents のセッションの使用量を、ポーリングせずにダッシュボードへ出したい。また、セッションの費用が決めた額に達したら止めたい。ドキュメント「Inspect sessions and track usage」に沿った方法はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "session.usage イベントは 1 分ごとに出るので、それを読んでダッシュボードを更新する。費用の上限は、list_cost が決めた額を超えたイベントを受け取った時点で、アプリケーションから user.interrupt を送って止める。",
+    "why": "ドキュメントによると、session.usage は一定の間隔ではなく idle への移り変わりで出る。また上限は、自分で止めるのではなくセッションの budget で設定するよう述べている。"
+   },
+   {
+    "id": "b",
+    "text": "セッションのストリームの session.usage イベントを読む。累積の usage (と budget) の写しで、idle になる直前と、スレッドが予算で止まったときに出る。上限は使用量を見て自分で止めるのではなく、セッションの budget で設定する。",
+    "why": "ドキュメントの、ストリームで使用量を読む方法と上限の設定の説明と一致する。"
+   },
+   {
+    "id": "c",
+    "text": "セッションの usage は終了後にしか確定しないので、セッションを archive してから取得して読む。費用の上限は、組織の月の利用上限 (spend limit) をセッションの上限と同じ額にして代わりに使う。",
+    "why": "ドキュメントによると、usage は idle になった後に取得すれば最新の累計を読め、ストリームでも受け取れる。組織の利用上限はセッションごとの上限の代わりにならない。"
+   },
+   {
+    "id": "d",
+    "text": "使用量はセッションのオブジェクトには含まれないので、Usage and Cost Analytics API を session_id でまとめて定期的に取得する。上限は、その API で費用が決めた額を超えたのを見つけたら、アプリケーションからセッションを削除して止める。",
+    "why": "ドキュメントによると、セッションのオブジェクトには累積の usage がある。分析の API はセッション別の集計に使えるが、上限はセッションの budget で設定する。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。ドキュメント「Inspect sessions and track usage」によると、セッションのオブジェクトには累積の usage (トークン数、active_seconds、list_cost など) があり、ポーリングしなくても、ストリームとイベントの履歴に出る session.usage イベントで同じ写しを受け取れます。このイベントは一定の間隔ではなく、idle になる直前と、スレッドがセッションの予算で止まったときに出ます。費用の上限は、使用量を見て自分で止めるのではなく、セッションの budget で設定するよう述べています。\n\n見分け方: 1 分ごとには出ず、上限は budget で設定します (a)。usage は idle の後に読めます (c)。セッションのオブジェクトに usage があります (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/session-observability",
+   "https://platform.claude.com/docs/en/managed-agents/budgets"
+  ],
+  "topics": [
+   "managed-agents-session-observability"
+  ]
+ },
+ {
+  "id": "dvp-obs-022",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "Claude Managed Agents の deployment が起動したセッションの使用量を、使用量のレポートで調べた。api_key_id と account_id が null で、Console の Usage ページでも、自分たちが作ったサービスアカウントの一覧にない svac_ で始まる ID で表示されている。ドキュメント「Inspect sessions and track usage」に沿った説明はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "使用量のレポートが deployment のセッションの帰属を記録できていない不具合である。api_key_id が null の使用量は請求の対象から外れるので、サポートに連絡して帰属を手動で直してもらう。",
+    "why": "ドキュメントによると、これは不具合ではなく、Anthropic が管理するサービスアカウントへの帰属である。"
+   },
+   {
+    "id": "b",
+    "text": "deployment は作成者の個人キーで動くので、本来は作成者の account_id に計上される。null になっているのは作成者が組織から外れたことを示すので、deployment を別のメンバーで作り直し、帰属を元に戻す。",
+    "why": "ドキュメントによると、deployment が始めたセッションの使用量は、Anthropic が管理するサービスアカウントに計上され、api_key_id と account_id は null になる。"
+   },
+   {
+    "id": "c",
+    "text": "svac_ の ID は Workload Identity Federation のフェデレーションの規則に付く ID で、deployment が外部の ID プロバイダーで認証したことを示す。規則ごとの使用量は、Console の WIF の設定画面で規則を選んで確かめる必要がある。",
+    "why": "ドキュメントでは、svac_ は Anthropic が管理するサービスアカウントの ID として説明されている。"
+   },
+   {
+    "id": "d",
+    "text": "ワークスペースのキーや deployment が始めたセッションの使用量は、Anthropic が各ワークスペースに作る管理されたサービスアカウント (svac_...) に計上される。このアカウントは自分で作るサービスアカウントの一覧や Admin API には出てこない。",
+    "why": "ドキュメントの使用量の帰属の説明と一致する。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。ドキュメント「Inspect sessions and track usage」によると、使用量のレポートでセッションの使用量は 2 通りに帰属します。Console や単一のワークスペースに限った個人キーで始めたセッションは、始めたメンバーの account_id です。ワークスペースのキーや deployment で始めたセッションは、Anthropic が管理するサービスアカウント (svac_...) で、api_key_id と account_id は null です。このアカウントは各ワークスペースに作られ、自分で作るサービスアカウントの一覧にも Admin API のエンドポイントにも出ません。\n\n見分け方: 不具合ではありません (a)。個人キーではなく管理されたサービスアカウントに計上されます (b)。WIF の規則の ID ではありません (c)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/managed-agents/session-observability"
+  ],
+  "topics": [
+   "managed-agents-session-observability"
+  ]
+ },
+ {
+  "id": "dvp-obs-023",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "マルチターンのアプリで、プロンプトキャッシュのヒット率が急に下がった。usage.cache_read_input_tokens は 0 に近いが、リクエストのどこが前回と変わったのかが分からない。ドキュメント「Cache diagnostics」に沿った調べ方はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "各ターンのリクエストに diagnostics を付け、previous_message_id にはキャッシュを書き込んだ最初のターンの id を毎回入れる。API は最初のターンとの違いを model、system、tools、messages のすべてについて列挙して返すので、変わった箇所を一度にまとめて直せる。",
+    "why": "ドキュメントによると、previous_message_id には直前の応答の id を渡す。また応答が示すのは最初に食い違った箇所だけである。"
+   },
+   {
+    "id": "b",
+    "text": "問題が起きた後で、前回の応答の id を指定して diagnostics を取得するエンドポイントを呼ぶ。API はすべてのリクエストの指紋を組織ごとに長期間保存しているので、後からでも任意の 2 つのリクエストを選んで比べ、変わった箇所を model、system、tools、messages の単位で確かめられる。",
+    "why": "ドキュメントによると、指紋が保存されるのは diagnostics を付けたリクエストだけで、保持の期間も短い。後から任意のリクエストを比べることはできない。"
+   },
+   {
+    "id": "c",
+    "text": "各ターンのリクエストに diagnostics を付け、最初のターンは previous_message_id を null に、以降は直前の応答の id にする。API が前回と比べ、model、system、tools、messages のどこで最初に食い違ったかを cache_miss_reason で返す。",
+    "why": "ドキュメントの使い方と cache_miss_reason の説明と一致する。"
+   },
+   {
+    "id": "d",
+    "text": "token counting の API に前回と今回のリクエストを送り、トークン数の差から変わった箇所を推定する。diagnostics はキャッシュがヒットしたかどうかを返すだけで、どこが変わったかは示さない。",
+    "why": "ドキュメントによると、diagnostics はまさに食い違った箇所 (model、system、tools、messages) を示す機能である。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。ドキュメント「Cache diagnostics」によると、diagnostics オブジェクトを付けたリクエストについてだけ、API が応答の id ごとに指紋を保存します。最初のターンは \"previous_message_id\": null で有効にし、以降は直前の応答の id を渡します。API は前回と比べ、食い違いがあれば cache_miss_reason で model_changed、system_changed、tools_changed、messages_changed などを返します。示すのは最初に食い違った箇所だけなので、まずそれを直します。\n\n見分け方: 渡すのは直前の応答の id で、示されるのは最初の食い違いだけです (a)。指紋は diagnostics を付けたリクエストだけで、短期間しか残りません (b)。diagnostics はどこが変わったかを示します (d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+  ],
+  "topics": [
+   "cache-diagnostics",
+   "prompt-caching"
+  ]
+ },
+ {
+  "id": "dvp-obs-024",
+  "cert": "developer-pro",
+  "domain": "observability-and-production-monitoring",
+  "type": "multi",
+  "scenarioId": null,
+  "stem": "Cache diagnostics を使っているアプリで、diagnostics を付けたリクエストの応答の cache_miss_reason の type が previous_message_not_found だった。ドキュメント「Cache diagnostics」で、この結果の典型的な原因として挙げられているものを 2つ選べ。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "前回のリクエストから、system プロンプトの中の日時の文字列が変わった。",
+    "why": "system の変化は system_changed として報告される。previous_message_not_found は比較そのものができなかった場合である。"
+   },
+   {
+    "id": "b",
+    "text": "前回のリクエストに diagnostics オブジェクトを付けていなかった。",
+    "why": "ドキュメントが典型的な原因として挙げている。指紋は diagnostics を付けたリクエストにしか保存されない。"
+   },
+   {
+    "id": "c",
+    "text": "前回のリクエストとは別のモデルが、フォールバックで選ばれた。",
+    "why": "モデルの変化は model_changed として報告される。"
+   },
+   {
+    "id": "d",
+    "text": "前回のリクエストが、別のワークスペースで実行されていた。",
+    "why": "ドキュメントが典型的な原因として挙げている。比較できるのは同じ組織とワークスペースのリクエストだけである。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。ドキュメント「Cache diagnostics」によると、previous_message_not_found は、渡した previous_message_id に対応する指紋が保存されていない場合で、リクエストが変わった証拠ではありません。典型的な原因として、前回のリクエストに diagnostics オブジェクトを付けていなかった (b)、別のワークスペースから送られた (d)、送ってから時間がたちすぎた、が挙げられています。対処は、毎ターン diagnostics を付け、続くターンを近い間隔で送ることです。\n\n見分け方: system の変化は system_changed (a)、モデルの変化は model_changed (c) として報告されます。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics"
+  ],
+  "topics": [
+   "cache-diagnostics"
+  ]
  }
 ]
