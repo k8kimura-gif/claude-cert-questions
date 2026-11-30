@@ -4,7 +4,7 @@
   "source": "muse-space:claudezi-ge-kuizu",
   "repo": "k8kimura-gif/claude-cert-questions",
   "path": "data/progress.json",
-  "exportedAt": "2026-11-29T06:14:25.612Z",
+  "exportedAt": "2026-11-30T03:32:31.078Z",
   "summary": {
     "answered": 755,
     "correct": 660,
@@ -191,6 +191,103 @@
             "accuracyPercent": 92,
             "unsureOk": 0,
             "sureNg": 1
+          }
+        ]
+      },
+      "developer-pro": {
+        "code": "CCDV-P",
+        "name": "Developer – Professional",
+        "answered": 0,
+        "correct": 0,
+        "accuracyPercent": null,
+        "askedCount": 0,
+        "sessionCount": 0,
+        "completedSessionCount": 0,
+        "lastAnsweredAt": null,
+        "confRated": 0,
+        "sureOkPercent": null,
+        "unsureOk": 0,
+        "sureNg": 0,
+        "domains": [
+          {
+            "id": "advanced-agent-architecture-and-orchestration",
+            "ja": "高度なエージェント設計とオーケストレーション",
+            "weight": 17,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "production-integration-reliability-and-knowledge-grounding",
+            "ja": "本番の統合・信頼性・ナレッジグラウンディング",
+            "weight": 20,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "observability-and-production-monitoring",
+            "ja": "オブザーバビリティと本番監視",
+            "weight": 12,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "advanced-debugging-and-incident-response",
+            "ja": "高度なデバッグとインシデント対応",
+            "weight": 10,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "evaluation-engineering-and-quality-assurance",
+            "ja": "評価エンジニアリングと品質保証",
+            "weight": 12,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "cost-and-latency-optimization-at-scale",
+            "ja": "大規模でのコストとレイテンシの最適化",
+            "weight": 8,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "runtime-guardrails-and-production-security",
+            "ja": "実行時のガードレールと本番のセキュリティ",
+            "weight": 11,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "agent-fleet-operations-for-software-delivery",
+            "ja": "ソフトウェア開発でのエージェント群の運用",
+            "weight": 10,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
           }
         ]
       },
@@ -11075,6 +11172,14 @@
       },
       "day": null
     },
+    "developer-pro": {
+      "answers": {},
+      "log": [],
+      "mocks": [],
+      "mock": null,
+      "lastMock": null,
+      "day": null
+    },
     "architect": {
       "answers": {
         "arch-agent-031": {
@@ -11702,6 +11807,7 @@
         "correct": 1
       }
     ],
+    "developer-pro": [],
     "architect": [
       {
         "id": 2,
