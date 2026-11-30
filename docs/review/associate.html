@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCAO-F 直前まとめ</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1f1f1d;--muted:#6b6a65;--card:#fff;--line:#e4e2dc;--accent:#b4532a;--ng:#c0392b;--ngbg:#fdecea;--shaky:#a66300;--shakybg:#fff4e0;--fixed:#3d6a99;--fixedbg:#e8f0f9;--link:#1f5fa8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1b1b1a;--fg:#ecebe7;--muted:#a3a19a;--card:#252523;--line:#3a3936;--accent:#e08a5f;--ng:#ff8a7a;--ngbg:#3a2220;--shaky:#f0b45a;--shakybg:#3a2e1a;--fixed:#8fb6e3;--fixedbg:#1f2a38;--link:#8fb6e3}}
+:root[data-theme="dark"]{--bg:#1b1b1a;--fg:#ecebe7;--muted:#a3a19a;--card:#252523;--line:#3a3936;--accent:#e08a5f;--ng:#ff8a7a;--ngbg:#3a2220;--shaky:#f0b45a;--shakybg:#3a2e1a;--fixed:#8fb6e3;--fixedbg:#1f2a38;--link:#8fb6e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:.5rem 0}
+h2{font-size:1.2rem;margin:2rem 0 .2rem;padding-top:.5rem;border-top:2px solid var(--accent)}
+h2 small{font-weight:normal;color:var(--muted);font-size:.8rem}
+h3{font-size:1rem;margin:0}
+a{color:var(--link)}
+.muted,.dmeta,.tmeta,.qmeta{color:var(--muted);font-size:.85rem}
+.note{font-size:.85rem;color:var(--muted);border-left:3px solid var(--line);padding-left:.7rem}
+.legend span{margin-right:.4rem}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left}
+td:first-child{min-width:9.5em}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.low{color:var(--ng);font-weight:bold}
+.weak{display:flex;flex-wrap:wrap;gap:.4rem;padding:0;list-style:none}
+.weak a{display:inline-block;padding:.15rem .55rem;border-radius:999px;text-decoration:none;font-size:.85rem}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);padding:.5rem 0;border-bottom:1px solid var(--line);display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.bar button{font:inherit;font-size:.85rem;padding:.25rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar select{font:inherit;font-size:.85rem;max-width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:.25rem}
+.topic{background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:.8rem 1rem;margin:.8rem 0}
+.topic header{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.lv-ng{border-left-color:var(--ng)}.lv-shaky{border-left-color:var(--shaky)}.lv-fixed{border-left-color:var(--fixed)}
+.badge{font-size:.75rem;padding:.05rem .5rem;border-radius:999px;font-weight:bold;white-space:nowrap}
+.badge.ng,.weak a.ng{background:var(--ngbg);color:var(--ng)}
+.badge.shaky,.weak a.shaky{background:var(--shakybg);color:var(--shaky)}
+.badge.fixed,.weak a.fixed{background:var(--fixedbg);color:var(--fixed)}
+.points{margin:.5rem 0;padding-left:1.2rem}
+.points li{margin:.15rem 0}
+details{margin:.3rem 0}
+summary{cursor:pointer;color:var(--link);font-size:.88rem}
+.sum p,.exp div{font-size:.88rem;margin:.3rem 0}
+.missed .q{border-top:1px dashed var(--line);padding:.5rem 0}
+.stem{margin:.2rem 0;font-weight:600}
+.ans{margin:.2rem 0;font-size:.9rem}
+.src{font-size:.78rem;color:var(--muted);margin-top:.4rem;word-break:break-all}
+.checked{white-space:nowrap}
+body.weak-only .topic[data-weak="0"]{display:none}
+footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<p class="muted"><a href="../../">学習アプリへ</a> ・ <a href="developer.html">CCDV-F のまとめ</a></p>
+<h1>CCAO-F Associate – Foundations 直前まとめ</h1>
+<p class="muted">試験日 2026-12-02 ・ 60 問 ・ 120 分 ・ 合格の目安 72% ・ 累計正答率 86%(352/409) ・ 直近の模試(2026-11-29): 56/60(93%)</p>
+<p class="note">要点は問題バンクのトピック(公式資料の概要、各カードに確認日あり)をそのまま並べたもの。弱点の印は学習記録(2026-11-30 時点)から付けている。
+<span class="legend"><br><span class="badge ng">要復習</span>関連問題の最新の回答が不正解(現在 0 件) <span class="badge shaky">迷いあり</span>最新の回答は「迷って正解」(19 件) <span class="badge fixed">過去に誤答</span>過去に不正解、今は確信ありで正解(25 件)</span></p>
+
+<h2>出題分野と成績</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>分野(配点順)</th><th class="num">配点</th><th class="num">模試</th><th class="num">正答率</th><th class="num">直近模試</th><th class="num">要復習・迷い</th></tr></thead>
+<tbody><tr><td><a href="#d-output-evaluation-and-validation">出力の評価と検証</a></td><td class="num">21%</td><td class="num">13</td>
+<td class="num ">91%</td>
+<td class="num">13/13</td><td class="num">3</td></tr><tr><td><a href="#d-workflow-integration-and-solution-design">ワークフローへの統合とソリューション設計</a></td><td class="num">16%</td><td class="num">10</td>
+<td class="num ">85%</td>
+<td class="num">9/10</td><td class="num">4</td></tr><tr><td><a href="#d-governance-risk-and-responsible-use">ガバナンス・リスク・責任ある利用</a></td><td class="num">15%</td><td class="num">9</td>
+<td class="num low">78%</td>
+<td class="num">8/9</td><td class="num">5</td></tr><tr><td><a href="#d-prompting-and-task-execution">プロンプトとタスクの実行</a></td><td class="num">14%</td><td class="num">8</td>
+<td class="num ">89%</td>
+<td class="num">8/8</td><td class="num"></td></tr><tr><td><a href="#d-product-and-model-selection">製品とモデルの選択</a></td><td class="num">12%</td><td class="num">7</td>
+<td class="num ">88%</td>
+<td class="num">7/7</td><td class="num">3</td></tr><tr><td><a href="#d-configuration-and-knowledge-management">設定とナレッジ管理</a></td><td class="num">12%</td><td class="num">7</td>
+<td class="num low">83%</td>
+<td class="num">6/7</td><td class="num">3</td></tr><tr><td><a href="#d-troubleshooting-and-optimization">トラブルシューティングと最適化</a></td><td class="num">10%</td><td class="num">6</td>
+<td class="num ">90%</td>
+<td class="num">5/6</td><td class="num">1</td></tr></tbody></table></div>
+
+<h2>弱点トップ 15</h2>
+<p class="muted">誤答のあるトピックは全部で 44 件。最新の回答が不正解のもの、迷ったもの、思い込み(確信ありで不正解)の多いものが上に来る。</p>
+<ul class="weak"><li><a class="fixed" href="#t-research">Research(リサーチ)</a></li><li><a class="fixed" href="#t-chat-sharing">チャットの共有(公開リンクと特定の人への共有)</a></li><li><a class="shaky" href="#t-project-sharing">プロジェクトの共有と組織の制御</a></li><li><a class="shaky" href="#t-enterprise-security-controls">Enterprise の管理機能(監査ログ・IP 許可リスト・US-only inference)</a></li><li><a class="fixed" href="#t-projects">プロジェクト</a></li><li><a class="shaky" href="#t-org-skills">組織でのスキルの配布と管理</a></li><li><a class="shaky" href="#t-artifact-sharing">アーティファクトの共有</a></li><li><a class="fixed" href="#t-cowork">Claude Cowork の仕組みと承認モード</a></li><li><a class="fixed" href="#t-error-messages">エラーメッセージとその対処</a></li><li><a class="fixed" href="#t-plugins">プラグイン(Plugins)</a></li><li><a class="fixed" href="#t-memory">記憶(メモリ)と過去のチャットの検索</a></li><li><a class="shaky" href="#t-project-rag">プロジェクトの RAG(検索拡張生成)</a></li><li><a class="fixed" href="#t-google-workspace">Google Workspace コネクタ</a></li><li><a class="fixed" href="#t-artifacts">アーティファクト(Artifacts)</a></li><li><a class="shaky" href="#t-custom-visuals">カスタムビジュアル(Custom visuals)</a></li></ul>
+
+<div class="bar">
+<button type="button" id="weakOnly" aria-pressed="false">弱点のあるトピックだけ表示</button>
+<select id="jump" aria-label="分野へ移動"><option value="">分野へ移動…</option><option value="d-output-evaluation-and-validation">出力の評価と検証</option><option value="d-workflow-integration-and-solution-design">ワークフローへの統合とソリューション設計</option><option value="d-governance-risk-and-responsible-use">ガバナンス・リスク・責任ある利用</option><option value="d-prompting-and-task-execution">プロンプトとタスクの実行</option><option value="d-product-and-model-selection">製品とモデルの選択</option><option value="d-configuration-and-knowledge-management">設定とナレッジ管理</option><option value="d-troubleshooting-and-optimization">トラブルシューティングと最適化</option></select>
+</div>
+
+<section class="domain" id="d-output-evaluation-and-validation">
+<h2>出力の評価と検証 <small>Output Evaluation and Validation</small></h2>
+<div class="dmeta">配点 21% ・ 模試 13 問 ・ あなたの正答率 91%(75/82) ・ 思い込み 6 回 ・ 迷って正解 5 回</div>
+<article class="topic lv-shaky" id="t-artifact-sharing" data-weak="1">
+<header><h3>アーティファクトの共有</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 5 問(回答済み 5) ・ 不正解 2 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>Owner が External sharing をオフにすると、「Anyone with the link」のリンクは、個別に許可されたもの以外、オンに戻すまで使えなくなる</li><li>例外として、Claude Data のダッシュボードを live sharing(ベータ)で共有すると、組織の人に作成者の接続での結果を見せる</li><li>旧来のアーティファクト(Free、Pro、Max、Ultra)は「Publish」で公開する。「Unpublish」すると同じアーティファクトは再公開できず、個人用と共有用の保存データも完全に削除される</li><li>公開した旧来のアーティファクトは、Claude アカウントなしで閲覧・利用できる。Claude を使う機能は、使う人自身の利用上限に数えられる</li><li>Team と Enterprise の旧来のアーティファクトは「Share &amp; copy link」で共有する。チャットで作ったものを共有すると、閲覧者はそのチャットの添付やファイルにもアクセスできる</li><li>プロジェクトで作った旧来のアーティファクトは、閲覧者にそのプロジェクトへのアクセスも必要</li><li>共有の設定は iOS と Android のアプリでは変えられない</li></ul>
+<details class="sum"><summary>概要</summary><p>アーティファクトは最初は自分だけのもので、共有するまで誰にも見えません。共有は「Share」から行います。Pro、Max、Ultra では「Only you」か「Anyone with the link」を選び、特定の人はメールで招待します(ベータ)。Team と Enterprise では「Only people invited」「Anyone at [組織名]」「Anyone with the link」を選べ、既定では組織の中にとどまります。「Anyone with the link」は、Owner が External sharing をオンにしたか、そのアーティファクトを個別に許可したときだけ使え、灰色のときは Owner か Primary Owner に相談します。権限は Can view、Commenter、Can edit の 3 段階です。接続済みのアプリからデータを取る部分は、作成者ではなく閲覧者の接続を使い、閲覧者がアクセスできなければ、その部分はエラーを表示します。組織外やサインインしていない人がリンクで開くと、アーティファクトは見えますが、接続済みのアプリや Claude を使う部分は動かず、コメントも見たり追加したりできません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 3 問</summary><div class="q"><div class="qmeta">asc-eval-051 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">Team プランの担当者が、接続済みのアプリと Claude を使うアーティファクトを「Anyone with the link」で共有し、取引先(Claude にサインインしていない)に見せた。取引先から見えるものとして、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. アーティファクト自体は見えるが、接続済みのアプリや Claude を使う部分は動かず、コメントも見たり追加したりできない</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。「Anyone with the link」で共有したアーティファクトは、組織外の人や、多くの場合サインインしていない人も開けます。ただし、組織外から、またはサインインせずにリンクで開いた人には、アーティファクトは見えるものの、接続済みのアプリや Claude を使う部分は動かず、コメントを見たり追加したりもできません。<br><br>見分け方: リンクだけの閲覧者にすべてが動く(a)わけではありません。多くのアーティファクトはサインインなしで開けるので、c も誤りです。接続済みのアプリを使う部分は作成者ではなく閲覧者の接続を使う仕組みなので、作成者の接続でデータが表示される(d)ことはありません。</div></details></div><div class="q"><div class="qmeta">asc-eval-041 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Team プランの担当者が、顧客の資料を添付したチャットで以前に作った旧来のアーティファクト(共有のメニューに「Share &amp; copy link」と表示されるもの)を、組織内に共有しようとしている。共有の前に確認すべきこととして、ヘルプセンターが注意しているものはどれか。</p>
+<p class="ans"><b>正解:</b> a. 共有すると、閲覧者はそのチャットの添付ファイルにもアクセスできるので、機微な文書が含まれていないかを確かめる</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。ヘルプセンターは、Team と Enterprise で旧来のアーティファクトを「Share &amp; copy link」で共有する手順の中で、チャットで作ったアーティファクトを共有すると、閲覧者はそのチャットの添付やファイルにもアクセスできると注意し、共有の前に機微な文書がないかを確かめるよう勧めています。プロジェクトで作った場合は、閲覧者にそのプロジェクトへのアクセスも必要です。<br><br>見分け方: 表示だけが共有される(b)は、この注意と逆です。組織内の共有は組織のアカウントでサインインした人が開くもので、取引先に見せるには Owner が External sharing をオンにしている必要があります(c)。チャットが複製される(d)という記述はありません。</div></details></div><div class="q"><div class="qmeta">asc-eval-043 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Pro プランの利用者が、チャットで作った旧来のアーティファクトを公開(Publish)していたが、一度「Unpublish」した。後日、同じアーティファクトをもう一度公開したくなった。ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 一度 Unpublish すると同じアーティファクトは再公開できず、新しいアーティファクトを作る必要がある。使っていた保存データも削除される</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。Free、Pro、Max、Ultra の旧来のアーティファクトは「Publish」で公開し、「Unpublish」でアクセスを取り消せます。ヘルプセンターは、一度 Unpublish すると同じアーティファクトは再び公開できず、後で共有するには新しいアーティファクトを作る必要があると注意しています。また、Unpublish すると、そのアーティファクトが使っていた個人用と共有用の保存データも完全に削除されます。<br><br>見分け方: 押し直せば同じリンクで公開できる(a)、30 日以内なら再公開できる(c)は、再公開できないという説明と合いません。Unpublish はアクセスを取り消す操作なので、リンクが有効なまま(d)ではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9547008-share-artifacts" target="_blank" rel="noopener">Share artifacts</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-artifacts" data-weak="1">
+<header><h3>アーティファクト(Artifacts)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 9 問(回答済み 9) ・ 不正解 2 回 ・ 思い込み 2 回 ・ 他の分野でも出題: 製品とモデルの選択</div>
+<ul class="points"><li>作られる条件: 重要で自己完結(通常 15 行超)、編集や再利用をしそう、会話の文脈なしで成立する、後で参照しそう</li><li>テンプレート: Docs、Slides、Design(すべてのプラン)、Data、Sheets(beta)、Whiteboards(beta)、Motion(beta)</li><li>Export: Docs は Word、PDF、Markdown、Google Docs。デッキは PowerPoint と PDF(Google Slides にも直接送れる)</li><li>部分的な編集: Doc や Markdown の文章をハイライトして「Edit with Claude」。どの節かを説明しなくてよい。前のメッセージを編集すると、独自のアーティファクトを持つ別バージョンのチャットになる</li><li>「Try fixing with Claude」でエラーの詳細を新しいメッセージにコピーして修正させられるが、成功は保証されない</li><li>アーティファクトは最初は自分だけに非公開で、共有できる</li><li>Claude を使うアーティファクト: API キー不要、作成者の費用なし、利用量は使う人それぞれのプランの上限に数える</li><li>アプリの接続は Pro、Max、Ultra、Team、Enterprise の Web とデスクトップで使える。操作ごとに承認が必要なコネクタのツールは使えない。Team と Enterprise では Owner が組織全体でオフにできる</li><li>データの保存には個人用(personal)と共有用(shared)がある。既定の上限は 100 MB と 25,000 件のいずれか先に達するほう</li><li>旧来のアーティファクト(legacy)は 2026 年 9 月 16 日より前にチャットで作られたもの。公開や共有はできるが、新しくは作れない</li></ul>
+<details class="sum"><summary>概要</summary><p>アーティファクトは、デザイン、デッキ、文書、ダッシュボード、小さな対話型ツールなど、Claude が作る「人に見せるもの」で、会話の横に開き、編集し、後で戻り、共有できます。すべてのプランで使え、Settings &gt; Capabilities(Team と Enterprise は Organization settings &gt; Capabilities)で Cloud code execution and file creation(新しい設定画面では Create and edit files)がオンになっている必要があります。Claude は、内容が重要で自己完結している(通常 15 行超)などの条件を満たすときにアーティファクトを作ります。Docs、Slides、Design などのテンプレートから始めることもでき、作ったものはサイドバーの Artifacts タブに保存されます。Claude を呼び出すアーティファクトは小さなアプリとして Anthropic の基盤で動き、使う人は自分の Claude アカウントでサインインし、利用量は使う人それぞれのプランの上限に数えられます。Pro 以上のプランでは Claude に接続済みのアプリを読み書きでき、共有や公開をしたアーティファクトでも、使う人はそれぞれ自分のアプリを接続します。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-eval-017 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">営業企画担当者が、Docs テンプレートで作った提案書のうち、第 3 節だけを役員向けに簡潔に書き直したい。最も適した方法はどれか。</p>
+<p class="ans"><b>正解:</b> b. 第 3 節の文章をハイライトして「Edit with Claude」をクリックし、依頼を入力する</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。ヘルプセンターによると、Doc や Markdown のドキュメントでは、変えたい文章をハイライトして「Edit with Claude」をクリックし、依頼を入力できます。Claude はマークした箇所に編集を加えるので、どの節のことかを説明する必要がありません。第 3 節だけを書き直したいこの場面に合っています。<br><br>見分け方: 全体を作り直させる(a)と、変えたくない部分まで変わりえます。前のメッセージを編集する(c)と、独自のアーティファクトを持つ別バージョンのチャットが作られます。これは別の方向を試すための機能で、第 3 節だけを差し替える機能ではありません。箇所を指定して編集できるので、新しいチャットに全文を貼り直す(d)必要はありません。</div></details></div><div class="q"><div class="qmeta">asc-eval-044 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある講師が、受講者が質問すると Claude が答える練習用のアプリ(Claude を使うアーティファクト)を作り、200 人に公開した。費用と利用量について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 使う人は自分の Claude アカウントでサインインし、利用量はそれぞれの人のプランの上限に数えられる</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Claude を呼び出すアーティファクトは、小さなアプリとして Anthropic の基盤の上で動きます。使う人は自分の Claude アカウントでサインインし、それぞれのインスタンスで使います。API キーは不要で、作成者に費用はかかりません。10 人でも 10,000 人でも共有は無料で、利用量は作成者ではなく、使う人それぞれのプランの上限に数えられます。<br><br>見分け方: 作成者の利用上限から引かれる(a)、作成者に API の料金が請求される(b)は、いずれも「作成者に費用はかからない」という説明と逆です。サインインすれば、使う人も Claude を使う機能を使えます(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them" target="_blank" rel="noopener">What are artifacts and how do I use them?</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-shaky" id="t-custom-visuals" data-weak="1">
+<header><h3>カスタムビジュアル(Custom visuals)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>設定は不要。Claude が役立つと判断したときに作り、明示的に頼むこともできる</li><li>Web と Desktop のチャットと Cowork で使える(ベータ)。iOS / Android のアプリでは表示されない</li><li>HTML で作られ、ボタンやスライダーの操作や全画面表示ができる</li><li>既定では一時的で、自動では保存されない。残す方法: Copy as image、Download(.svg / .html)、Save as artifact</li><li>ツール、アプリ、共有する文書など永続的なものを作りたいなら、アーティファクトを頼む</li><li>Cowork との違い: 共有リンクではほかの人に表示されない。図の中をクリックして追加の質問を送る機能はまだない(入力すれば質問できる)</li><li>チャットを共有すると、受け取った人には Web とデスクトップでだけ表示され、ログインが必要</li><li>ベータのため品質や複雑さにはばらつきがあり、期待した場面で Claude が作らないこともある</li><li>複雑な図には、可視化が最も得意な Opus を選ぶよう勧めている。「すべての可視化をピンクに」のような好みを伝えると Claude が覚える</li></ul>
+<details class="sum"><summary>概要</summary><p>カスタムビジュアルは、Claude が質問に合わせて会話の中に直接作る図、グラフ、対話型のビジュアルです。文章より図のほうが分かりやすいときに Claude が判断して作り、「図にして」などと頼むこともできます。オンにする操作は不要です。ベータとして、Web と Desktop のすべての利用者がチャットと Cowork の両方で使えますが、Claude for iOS と Claude for Android では表示されません。写真やイラストではなく、Web ページと同じ HTML で作られるため対話的で、ボタンやスライダーを操作したり、全画面に広げたりできます。カスタムビジュアルは既定では一時的なもので、回答の一部としてその場に表示され、会話が進んでも別に保存されません。残したいときは、Copy as image(静止画のスナップショット)、Download(.svg または .html で保存)、Save as artifact(保持・公開・改善を続けられるアーティファクトに変換)のいずれかを使います。アーティファクトは最初から永続的で共有できるのに対し、カスタムビジュアルはその場で考えるためのもので、残すことを選んだときだけ残る、という点が主な違いです。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-eval-033 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">ある担当者が、Cowork のセッションで Claude が作った比較図を、共有リンクで同僚に見せようとしたが、同僚には図が表示されなかった。また、図の中をクリックしても追加の質問が送られなかった。ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> a. Cowork のカスタムビジュアルは共有リンクで表示されず、図をクリックして追加の質問を送る機能もまだない</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。カスタムビジュアルは Cowork のセッションでもチャットと同じように作られますが、違いが 2 つあります。Cowork のセッションはローカルで動くため、共有リンクではほかの人に図が表示されません。また、チャットでは図の中をクリックすると追加の質問が送られますが、Cowork にはまだこの機能がなく、入力して質問します。<br><br>見分け方: 共有リンクで表示されないのは Cowork のセッションがローカルで動くためで、ログインの有無ではありません(b)。図は Cowork でも作られます(c)。クリックで追加の質問を送る機能はチャットにあり、Cowork にはまだないので、d は逆です。</div></details></div><div class="q"><div class="qmeta">asc-eval-032 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">カスタムビジュアル(Claude が会話の中で作る図やグラフ)について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. HTML で作られる対話的なもので、Web とデスクトップで表示される。品質は一定でなく、期待した場面で作られないこともある</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。カスタムビジュアルは写真やイラストではなく、Web ページと同じ HTML で Claude が作るもので、ボタンやスライダーを操作できます。ベータとして Web とデスクトップで使え、iOS と Android のアプリでは表示されません。ヘルプセンターは、品質や複雑さにはばらつきがあり、期待した場面で Claude が作らないこともあると説明しています。<br><br>見分け方: 画像ではなく HTML で作られ、モバイルでは表示されないので、a は誤りです。オンにする操作は不要で、Claude が役立つと判断したときに作り、頼んで作らせることもできます(c)。既定では一時的で自動では保存されず、残すには画像のコピー、ダウンロード、アーティファクトとしての保存を使います(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13979539-custom-visuals-in-chat-and-cowork" target="_blank" rel="noopener">Custom visuals in chat and Cowork</a> ・ <a href="https://support.claude.com/en/articles/13641943-visual-and-interactive-content" target="_blank" rel="noopener">Visual and interactive content</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-shaky" id="t-ai-content-marking" data-weak="1">
+<header><h3>AI 生成コンテンツの表示(透かしと Content Credentials)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 2 問(回答済み 2) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>AWS、Google Cloud、Microsoft Foundry 経由で使う対応モデルの出力にも透かしが入る。Content Credentials はファイル生成の機能がある場所でだけ付く</li><li>透かしの検出の対象は、規制当局、法執行機関、報道機関、ファクトチェッカー、独立した研究者、教育機関、EU の市民団体などと、自社の出力を確かめる義務がある一部の企業</li><li>ファイルの Content Credentials は、無料の Claude Content Checker で確かめられる</li><li>表示が見つかっても、Claude が処理した可能性を示すだけで、来歴を確定するものではない(校正、翻訳、要約でも表示は付く)</li><li>表示が見つからなくても、AI 生成ではないとは言えない(大きく編集された、短すぎる、メタデータが消えた、など)</li><li>Opus 4.6、Sonnet 4.6、Haiku 4.5 など一部のモデルは、temperature、top_p、top_k を既定以外にすると、透かしが確実には入らないことがある</li></ul>
+<details class="sum"><summary>概要</summary><p>Anthropic は、EU AI Act 第 50 条 2 項の AI 生成コンテンツの透明性に関する行動規範(Code of Practice)に署名しています。EU で 2026 年 8 月 2 日以降に提供を始めた Claude のモデルは、提供開始の時点から機械で読み取れる表示に対応し、それより前のモデルにも対応を広げています。表示の方法は 2 つあります。対応するモデルが生成した文章には、目に見えず、意味や品質を変えない透かしが埋め込まれます。透かしはモデルの段階で付くため、どの製品から出た文章にも入り、コピーして貼り付けても文章と一緒に残ります。Claude が PNG や JPEG などのファイルを作ると、C2PA の標準に沿った署名付きの来歴情報(Content Credentials)が付きます。表示は、Claude Platform(API)、Claude、Claude Code、Claude Cowork、Claude Tag をまたいで、Claude が提供されている世界中で適用されます。透かしの検出は private preview で、規制当局、法執行機関、報道機関、ファクトチェッカーなど、対象となる組織に提供されています。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-eval-030 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">AI 生成コンテンツの表示(透かしなど)が適用される範囲について、Anthropic の説明に合うものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 対応するモデルの出力に、Claude Platform(API)、Claude、Claude Code、Claude Cowork などの製品をまたいで適用される / b. AWS、Google Cloud、Microsoft Foundry 経由で使う対応モデルの出力にも透かしが入る</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。表示は、対応するモデルの出力に、Claude Platform(API)、Claude、Claude Code、Claude Cowork、Claude Tag など、Claude を使うあらゆる場所で適用されます。AWS、Google Cloud、Microsoft Foundry 経由で使う対応モデルの出力にも透かしが入ります。ただし Content Credentials(C2PA)は、ファイル生成の機能がある場所でだけ付きます。<br><br>見分け方: 2026 年 8 月 2 日より前のモデルにも表示の対応を進めており、対応表には Opus 4.6 や Sonnet 4.6 なども載っています(c)。表示は EU 域内に限らず、Claude が提供されている世界中で適用されます(d)。</div></details></div><div class="q"><div class="qmeta">asc-eval-029 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある報道機関の担当者が、寄せられた文章が Claude で生成されたものかを確かめたいと考えた。Anthropic の AI 生成コンテンツの表示(marking)についての説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 透かしの検出は限定公開で、対象となる組織(規制当局、法執行機関、報道機関など)に提供されている</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。透かしの検出は現在 private preview で、EU の行動規範に沿って、規制当局、法執行機関、報道機関、ファクトチェッカー、独立した研究者、教育機関、EU の市民団体など、対象となる組織に提供されています。自社の出力を確かめる義務がある一部の企業も対象です。なお、表示が見つかっても、Claude が処理した可能性を示すだけで、来歴を確定するものではありません。<br><br>見分け方: 無料の Claude Content Checker はファイルの Content Credentials を確かめるもので、文章の透かしの検出は限定公開です(a)。表示は EU 域内に限らず、世界中で適用されます(c)。対応するモデルが生成した文章には透かしが埋め込まれるので、d も誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/16266773-how-claude-marks-ai-generated-content" target="_blank" rel="noopener">How Claude marks AI-generated content</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-reduce-hallucinations" data-weak="1">
+<header><h3>幻覚を減らすプロンプトの手法(Reduce hallucinations)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 8 問(回答済み 8) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>基本の手法 1: 「分からない」と認めることを明示的に許可する(Allow Claude to say “I don’t know”)</li><li>基本の手法 2: 長い文書(20k トークン超)では、タスクの前に一字一句の引用を抜き出させ、その引用に基づいて作業させる</li><li>基本の手法 3: 各主張に引用と出典を付けさせる。生成後に各主張を裏付ける引用を探させ、見つからなければ撤回させる</li><li>発展的な手法: Best-of-N verification。同じプロンプトを複数回実行して出力を比べ、不一致は幻覚の可能性を示す</li><li>発展的な手法: External knowledge restriction。提供した文書の情報だけを使い、一般知識を使わないよう明示的に指示する</li><li>ほかの発展的な手法: Chain-of-thought verification(thinking の要約を確認する)、Iterative refinement(出力を検証・展開させる)</li><li>これらの手法でも幻覚は完全にはなくならない。重要な情報、特に影響の大きい判断では常に検証する</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude のドキュメント「Reduce hallucinations」は、事実と異なる内容や、与えた文脈と矛盾する内容を生成する「幻覚」を減らす手法をまとめています。基本の手法(Basic hallucination minimization strategies)は 3 つです。1 つ目は、Claude が「分からない」と認めることを明示的に許可する方法で、誤情報を大きく減らせるとされています。2 つ目は、長い文書(20k トークン超)を扱うタスクで、作業の前に一字一句の引用を抜き出させる方法で、回答が実際の文面に基づくようになります。3 つ目は、各主張に引用と出典を付けさせて回答を検証できる形にする方法で、回答を書いた後に各主張を裏付ける引用を探させ、見つからない主張は撤回させることもできます。発展的な手法(Advanced techniques)には、Chain-of-thought verification、同じプロンプトを複数回実行して出力を比べる Best-of-N verification、Iterative refinement、提供した文書の情報だけを使わせる External knowledge restriction があります。これらで幻覚は大きく減りますが、完全にはなくならないので、重要な情報は常に検証するよう注意書きがあります。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-eval-009 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">財務担当者が、同じ質問を Claude に 3 回送ったところ、売上予測の根拠として挙げられた数値が毎回異なっていた。この結果の読み方として最も適切なものはどれか。</p>
+<p class="ans"><b>正解:</b> d. 出力の間の不一致は幻覚のサインの可能性があるので、その数値は元データで確認する</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。ドキュメント「Reduce hallucinations」は、発展的な手法の 1 つとして Best-of-N verification を挙げています。同じプロンプトで Claude を複数回実行して出力を比べる方法で、出力の間の不一致は幻覚を示している可能性があります。数値が毎回異なるのはこの不一致に当たるので、その数値は元データで確かめます。<br><br>見分け方: 数値の食い違いを通常の揺らぎとして無視する(a)と、幻覚のサインを見落とします。長さ(b)は正確さの指標ではありません。多数決(c)で選んでも、元データの裏付けにはなりません。ドキュメントは、重要な情報は常に検証するよう述べています。</div></details></div></details>
+<div class="src"><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Reduce hallucinations</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-file-creation" data-weak="1">
+<header><h3>ファイルの作成とコード実行(Code execution and file creation)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 1 回 ・ 思い込み 1 回 ・ 他の分野でも出題: ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>作れるファイル: Excel(.xlsx)、PowerPoint(.pptx)、Word(.docx)、PDF。PNG のグラフや Python スクリプトも作れる</li><li>すべてのプランで、Web、Claude Desktop、Claude Mobile で使える</li><li>依頼のコツ: 簡単な作業から始め、構造・内容・書式を具体的に伝える。出力を見直して調整する必要がある場合がある</li><li>作ったファイルはダウンロードするか、Google Drive に直接保存できる。上限はアップロードとダウンロードとも 1 ファイル 30MB</li><li>ネットワークの選択肢(Team / Enterprise): オフ(事前に入っているパッケージだけ)、パッケージマネージャーだけ、パッケージマネージャーと指定したドメイン、All domains(Anthropic の法的なブロックリストにあるドメイン以外にアクセスでき、最もリスクが高い)</li><li>ネットワークをオフにすればデータがサンドボックスの外に出ず、Excel のモデルやプレゼン資料の作成などの機能はそのまま使える。サンドボックスの脆弱性やプロンプトインジェクションがあっても最後の防壁になる</li><li>段階的な進め方: (1) オフで始める、(2) パッケージマネージャー(pip、npm など)を許可する、(3) 業務上必要な特定のドメインを許可リストに加える</li><li>MCP の連携を有効にしている場合は、egress の設定にかかわらず、その接続を通じた通信が可能なままなので、別に評価する</li><li>Claude がだまされて漏らしうるのは、その会話でアクセスできるデータ(プロンプト、プロジェクト、有効にした接続)に限られる。使っている間は監視し、予期しない動きがあれば止める</li><li>ファイルの作成は通常のチャットより利用上限を多く使う</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude は隔離されたサンドボックスでコードを実行し、会話の中でファイルを作成・編集できます。自然言語で頼むと、Excel(.xlsx)、PowerPoint(.pptx)、Word(.docx)、PDF のファイルを作り、ダウンロードしたり Google Drive に直接保存したりでき、Excel では動作する数式を含む財務モデルも作れます。すべてのプラン(Free、Pro、Max、Ultra、Team、Enterprise)で、Web、Claude Desktop、Claude Mobile で使えます。個人のプランでは Settings &gt; Capabilities の Code execution and file creation(新しい画面では Create and edit files)で切り替え、Team と Enterprise では Owner が Organization settings &gt; Capabilities で機能のオン・オフとネットワークの外向き通信(network egress)を設定します。ネットワークが使えると、プロンプトインジェクションなどによって Claude がだまされ、データを外部のサーバーに送るおそれがあるため、慎重に進める組織には、ネットワークをオフで始めて段階的に広げる進め方が勧められています。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-wf-019 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">経営会議用に、売上データの CSV から Excel の分析資料を Claude に作らせることになった。上司に「Claude にできること」と運用の前提を説明する言い方として、公式ページの内容に最も沿うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 「具体的に指示すれば数式入りの Excel を作れる。出力は確認し、必要なら修正して使う」</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Claude は会話の中でコードを実行し、Excel、PowerPoint、Word、PDF のファイルを作れます。Excel では動く数式を含む財務モデルも作れます。ヘルプセンターは、作りたいものの構成、内容、書式を具体的に伝えること、そして要件を満たすには出力を確認して手直しが必要になる場合があることを案内しています。<br><br>見分け方: 「作れるもの」と「運用の前提」の両方が合っている選択肢を選びます。数式なしの CSV だけ(a)は、動く数式を含む Excel を作れるという説明に反します。確認の工程が不要(b)は、出力を確認して手直しするという案内に反します。ネットワークアクセスをオフにしても、MCP の連携が有効ならその接続を通じた通信は可能なままで、MCP の設定は別に評価するよう求められているため、d も誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude" target="_blank" rel="noopener">Create and edit files with Claude</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-hallucinations" data-weak="0">
+<header><h3>Claude の誤った回答(幻覚)と確認の仕方</h3></header>
+<div class="tmeta">関連 8 問(回答済み 8)</div>
+<ul class="points"><li>誤った回答や誤解を招く回答を返すことを「幻覚」と呼ぶ。最先端の生成 AI モデルの現在の限界から生じる</li><li>分野によっては最新の情報で学習されておらず、時事の質問で混乱することがある</li><li>権威的に見えたり説得力があったりしても、事実に基づかない引用を示すことがある</li><li>Claude を唯一の情報源として頼らず、影響の大きい(high-stakes)助言は注意深く精査する</li><li>Web search の結果は、引用された情報源を確認する。元のサイトにはまとめにない文脈や詳細があることがあり、回答の質は情報源の質に左右される</li><li>能力についても幻覚を起こす。明示的に連携されていないツール(メール、ワープロ、ファイル転送など)には、本人が使えると言ってもアクセスできない</li><li>複雑な計算や業務上重要な(mission-critical)計算は、専用の数学ソフトや手作業で確かめる</li><li>役に立たなかった回答は、低評価(thumbs down)ボタンで Anthropic に知らせられる</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターは、Claude が役に立とうとして誤った回答や誤解を招く回答を返すことがあり、これを「幻覚(hallucinating)」と呼ぶと説明しています。Claude のような最先端の生成 AI モデルの現在の限界から生じるもので、例として、分野によっては最新の情報で学習されておらず時事の質問で混乱すること、権威的に見えたり説得力があったりしても事実に基づかない引用を示すことが挙げられています。そのため、Claude を唯一の情報源として頼らず、影響の大きい(high-stakes)助言は注意深く精査するよう求めています。Web search の結果を使うときは、Claude が引用した情報源を確認します。元のサイトには Claude のまとめに含まれない重要な文脈や詳細があることがあり、回答の質は参照した情報源の質に左右されるためです。Claude は自分の能力についても幻覚を起こすことがあり、本人がそう言っても、明示的に連携されていないメールなどのツールにはアクセスできません。計算についても、複雑な計算や業務上重要な計算は、専用の数学ソフトや手作業で確かめるよう勧められています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on" target="_blank" rel="noopener">Claude is providing incorrect or misleading responses. What’s going on?</a> ・ <a href="https://support.claude.com/en/articles/8241188-claude-is-producing-links-that-don-t-work-and-falsely-claiming-that-it-has-sent-emails-or-produced-external-documents-what-s-going-on" target="_blank" rel="noopener">Claude is producing links that don’t work and falsely claiming that it has sent emails or produced external documents. What’s going on?</a> ・ <a href="https://support.claude.com/en/articles/10366421-how-does-claude-handle-mathematical-equations-and-calculations" target="_blank" rel="noopener">How does Claude handle mathematical equations and calculations?</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-web-search" data-weak="0">
+<header><h3>Web search(web search と web fetch)</h3></header>
+<div class="tmeta">関連 7 問(回答済み 7)</div>
+<ul class="points"><li>Team / Enterprise: Owner か Primary Owner が Organization settings &gt; Capabilities でワークスペース全体を有効にしてから、メンバーがチャットの「+」で「Web search」をオンにする</li><li>新しい Claude の体験には Web search のトグルがなく、Claude が役立つときに検索する</li><li>回答には毎回引用(出典への直接の引用、出典のリンク、必要に応じて引用文)が付き、情報源を自分で確認できる</li><li>web fetch: Web search がオンなら、示された URL のページの内容を直接取得して分析できる</li><li>無料プランでは、長い記事を URL で要約させると記事全体がコンテキストに入り、利用上限を多く使う</li><li>画像の検索結果は Web search の一部(Bing を使う)で、別の設定は不要</li><li>確実に検索させたいときは、プロンプトに「Search the web」などと書く。使わないよう指示することもできる</li><li>重要な情報は引用元を相互に照合し、重大な判断には権威ある情報源を使う</li><li>制限: 検索の可否は接続状況による、リンクがときどき機能しない、地域に応じた結果のために IP アドレスから推定した位置を使うことがある、検索時間は質問の複雑さによる</li><li>Web search と web fetch の利用は利用上限に数えられる</li></ul>
+<details class="sum"><summary>概要</summary><p>Web search を使うと、Claude はインターネットを検索して最新の情報を回答に使います。Team と Enterprise では、まず Owner か Primary Owner が Organization settings &gt; Capabilities でワークスペース全体の Web search を有効にし、その後メンバーがチャットの「+」ボタンから「Web search」をオンにします。新しい Claude の体験には Web search のトグルはなく、Claude が役立つときに検索します。現在の情報が役立つ話題では Claude が検索ツールを呼び出し、回答には毎回、出典への直接の引用、出典のリンク、必要に応じて引用文が付くので、利用者が情報源を自分で確かめられます。Web search がオンのとき、URL を示すと、Claude はそのページの内容を直接取得して分析できます(web fetch)。画像の検索結果も Web search の一部で、別の設定は不要です。ヘルプセンターは、重要な情報は引用元を相互に照合し、重大な判断には権威ある情報源を使うよう勧めています。制限として、接続状況によって検索できないことがある、リンクがときどき機能しない、などが挙げられ、Web search と web fetch の利用は利用上限に数えられます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/10684626-enable-and-use-web-search" target="_blank" rel="noopener">Enable and use web search</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-prompting-best-practices" data-weak="0">
+<header><h3>プロンプトのベストプラクティス(明確な指示・出力形式・調査)</h3></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 他の分野でも出題: トラブルシューティングと最適化</div>
+<ul class="points"><li>「分析ダッシュボードを作って」だけより、含めてほしい機能の範囲まで明示した依頼のほうが効果的</li><li>出力の形式と制約を具体的に指定する。順番が大事な手順は番号付きリストや箇条書きで示す</li><li>指示の理由を添えると、Claude はその説明から一般化できる(例: 読み上げエンジンで読むので省略記号を使わない)</li><li>形式の指示は「〜しないで」より「〜してほしい」で伝える(「Do not use markdown」ではなく「smoothly flowing prose paragraphs で書いて」)</li><li>XML の形式指示(散文の部分を特定のタグで囲ませるなど)を使える</li><li>プロンプトの書き方を望む出力の形式に合わせる。プロンプトから Markdown を除くと出力の Markdown が減ることがある</li><li>Claude Opus 5 は既定の応答が長めで、effort を上下しても見える応答の長さは確実には変わらない。簡潔さはプロンプトで明示する</li><li>調査では、明確な成功基準を示し、複数の情報源で情報を確認するよう依頼する</li><li>複雑な調査では、競合する仮説を立てて確信度を記録するなど、構造化した進め方を指示する</li><li>ヘルプセンター: 背景知識のない人に指示するつもりで文脈を書き、複雑な依頼は小さな手順に分ける</li></ul>
+<details class="sum"><summary>概要</summary><p>公式の Prompting best practices は、最新のモデル向けのプロンプトの手法をまとめています。Claude は明確で明示的な指示によく応え、望む出力を具体的に伝えると結果が良くなります。Claude を「職場の慣習や進め方の文脈を持たない、優秀な新任の社員」と考え、作業の文脈をほとんど知らない同僚が迷うプロンプトなら Claude も迷う、という基準で確かめます。出力の形式と制約は具体的に指定し、指示の理由や背景を添えると、Claude は目的をつかんで的確に応えやすくなります。出力の書式を誘導する方法としては、してほしくないことではなく、してほしいことを伝える、XML の形式指示を使う、プロンプトの書き方を望む出力の形式に合わせる、細かい好みは詳しい指示で伝える、の 4 つが挙げられています。調査と情報収集については、明確な成功基準を示す、複数の情報源で情報を確認するよう依頼する、複雑な調査では競合する仮説を立てて確信度を記録するなどの構造化した進め方を使う、の 3 つが勧められています。ヘルプセンターも、明確で具体的な指示、できるだけ多くの文脈、複雑な依頼の分割、追加の指示やフィードバックを勧めています。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> ・ <a href="https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer" target="_blank" rel="noopener">My prompt isn’t giving me a helpful answer.</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-sheets" data-weak="0">
+<header><h3>Claude Sheets</h3></header>
+<div class="tmeta">関連 4 問(回答済み 4)</div>
+<ul class="points"><li>より良い結果のコツ: 表の用途と追跡したいことを伝える。数字があれば渡して、自分のデータから作らせる</li><li>Version history で以前の版を復元できるが、その版より後の編集も取り除かれる</li><li>取り込みは CSV、Google Sheets、Excel から。書き出しは .xlsx か CSV</li><li>組織での切り替えは Organization settings &gt; Artifacts の Templates。組織の Artifacts もオンである必要がある</li><li>まだない機能: ピボットテーブル、保護された範囲、PDF 書き出しなど。マクロ、VBA、Power Query、DAX は非対応</li><li>接続済みのアプリからライブデータは取り込めない。ベータのため HIPAA と ZDR にはまだ対応していない</li><li>利用はプランの利用上限に数えられる</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Sheets は Claude に組み込まれた表計算で、Pro、Max、Ultra、Team、Enterprise のプランでベータとして提供されています。Team では既定でオン、Enterprise では Organization settings &gt; Artifacts でオンにされるまでオフです。シートはアーティファクトの一種で、自分、チーム、Claude が同じセルを編集します。Claude はタブの追加、タブをまたぐ数式、書式や条件付き書式、プルダウン、チェックボックス、グラフを使えます。数式はセルに残るので、各数字の計算方法を確かめられます。Claude の編集は 1 つずつ枠で示されます。Claude for Excel と Claude for Google Workspace は、それらのアプリにあるファイルに Claude を持ち込むもので、Claude Sheets は Claude と作る軽い共有の表に向きます。ファイルがすでに Excel や Google スプレッドシートにある場合や、それらのアプリのすべての機能が必要な場合は、そちらを使うか、シートを書き出します。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets" target="_blank" rel="noopener">Get started with Claude Sheets</a> ・ <a href="https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them" target="_blank" rel="noopener">What are artifacts and how do I use them?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-knowledge-cutoff" data-weak="0">
+<header><h3>学習データの期限(knowledge cutoff)</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>各モデルに学習データの期限があり、値はモデルごとに異なる。期限より後の出来事や情報は知らない可能性がある</li><li>Fable 5.2、Haiku 5.5、Sonnet 5.5、Opus 5.5、Fable 5.1 は 2026 年 6 月まで。Opus 5 は 2026 年 5 月まで</li><li>Sonnet 5、Fable 5、Opus 4.8、Opus 4.7 は 2026 年 1 月まで。Sonnet 4.6 と Opus 4.6 は 2025 年 8 月まで、Haiku 4.5 は 2025 年 7 月まで、Opus 3 は 2023 年 8 月まで</li><li>最近の出来事を尋ねると、正確な情報を持っていないことがある</li><li>Web search はリアルタイムのデータで Claude の知識を広げる。ライブの Web を検索して回答に使い、回答には引用が付く</li><li>ヘルプセンターは、分野によっては最新の情報で学習しておらず時事の質問で混乱することを、誤った回答(幻覚)の例として挙げている</li><li>モデルの詳しい情報は、Claude Docs の Models overview にある</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターによると、Claude のデータは継続して更新されていますが、各モデルには学習データの期限(knowledge cutoff)があります。一覧では、Claude Fable 5.2、Haiku 5.5、Sonnet 5.5、Opus 5.5、Fable 5.1 は 2026 年 6 月まで、Opus 5 は 2026 年 5 月まで、Sonnet 5、Fable 5、Opus 4.8、Opus 4.7 は 2026 年 1 月まで、Sonnet 4.6 と Opus 4.6 は 2025 年 8 月まで、Haiku 4.5 は 2025 年 7 月まで、Opus 3 は 2023 年 8 月までのデータで学習しています。これらのモデルは期限より後に起きた出来事や情報を知らない可能性があり、最近の出来事を尋ねると正確な情報を持っていないことがあります。誤った回答についての記事でも、分野によっては最新の情報で学習されておらず、時事の質問で混乱することがあると説明されています。最新の情報が必要なときは Web search を使うと、Claude がライブの Web を検索して回答に使い、回答には引用が付きます。モデルの詳しい情報は、Claude Docs の Models overview にあります。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data" target="_blank" rel="noopener">How up-to-date is Claude&#39;s training data?</a> ・ <a href="https://support.claude.com/en/articles/8525154-claude-is-providing-incorrect-or-misleading-responses-what-s-going-on" target="_blank" rel="noopener">Claude is providing incorrect or misleading responses. What’s going on?</a> ・ <a href="https://support.claude.com/en/articles/10684626-enable-and-use-web-search" target="_blank" rel="noopener">Enable and use web search</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-docs" data-weak="0">
+<header><h3>Claude Docs</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>良い依頼は、目的、読み手、扱う内容を含む。内容の元がある場合は、ファイルや接続済みのアプリの名前を示す</li><li>変更は、人か Claude かを問わず、行った人に帰属して記録される</li><li>共有先の権限: Viewers は読む、Commenters は読んでコメントする、Editors は編集、コメント、書き出しもできる。名前の変更と削除は所有者だけ</li><li>文書の削除は取り消せない(ゴミ箱はない)</li><li>グラフや図は自動では更新されない。最新のデータを取るよう Claude に頼む</li><li>書き出しは Word、PDF、Markdown、Google Docs</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Docs は、Claude や一緒に働く人と「生きた文書」を書く機能で、Free から Enterprise まですべてのプランで使え、既定でオンです(Enterprise では 2026 年 10 月 15 日に既定でオンになります)。文書を頼むと、Claude は書き始める前にいくつか質問し、画面上で下書きを作り、判断の理由をコメントに残します。ファイル、記憶、プロジェクト、スキル、接続済みのアプリなど、すでにある文脈も使います。ヘルプセンターは、良い依頼には文書の目的、読み手、扱う内容が含まれるとし、「a launch brief」より「販売チーム向けに、価格、時期、顧客からの上位 3 つの質問を扱う 2 ページのローンチ概要」のほうが良い結果になると例示しています。Claude の作業中も何もロックされず、利用者はいつでも並んで編集できます。コメントで @Claude と書くと、Claude はスレッドで返信して変更し、何をなぜ変えたかを説明します。Claude は常に依頼した人の権限で動くため、閲覧権限しかない人のために文書を編集することはできません。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/16923645-get-started-with-claude-docs" target="_blank" rel="noopener">Get started with Claude Docs</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-visual-content" data-weak="0">
+<header><h3>視覚的な回答と対話的な入力</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>データ表示のウィジェット(天気、レシピ)には Web 検索の有効化が必要</li><li>天気とレシピの視覚的な表示は Web とデスクトップだけ。モバイル(iOS、Android)では文章で示される</li><li>気温は、米国の地点では華氏、それ以外では摂氏</li><li>スポーツのデータは、すべての環境で文章で示される</li><li>対話的な入力(複数選択、ランキングなど)が出ても、使わずに文章で答えてよい</li><li>文章で返ってきたときは、「Show me a recipe for ...」のように言い換えて頼む</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude は、文章よりも分かりやすい場合に視覚的な内容で答えます。天気やレシピのように実際のデータを表示するものと、図や対話的なグラフのように Claude が質問に合わせて作るもの(カスタムビジュアル)があります。また、文字で答えてもらう代わりに、選択肢をクリックして答える対話的な入力(interactive inputs)を示すこともあります。視覚的な回答と対話的な内容はすべての利用者が使えますが、データを表示するウィジェット(天気とレシピ)には Web 検索の有効化が必要です。天気の視覚的な表示は Web とデスクトップで使え、iOS と Android では同じ情報が会話の中に文章で示されます。気温は、米国の地点では華氏、それ以外では摂氏で表示されます。レシピカードでは、人数や単位を変えたり、「Get cooking」で手順を順に表示したりできます。スポーツのデータは、すべての環境で文章で示されます。特別な操作は不要で、Claude が質問に応じて視覚的な回答にするかを決めます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/13641943-visual-and-interactive-content" target="_blank" rel="noopener">Visual and interactive content</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-live-artifacts" data-weak="0">
+<header><h3>Cowork のライブアーティファクト</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>2026 年 8 月 19 日より前に Cowork で作られたもの。開いて共有はできるが、その場では編集できない</li><li>修正は「Share」から新しいアーティファクトとして公開し直す。既存のリンクの閲覧者には新しい版が表示される</li><li>共有は組織内だけ。外部や公開のリンク、個人ごとの共有先の指定はない</li><li>閲覧者の接続とアクセス権を使い、アクセスできないデータの部分はエラーになる</li><li>CMEK、ZDR、HIPAA 対応の構成の組織は、ライブアーティファクトを使い続ける</li></ul>
+<details class="sum"><summary>概要</summary><p>ライブアーティファクトは、2026 年 8 月 19 日より前に Claude Cowork で作られたアーティファクトです。Artifacts の一覧に残って動き続け、開いたり共有したりできますが、その場で編集することはできません。8 月 19 日以降に Cowork で作ったアーティファクトは、ほかのアーティファクトと同じように扱えます。サイドバーの「Artifacts」では「Cowork」のラベルが付き、右上の「Filter by」で絞り込めます。修正したいときは、ライブアーティファクトを開いて「Share」を選び、新しいアーティファクトとして公開し直します。すでに共有していた場合は既存のリンクが表示され、そのリンクを持つ人には、新しいリンクなしで新しい版が表示されます。以後は、ほかのアーティファクトと同じように編集できます。ライブアーティファクトの共有は組織の中に限られ、外部や公開のリンク、個人ごとの共有先の指定はありません。共有されたアーティファクトは閲覧者のアクセス権と接続を使います。CMEK、ZDR、HIPAA 対応の構成を使う組織では、引き続きライブアーティファクトを使います。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/14729249-use-live-artifacts-in-claude-cowork" target="_blank" rel="noopener">Use live artifacts in Claude Cowork</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-workflow-integration-and-solution-design">
+<h2>ワークフローへの統合とソリューション設計 <small>Workflow Integration and Solution Design</small></h2>
+<div class="dmeta">配点 16% ・ 模試 10 問 ・ あなたの正答率 85%(57/67) ・ 思い込み 7 回 ・ 迷って正解 4 回</div>
+<article class="topic lv-fixed" id="t-cowork" data-weak="1">
+<header><h3>Claude Cowork の仕組みと承認モード</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 7 問(回答済み 7) ・ 不正解 3 回 ・ 思い込み 2 回 ・ 他の分野でも出題: 製品とモデルの選択</div>
+<ul class="points"><li>Manually approve(Manual): 操作ごとに一時停止して承認を求め、利用者が Allow か Deny を選ぶ</li><li>Automatically approve(Auto): 各手順で止まらず、各操作を安全性の観点で確認し、危険と判断したものを止める。「Always allow」にしたコネクタのツールは例外</li><li>Skip all approvals(Skip): 承認を求めず、自動の確認もない。関わる操作、コネクタ、ファイル、アプリなどをすべて完全に信頼できる場合にだけ使う</li><li>どのモードも利用者の判断の代わりにはならない。お金、本人名義で送るメッセージ、重要なファイルなど結果の大きい作業では、近くで確認するか Manually approve に戻す</li><li>ファイルを完全に削除する前には、明示的な許可(Allow)を求める</li><li>2026 年 10 月 6 日から、Pro、Max、Ultra の新しいタスクはクラウドで動く。Settings &gt; General の「Only on your computer」は削除され、動かす場所を選ぶ設定はない</li><li>PC 上だけで動く新しいタスクには、デスクトップアプリの Claude Code を使うよう案内されている(PC 上で動き、フォルダと履歴も PC に残る)</li><li>フォルダは PC に残り、クラウドでファイルが必要になるとそのファイルだけのコピーを取得する。接続済みフォルダの読み書きは、デスクトップアプリが開いていて、セッションがデスクトップで始められたか予定タスクである場合に限られる</li><li>Dispatch(限定ベータ、新規利用者には提供されない)は、スマートフォンから依頼してデスクトップの PC でタスクを動かす機能。PC が起動していて Claude Desktop が開いている必要があり、1 つの継続したスレッドで前のタスクの文脈を引き継ぐ</li><li>手順の多い作業は、短い質問より多くの利用量を使う</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Cowork は、Claude Code を動かすのと同じエージェントの仕組みを、端末なしでコーディング以外の知識労働に使えるようにしたものです。有料プラン(Pro、Max、Ultra、Team、Enterprise)だけで使えます。成果を描写して離れ、戻ると、書式の整った文書、整理されたファイル、まとめた調査などが仕上がっている、という使い方ができます。タスクを始めると、Claude は依頼を分析して計画を立て、必要なら小さな作業に分け、Anthropic のサーバー上の隔離された環境でコードやシェルコマンドを実行し、成果物をセッションに届けます。作業中は進み具合が見え、途中で方向を修正することも、そのまま任せることもできます。セッションはクラウドで動くため、ノート PC を閉じても作業が続き、同じセッションを別の端末から開けます。ローカルのファイル、ブラウザ、コンピューター操作を使うには、その PC で macOS か Windows の Claude Desktop が開いて接続されている必要があります。行動の前に許可を求める頻度は 3 つのモード(Manually approve、Automatically approve、Skip all approvals)から選び、チャットボックスのモードセレクターでいつでも変えられます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-prod-024 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Pro プランの利用者が、2026 年 10 月 6 日以降に始める新しい Cowork のタスクを、自分の PC の上だけで動かしたいと考えている。ヘルプセンターが案内している方法はどれか。</p>
+<p class="ans"><b>正解:</b> c. 自分の PC 上だけで動かしたい新しいタスクには、デスクトップアプリの Claude Code を使う</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。2026 年 10 月 6 日から、Pro、Max、Ultra の新しい Cowork のタスクはクラウドで動き、Settings &gt; General の「Only on your computer」は削除されました。これらのプランには、タスクを動かす場所を選ぶ設定はありません。ヘルプセンターは、PC 上だけで動く新しいタスクには、デスクトップアプリの Claude Code を使うよう案内しています。Claude Code は PC 上で動き、フォルダと履歴も PC に残ります。<br><br>見分け方: 「Only on your computer」(a)は削除された設定です。Claude Desktop が開いている必要がある(b)のは、ローカルのファイル、ブラウザ、コンピューター操作を使う場合で、タスク自体はクラウドで動きます。メモリ(d)は記憶を使うかどうかの設定で、タスクを動かす場所とは関係がありません。</div></details></div><div class="q"><div class="qmeta">asc-wf-009 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 2 回)</div>
+<p class="stem">担当者が、自分の PC 上の「見積書」フォルダを読み、整理した結果を同じフォルダへ書き出すタスクを Cowork に依頼する。Cowork のセッション自体はクラウドで動く。このタスクを完了させるために必要な条件はどれか。</p>
+<p class="ans"><b>正解:</b> c. Claude Desktop(macOS か Windows)を開いて接続し、対象フォルダへのアクセスを許可する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Cowork はセッションをクラウドで動かしますが、ローカルのファイルやブラウザなど手元のコンピューターにあるものを使うときは、そのコンピューターの Claude Desktop を通じてアクセスします。ヘルプセンターは、ローカルのファイル、ブラウザ、コンピューター操作には、macOS か Windows の Claude Desktop が開いて接続されている必要があると説明しています。また、Claude が読み書きできるのは、接続したフォルダの中のファイルだけです。<br><br>見分け方: 「セッションはクラウド、手元のものには Desktop」と分けて覚えます。モバイルアプリだけ(a)やブラウザの claude.ai だけ(b)では PC のフォルダに届きませんし、b の「任意のフォルダを自由に」も、接続したフォルダに限るという説明に反します。Desktop では手動のアップロードやダウンロードなしにローカルのファイルを読み書きできるので、事前のアップロード(d)は必要ありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork" target="_blank" rel="noopener">Get started with Claude Cowork</a> ・ <a href="https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile" target="_blank" rel="noopener">Use Claude Cowork on web, desktop, and mobile</a> ・ <a href="https://support.claude.com/en/articles/13947068-assign-tasks-from-anywhere-in-claude-cowork" target="_blank" rel="noopener">Assign tasks from anywhere in Claude Cowork</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-fixed" id="t-plugins" data-weak="1">
+<header><h3>プラグイン(Plugins)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 3 回 ・ 思い込み 2 回</div>
+<ul class="points"><li>Plugins ページへの統合後も、既存のコネクタ、スキル、プラグインはそのまま残る</li><li>スキルとコネクタをまとめたプラグインを削除しても、そのコネクタは切断されない。不要なら別に切断する</li><li>Salesforce in Claude は、Salesforce が作った営業向けのスキルと、Salesforce と Slack のコネクタをまとめたプラグイン。Claude が見られるのは、その人の既存の Salesforce の権限で許される範囲だけ</li><li>Salesforce in Claude は既定で、変更を書き込む前に提案を示し、「Allow once」「Always allow」「Deny」から選ばせる</li><li>Team と Enterprise では、Owner がマーケットプレイスで組織にプラグインを配布できる。既定でインストールされるものはオフにできるが、必須(Required)のものはオフにも削除もできない</li><li>ローカルの MCP サーバーを含むプラグインは、その PC で他のプログラムと同じ権限で動く。信頼できる提供元のものだけを入れる</li></ul>
+<details class="sum"><summary>概要</summary><p>プラグインは、職種、チーム、会社に合わせて Claude の動き方を整えるもので、スキル、コネクタ、サブエージェントを 1 つのパッケージにまとめています。一つずつ設定しなくても、最初の会話から使える構成が手に入ります。有料プラン(Pro、Max、Ultra、Team、Enterprise)で使えます。営業、財務、法務、マーケティング、人事などの職種向けのプラグインが用意されており、Salesforce in Claude のようにパートナーが作ったものもあります。追加したプラグインはアカウントに保存され、Web のチャット、Claude Desktop、Cowork、同じアカウントでサインインした Claude Code で使えます。フックとサブエージェントは Cowork と Claude Code でだけ動きます。2026 年 10 月 29 日から順に(Enterprise は 11 月 30 日から)、プラグイン、スキル、コネクタを 1 つの Plugins ページで探し、追加し、管理できるようになり、サイドバーの Customize は Plugins に名前が変わります。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-wf-020 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">営業部に新しく配属されたメンバーが、職種向けのスキルとコネクタを 1 つずつ設定せずに、最初の会話からすぐ使える環境を整えたい。最も適した手段はどれか。</p>
+<p class="ans"><b>正解:</b> d. 営業向けのプラグインを追加する</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。プラグインは、職種、チーム、会社に合わせて Claude の動き方を整えるもので、スキル、コネクタ、サブエージェントを 1 つのパッケージにまとめています。ヘルプセンターは、一つずつ設定する代わりに、最初の会話から使える構成が手に入ると説明しています。営業、財務、法務、マーケティング、人事などの職種向けのプラグインが用意されており、それぞれに関係するスキルとコネクタがあらかじめ設定されています。<br><br>見分け方: 「スキルとコネクタを 1 つずつ設定せずに」がプラグインを示す手がかりです。プロジェクトの指示(a)やアカウント全体の指示(b)は Claude への指示で、スキルやコネクタの設定は含まれません。スキルを自作してコネクタも個別に接続する(c)のは、避けたい手間そのものです。</div></details></div><div class="q"><div class="qmeta">asc-wf-038 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 2 回)</div>
+<p class="stem">Plugins のページに統合された後、ある担当者が、スキルとコネクタをまとめたプラグインを削除した。プラグインに含まれていたコネクタの扱いとして、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. プラグインを削除してもコネクタは切断されないので、不要なら別に切断する</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。プラグイン、スキル、コネクタは 1 つの Plugins ページにまとめられ、サイドバーの Customize は Plugins に名前が変わります。ヘルプセンターは、既存のコネクタ、スキル、プラグインはインストールされたまま残り、スキルとコネクタをまとめたプラグインを削除してもそのコネクタは切断されないので、別に切断する必要があると説明しています。<br><br>見分け方: 「プラグインを消しても、コネクタの接続は残る」と押さえます。自動で切断される(a)のは逆です。コネクタは接続されたままで、使えない状態になる(c)わけではなく、必要なら別に切断できます。取得したデータが会話から削除される(d)という説明はありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13837440-use-plugins-in-claude" target="_blank" rel="noopener">Use plugins in Claude</a> ・ <a href="https://support.claude.com/en/articles/17740565-manage-plugins-skills-and-connectors-from-one-plugins-page" target="_blank" rel="noopener">Manage plugins, skills, and connectors from one Plugins page</a> ・ <a href="https://support.claude.com/en/articles/16952186-use-salesforce-in-claude" target="_blank" rel="noopener">Use Salesforce in Claude</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-computer-use" data-weak="1">
+<header><h3>コンピューター操作(computer use)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 1 回</div>
+<ul class="points"><li>Claude はアプリごとに、最初に使う前に許可を求める。許可したアプリは、そのセッションの中では続けて使える</li><li>Claude は画面のスクリーンショットを撮って操作するため、画面に表示されている情報が見える。機微な情報のあるファイルやアプリは閉じてから使う</li><li>銀行、医療、行政などの機微なアプリには権限を与えない。株や暗号資産の取引、機微なデータの入力を避けるよう訓練されているが、絶対ではなく、アクセスを止める代わりにはならない</li><li>macOS 15 以降の既定では、Claude は背景のウィンドウで作業し、ポインタやキーボードを奪わない。画面全体が必要になったときは、セッションごとに最初に許可を求める。画面を占有させたいときは「Full control」を選ぶ</li><li>PC が起動していて Claude Desktop が開いている必要がある</li><li>コンピューター操作は接続したフォルダに限られず、Cowork の削除の保護も及ばない</li></ul>
+<details class="sum"><summary>概要</summary><p>コンピューター操作を有効にすると、必要なコネクタやツールがないときに、Claude が画面を直接操作し、クリック、入力、アプリの起動を人と同じように行います。Pro、Max、Ultra では macOS と Windows の Claude Desktop の Cowork と Claude Code で使え、Team と Enterprise ではベータで、Owner がオンにした組織の新しい Claude の体験でだけ使えます。Cowork では Claude は最も正確な手段から使います。まずコネクタ(Gmail、Google Drive、Microsoft 365、Slack など)、なければ Claude Desktop の組み込みブラウザか Claude in Chrome、それもなければ画面の操作です。Slack のコネクタなら数秒で済む作業も、画面の操作では時間がかかり、誤りも起きやすくなります。コネクタのない社内のダッシュボードやチーム専用のツールの操作が、コンピューター操作の例として挙がっています。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-wf-025 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">macOS 15 の Mac で、Cowork のコンピューター操作を使ってタスクを任せた。作業中も自分は別の作業を続けたい。既定の動き方について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. Claude は背景のウィンドウで作業し、ポインタやキーボードを奪わない。画面全体が必要なときはセッションごとに最初に許可を求める</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。macOS 15 以降では、Claude は既定で背景のウィンドウで作業し、利用者のポインタやキーボードを奪いません。利用者が入力している最中は、たいてい待ちます。タスクで画面全体が必要になったときは、セッションごとに最初に許可を求めてから画面を使います。そのため、利用者は Claude の作業中も自分の作業を続けられます。<br><br>見分け方: 画面を占有させたいときに選ぶのが、Settings の Computer use にある「Full control」です。画面の占有が既定(a)ではありません。背景で作業させるために Full control を選ぶ(c)のは、設定の意味が逆です。コンピューター操作は macOS と Windows の Claude Desktop で使えるので、d も誤りです。</div></details></div><div class="q"><div class="qmeta">asc-wf-024 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 1 回</div>
+<p class="stem">ある担当者が、Cowork のコンピューター操作(computer use)を使い始める。個人情報を守るための使い方として、ヘルプセンターの説明に合うものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. Claude は画面のスクリーンショットを撮って操作するので、機密情報のあるファイルやアプリは閉じてから使う / b. 銀行、医療、行政などの機微なアプリには、コンピューター操作の権限を与えない</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。コンピューター操作では、Claude は画面のスクリーンショットを撮って操作するため、画面や許可したアプリに表示されている個人情報や機密文書も見えます。ヘルプセンターは、機微な情報のあるファイルやアプリを閉じてから使うこと、銀行、医療、行政などの機微なアプリにはコンピューター操作の権限を与えないことを勧めています。<br><br>見分け方: Claude は株や暗号資産の取引、機微なデータの入力を避けるよう訓練されていますが、ヘルプセンターはこの仕組みは絶対ではなく、機微なアプリへのアクセスを止める代わりにしてはならないと説明しています(c)。また、Claude はアプリごとに、使う前に許可を求めます。許可したアプリを続けて使えるのはそのセッションの中であり、以後のすべてのタスクで使われる(d)わけではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork" target="_blank" rel="noopener">Let Claude use your computer in Cowork</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-skills" data-weak="1">
+<header><h3>スキル(Skills)の仕組みと作り方</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 8 問(回答済み 8) ・ 他の分野でも出題: 設定とナレッジ管理</div>
+<ul class="points"><li>スキルとプロジェクト: プロジェクトは常に読み込まれる静的な背景知識。スキルは必要なときに動的に有効になり、Claude のどこでも使える手順</li><li>スキルと MCP: MCP は外部のサービスやデータへの接続。スキルは作業の進め方の知識。組み合わせて使える</li><li>スキルとカスタム指示: カスタム指示はすべての会話に広く適用される。スキルは関係するときだけ読み込まれる</li><li>良いスキルは、特定の繰り返し作業に絞り、明確な指示と必要に応じた例を持ち、いつ使うかを定めている</li><li>補足資料は REFERENCE.md などの別ファイルに置いて skill.md から参照できる。実行可能なスクリプトも添付できる</li><li>アップロードは、スキルのフォルダを最上位に含む ZIP で行う。アップロード後は Customize &gt; Skills で有効にし、呼び出されるかを複数のプロンプトで試し、必要なら description を直す</li><li>スクリプトに API キーやパスワードを直接書かない。ダウンロードしたスキルは有効にする前に中身を確認する</li></ul>
+<details class="sum"><summary>概要</summary><p>スキルは、指示、スクリプト、リソースをまとめたフォルダで、Claude が専門的な作業の精度を上げるために動的に読み込みます。ブランドガイドラインに沿った文書作成や、組織固有の手順でのデータ分析など、特定の作業を繰り返し同じやり方で行えるようにします。Free から Enterprise までのプランで使え、コード実行を有効にしておく必要があります。スキルは段階的な開示(progressive disclosure)で動きます。Claude は使えるスキルを確認して関連するものを判断し、作業に必要な情報だけを読み込むため、コンテキストウィンドウを圧迫しにくくなります。自作するときは、スキルのフォルダに skill.md を置き、先頭の YAML フロントマターに必須のメタデータである name(64 文字以内)と description(200 文字以内)を書きます。description は、何をするスキルで、いつ使うかを書く欄で、Claude が呼び出すかどうかを判断する材料になります。メタデータが段階的な開示の 1 段目で、本文の Markdown は必要になったときに参照される 2 段目です。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-cfg-028 ・ 最新の回答は迷って正解 ・ 回答 2 回、不正解 0 回</div>
+<p class="stem">Team プランの Owner が、組織にスキルを配布しようとしたが、Organization settings &gt; Plugins &amp; skills でうまく配布できない。ヘルプセンターが前提条件として挙げている確認事項はどれか。</p>
+<p class="ans"><b>正解:</b> a. Policy タブで、Cloud code execution and file creation と Skills の両方がオンになっているか</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。組織でスキルを配布する前に、Organization settings &gt; Plugins &amp; skills の Policy タブで、Cloud code execution and file creation と Skills の両方がオンになっているかを確認します。スキルはコード実行がないと動かないため、コード実行が無効だとスキルは使えません。個人でスキルを使う場合も、コード実行を有効にしておく必要があります。<br><br>見分け方: 「スキルの前提はコード実行」と結び付けて覚えます。シートの種類(b)、組織指示の文字数(c)、メモリの設定(d)は、ヘルプセンターが挙げる前提条件にはありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12512176-what-are-skills" target="_blank" rel="noopener">What are skills?</a> ・ <a href="https://support.claude.com/en/articles/12512198-how-to-create-custom-skills" target="_blank" rel="noopener">How to create custom skills</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-connectors" data-weak="1">
+<header><h3>コネクタ(Connectors)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 8 問(回答済み 8) ・ 他の分野でも出題: 設定とナレッジ管理、ガバナンス・リスク・責任ある利用、トラブルシューティングと最適化</div>
+<ul class="points"><li>組織での有効化は「使える状態にする」だけで、認証は各メンバーが行う(Enterprise-managed auth を使う場合を除く)</li><li>Owner は組織全体でコネクタの操作を制限できる(Always allow / Needs approval / Blocked)。元のシステムの権限より広げることはできない</li><li>Enterprise では、カスタムロールの設定と組織の設定のうち、厳しいほうが適用される</li><li>コネクタが 10 個以上有効なときは、Tool access を On demand にすると会話の余裕が増える</li><li>接続するのは信頼できる必要なサービスだけにし、使わなくなったものは切断する</li></ul>
+<details class="sum"><summary>概要</summary><p>コネクタは、Claude がアプリやサービスにアクセスしてデータを取得し、そのサービスの中で操作を行えるようにする仕組みです。Claude は接続先サービスでの各人の権限を引き継ぐため、元のシステムで本人が見られないファイルやチャンネル、レコードには、Claude からも届きません。ただし、共有の認証情報を使うカスタムコネクタは、その認証情報が届く範囲にアクセスします。コネクタは Connectors Directory から追加でき、MCP に対応した任意のサービスにはカスタムコネクタで接続できます。Team と Enterprise では、Owner か Primary Owner が Organization settings &gt; Connectors でコネクタを組織に追加(「Add to your team」)してから、各メンバーが個別に認証して使います。組織で有効にしても、誰かに自動でアクセスが与えられるわけではありません。会話で使うときは、「+」メニューの Connectors で使いたいサービスをオンにします。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-gov-015 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">Enterprise 組織の Owner が、従業員が会社のメールアドレスで使っている Gmail や Slack を、個人の Claude アカウントからコネクタとして接続することを防ぎたい。ただし、従業員の個人アカウントは閉じたくない。適した設定はどれか。</p>
+<p class="ans"><b>正解:</b> c. Restrict verified-domain connectors to your enterprise をオンにし、検証済みドメインでの接続を組織内に限る</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Restrict verified-domain connectors to your enterprise をオンにすると、対応するコネクタ(Gmail、Slack など)を検証済みドメインのメールアドレスで接続できるのは、Enterprise 組織内の Claude アカウントだけになります。個人アカウントはそのまま残り、そこから仕事用の Gmail などを接続しようとするとサインイン時に失敗します。使うには検証済みドメインが必要です。<br><br>見分け方: Web 検索をオフにする(a)のは、コネクタの接続元を制限する設定ではありません。ドメインの claim(b)は、ドメイン上の既存の個人アカウントを閉じるもので、この要件に反します。個別の切断(d)では今後の新しい接続を防げません。なお、この設定も既存の接続は切断せず、新しい接続の試みにだけ適用されます。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities" target="_blank" rel="noopener">Use connectors to extend Claude&#39;s capabilities</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-cowork-scheduled-tasks" data-weak="1">
+<header><h3>Cowork の定期タスク(scheduled tasks)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 2 問(回答済み 2) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>頻度は hourly、daily、weekly、on weekdays、manually から選ぶ。モデルと作業フォルダは任意</li><li>左のサイドバーの「Scheduled」から、一覧の確認、予定と過去の実行の確認、指示・頻度・承認モードの編集、一時停止、再開、削除、オンデマンド実行ができる</li><li>Personal Finance でリンクしたアカウントは定期タスクでは使えない</li><li>コネクタのツールを「Always ask」にしていると、定期タスクは回答を待つか、そのツールを使わずに終わることがある</li><li>Cowork では「Create with Claude」で Claude に質問されながら作るか、「Set up manually」で自分で入力して作る。任意の Cowork のタスクで /schedule と入力しても作れる</li></ul>
+<details class="sum"><summary>概要</summary><p>定期タスクは、作業を一度説明しておくと、Claude が決まった頻度で、または必要なときに実行して、レポート、ブリーフィング、要約などの成果物を届ける機能です。有料プラン(Pro、Max、Ultra、Team、Enterprise)の Claude Cowork と新しい Claude の体験で使えます。作成すると、Claude はプロンプトをタスクの指示として保存し、選んだ頻度で実行します。各回は独立した Cowork のセッションとして動き、通常のタスクと同じように結果を確認できます。定期タスクは通常の Cowork のタスクと同じく、コネクタ、スキル、インストール済みのプラグインを使えます。定期タスクはリモートで実行されるため、コンピューターがスリープ中でも Claude Desktop が閉じていても、設定した頻度で動きます。ただし、手動で作るときに作業フォルダを選ぶと Require this computer がオンになり、コンピューターが起動していて Claude Desktop が開いている間だけ実行されます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-wf-007 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Cowork の定期タスクについて、公式ページの内容に合致する記述を2つ選べ。</p>
+<p class="ans"><b>正解:</b> c. 保存したタスクは、一時停止・再開・手動でのオンデマンド実行ができ、各回の結果を確認できる / d. 作成時に入力したプロンプトが指示として保存され、実行のたびに独立した Cowork セッションとして動く</p>
+<details class="exp"><summary>解説</summary><div>正解は c と d です。定期タスクを作ると、Claude はプロンプトをタスクの指示として保存し、選んだ頻度で実行します。各回は独立した Cowork のセッションとして動きます。左のサイドバーの「Scheduled」からは、タスクの一覧、予定と過去の実行の確認、指示や頻度の編集、一時停止、再開、削除、オンデマンドでの実行ができます。<br><br>見分け方: 対象のプランと、使えないものを押さえます。定期タスクは有料プラン(Pro、Max、Ultra、Team、Enterprise)の機能で、Free では使えません(a)。また、ヘルプセンターは、定期タスクでは Personal Finance でリンクしたアカウントを使えないと明記しているので、個人口座のデータを集計するタスク(b)は組めません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork" target="_blank" rel="noopener">Schedule recurring tasks in Claude Cowork</a> ・ <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork" target="_blank" rel="noopener">Get started with Claude Cowork</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-claude-for-google-workspace" data-weak="1">
+<header><h3>Claude for Google Workspace(Docs・Sheets・Slides のサイドバー)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>どのモードでも、Web アドレスからの画像の挿入、リンクの追加、アクセスの削除の前には承認を求める(「Security review」の表示。常に許可する選択肢はない)</li><li>ファイルの共有、アクセス権の付与、所有者の変更はできない。メニューやスケジュールされた自動化の作成もできない。頼まれても拒否する</li><li>Sheets ではトリガー、カスタムメニュー、スケジュールされた更新を作れない</li><li>Docs では Claude の編集は提案ではなく直接の編集として入る。依頼すれば、テキストの変更案をカードとして示させ、1 件ずつ承認・却下することもできる</li><li>Docs のタブは作成・名前の変更・並べ替えはできないが、すべてのタブの内容を読み、編集できる</li><li>サイドバーを閉じると作業が止まる。1 回の長い操作は最大 6 分で Google に止められる</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude for Google Workspace は、Google ドキュメント、スプレッドシート、スライドに Claude のサイドバーを追加する拡張機能です。Pro、Max、Ultra、Team、Enterprise でベータとして提供されています。Claude は開いているファイル(と選択範囲)を読み、そのファイルを直接編集します。Claude の編集は利用者の名前で記録され、通常の編集と同じくバージョン履歴に残るため、直前の変更は Undo で、それ以前は過去の版の復元で戻せます。サイドバーのモードは 2 つで、既定の「Ask before edits」では、Claude がこれから行うことを説明し、「Allow」を押すまで待ちます。「Accept all edits」では通常の内容の編集を止まらずに行いますが、リンク、外部の画像、Web アドレス、ファイルへのアクセスに関わることは承認を求めます。Google Drive のコネクタ(claude.ai から Drive を検索する機能)とは別のもので、こちらは Claude が開いているファイルの中に来て作業します。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-wf-018 ・ 最新の回答は迷って正解 ・ 回答 2 回、不正解 0 回</div>
+<p class="stem">Google ドキュメントやスプレッドシートのサイドバーで使う Claude(Claude for Google Workspace)について、できないこととして公式ページが挙げているものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> b. ファイルの共有、他の人へのアクセス付与、所有者の変更 / d. カスタムメニュー、トリガー、スケジュールされた自動化の作成</p>
+<details class="exp"><summary>解説</summary><div>正解は b と d です。ヘルプセンターは、Claude はファイルの共有、他の人へのアクセスの付与、所有者の変更ができず、メニューやスケジュールされた自動化の作成もできないと説明しています。これらは頼まれても拒否されます。スプレッドシートについても、トリガー、カスタムメニュー、スケジュールされた更新は作れないと書かれています。<br><br>見分け方: この拡張機能は、開いているファイルを読んで、そのファイルを編集するためのものです。選択したセルの数式の説明(a)は、「列 F は何を計算しているか」のような質問の例として挙がっている基本的な使い方です。ドキュメントのタブ(c)は、作成、名前の変更、並べ替えはできませんが、すべてのタブの内容を読み、編集することはできます。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides" target="_blank" rel="noopener">Use Claude in Google Docs, Sheets, and Slides</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-desktop-extensions" data-weak="1">
+<header><h3>リモートコネクタとデスクトップ拡張(ローカル MCP)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 2 問(回答済み 2) ・ 不正解 1 回</div>
+<ul class="points"><li>自作でも、公開 URL があるものはリモートコネクタ(カスタム)として追加し、ローカルで動くものはデスクトップ拡張にする</li><li>プラグインはリモートとローカルの MCP サーバーのどちらも含められる。ローカル MCP を含むものは Cowork と Claude Code で動き、チャットでは動かない</li><li>Team と Enterprise の Owner と Primary Owner は、公開のデスクトップ拡張の有効・無効を管理し、自社のデスクトップ拡張をアップロードしてチームがワンクリックで導入できるようにできる</li><li>導入は Settings &gt; Desktop app の Extensions の「Manage」から行う。独自の拡張は .mcpb ファイルを選んで入れる</li><li>API キーなどは manifest.json で &quot;sensitive&quot;: true にすると、OS の安全な保存領域で暗号化される</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude をツールにつなぐ方法は 2 つあります。リモートコネクタ(Web)と、Claude Desktop のデスクトップ拡張です。ほとんどのコネクタはリモートで、これが既定の選択です。Slack、Notion、Linear、GitHub、自社の SaaS などログインして使うクラウドサービスや、Connectors Directory にあるものはリモートコネクタを使い、Web、モバイル、Cowork、Desktop、Claude Code のどこでも使えます。一方、ローカルのファイル、localhost 上のデータベース、デスクトップアプリなど自分の PC で動くもの、ファイルシステムなど OS レベルのアクセスが必要なもの、クラウド版がないものには、デスクトップ拡張を使います。デスクトップ拡張はローカルで動き、Claude Desktop と Claude Code でだけ使えます。デスクトップ拡張(.mcpb)は、JSON の設定ファイルを手で書かずに、ローカルの MCP サーバーをワンクリックで導入できるパッケージです。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-wf-033 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Team プランの情報システム部が、社内で作ったローカルの MCP サーバーを、社員が Claude Desktop にワンクリックで入れられるようにしたい。また、公開ディレクトリの拡張は使わせたくない。ヘルプセンターの説明に合う方法はどれか。</p>
+<p class="ans"><b>正解:</b> c. Owner が公開のデスクトップ拡張を無効にし、自社のデスクトップ拡張(.mcpb)をアップロードしてチームに提供する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。デスクトップ拡張(.mcpb)は、JSON の設定ファイルを手で書かずに、ローカルの MCP サーバーをワンクリックで導入できるパッケージです。Team と Enterprise の Owner と Primary Owner は、組織のセキュリティ基準に合わせて公開のデスクトップ拡張を有効・無効にでき、自社用のデスクトップ拡張をアップロードしてチームがワンクリックで導入できるようにできます。<br><br>見分け方: 「ワンクリックで導入」「公開の拡張は使わせない」の 2 つを Owner の管理機能で満たします。JSON の手作業の設定(a)は、デスクトップ拡張によって不要になった手間です。プロジェクトのナレッジ(b)は MCP サーバーを導入する仕組みではありません。ローカルの MCP サーバーはデスクトップ拡張として Claude Desktop で使えるので、d も誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors" target="_blank" rel="noopener">When to use desktop and web connectors</a> ・ <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop" target="_blank" rel="noopener">Getting Started with Local MCP Servers on Claude Desktop</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-cowork-built-in-browser" data-weak="0">
+<header><h3>Cowork の組み込みブラウザと Claude in Chrome</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>組み込みブラウザを優先にしている場合、Web やモバイルから始めたタスクも、デスクトップアプリが開いてオンラインならそのブラウザを使う</li><li>Cookie をインポートしない限り、Claude は保存済みのログインを見られない。インポートはサイトごとに選べる</li><li>Team と Enterprise では、Owner が組織の Cookie のインポートをオフにできる</li><li>組み込みブラウザでログインしたものは、その PC での以後の Cowork のセッションでも Claude が使える。お金や個人情報を扱うサイトでは、どこにログインするかを慎重に選ぶ</li><li>Claude in Chrome と同じ安全策(サイトで初めて操作する前の許可、高リスクのサイトのブロック、操作ごとの安全チェック)が働くが、プロンプトインジェクションの危険はなくならない</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Cowork には、Claude Desktop に組み込まれたブラウザがあります。Web サイトを使うタスクでは、タスクの横のサイドパネルにブラウザが開き、Claude がサイトを開き、読み、クリックし、入力し、フォームを埋めます。組み込みブラウザは自分のブラウザとは別のもので、インストールは不要で、自分のタブやログインには触れません。Web の部分を任せて自分の作業を続けたいときに向きます。Claude in Chrome は、拡張機能を通じて自分の Chrome の、今開いているページで、ログイン済みのアカウントを使って作業させたいときに向きます。優先するブラウザは Settings &gt; Cowork の Preferred browser でいつでも切り替えられます。組み込みブラウザは Claude Desktop の中にあるため、Cowork のセッションがクラウドで動いていても、Claude Desktop が開いてオンラインである必要があります。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/16607400-use-the-built-in-browser-in-claude-cowork" target="_blank" rel="noopener">Use the built-in browser in Claude Cowork</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-meetings" data-weak="0">
+<header><h3>Claude Meetings</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>Claude が Meet のチャットに書いた内容は通話の全員に見える。Claude の会議ページのチャットは組織内だけのもので、外部のゲストからは見えない</li><li>Claude は通話中に接続済みのツール(Slack のメッセージ送信など)を使える。各人のツールは、その人の許可を得て使い、最初に確認して、一度許可するとそれ以降に適用される</li><li>外部のゲストがいる通話への参加は、Team では既定で可能(Owner がオフにできる)、Enterprise では Owner が許可する必要がある。外部のゲストがいる通話では、Claude はメモを取るが Meet のチャットでは返答しない</li><li>自動参加は Settings &gt; Capabilities &gt; Meetings &gt; Auto-join で各自が設定する。Owner が代わりに設定することはできない</li><li>Claude は音声ではなく、文字起こし、要約、画面の説明を保存する</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Meetings は、Google Meet の通話に Claude を見える参加者として加える機能です。Claude はメモを取り、質問に答え、通話中にドキュメント、ホワイトボード、スライドなどを作ります。Team と Enterprise のプランでベータとして提供されています。Team では既定でオンで Owner がオフにでき、Enterprise では Owner が組織の全体か一部(カスタムロールを使う)でオンにします。ベータの間は、ZDR、HIPAA-ready、CMEK の組織などでは使えません。会議に Claude を追加するには、Meetings で Google Calendar を接続し(Owner が組織で Google Calendar を有効にしておく必要がある)、会議を選んで「Add Claude」を押します。Claude を追加したり自動参加をオンにしたりする前に、通話の全員が文字起こしされることに問題がないかを確認します。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/18325154-use-claude-meetings" target="_blank" rel="noopener">Use Claude Meetings</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-interactive-connectors" data-weak="0">
+<header><h3>インタラクティブなコネクタ</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>インタラクティブなコネクタは、Claude のナビゲーションから Claude に頼まずに開き、サイドバーにピン留めできる(新しい Claude の体験の Web 版と Claude Desktop で展開中)</li><li>ピンはブラウザごとに保存されるため、Web で付けたピンは Claude Desktop には表示されない</li><li>Claude が実行できるのは、コネクタの開発者が用意した操作だけ。操作の承認は通常のコネクタと同じ</li><li>Team と Enterprise の Owner は、インタラクティブな表示を行うツール呼び出しだけを Organization settings &gt; Connectors で無効にできる。テキストのツールは引き続き使える</li><li>コネクタの会話の中の表示を通じた購入はサポートされていない</li></ul>
+<details class="sum"><summary>概要</summary><p>一部のコネクタは、テキストだけの回答の代わりに、分析ダッシュボード、タスクボード、デザインツールなどの操作できる画面を会話の中に表示できます。たとえばプロジェクトの状況を尋ねると、Claude が Asana のボードを会話の中で開き、タスクにチェックを付けたりステータスを更新したりしながら、そのまま Claude と話を続けられます。表示の形は 3 つで、インラインのカード(短い要約や確認、1 つの操作向け)、サイドパネル(会話の横に開いたまま更新を見られる)、全画面表示(データの可視化や文書の編集など複雑な操作向け)です。どの形でも会話の入力欄は使えます。Connectors Directory では「Interactive」のバッジが付いています。関連するコネクタを有効にしていれば既定でオンで、追加の設定は不要です。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/13454812-use-interactive-connectors-in-claude" target="_blank" rel="noopener">Use interactive connectors in Claude</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-connected-app-suggestions" data-weak="0">
+<header><h3>接続済みアプリの提案</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>アプリの推薦に対価は受け取らず、スポンサー順位、有料の掲載、広告はない。複数を示す順番は、利用者に役立ちそうな順で、提携関係ではない</li><li>1 つの会話だけで使わせないときは、「+」の Connectors でそのアプリをオフにする</li><li>完全に止めるときは、Customize &gt; Connectors でアプリを切断する。Claude はすぐにアクセスをやめる</li></ul>
+<details class="sum"><summary>概要</summary><p>Spotify や Instacart のようなアプリを Claude に接続すると、毎回名前を出さなくても、会話の内容に合うときに Claude がそのアプリを提案します。たとえば Instacart を接続して夕食の準備の相談をすると、Claude がカートを作り始めることがあります。Claude は記憶を通じて以前の会話の文脈も使い、提案をより適したものにします。予約、購入、予約確保の前には必ず確認を求め、利用者が詳細を確かめてから確定します。Claude が自分だけで取引を行うことはありません。接続したアプリから得たデータはモデルの学習に使われず、アプリから他の会話は見えません。複数のアプリが使える場合は、Claude はどちらかを黙って選ばず、両方を示して利用者に選ばせます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/14730684-how-claude-suggests-connected-apps" target="_blank" rel="noopener">How Claude suggests connected apps</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-cloud-browser" data-weak="0">
+<header><h3>クラウドブラウザ</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>サイトにログインすると、その会話やタスクの中で Claude はそのサイトにログインしたままになり、利用者として操作できる</li><li>望まないなら、サイトと、ログインに使ったアカウント(Google や Apple など)からサインアウトしてから返す</li><li>パネルを閉じたときや時間切れでも制御は Claude に戻るため、先にサインアウトする。すでに戻っていたら、もう一度操作を引き取ってサインアウトする</li><li>「Take control」は、クラウドブラウザでページが開いているときだけ表示される</li></ul>
+<details class="sum"><summary>概要</summary><p>クラウドブラウザは、Anthropic のサーバーで動くブラウザです。ベータとして Pro、Max、Ultra のプランに Web、デスクトップ、モバイルで段階的に提供されており、Free、Team、Enterprise では使えません。利用者は「Take control」で操作を一時的に引き取り、サイトへのログインなどを行ってから「Hand back to Claude」で Claude に返せます。操作を引き取っている間は Claude はブラウザを使えませんが、利用者が入力した内容は見られます。返したときに開いているページも Claude から見えます。パスワード、カード番号、セキュリティコード、ワンタイムコードは隠す試みがありますが、サイトの作りに左右されるため頼らないよう注意されています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/18442783-use-the-cloud-browser-in-claude" target="_blank" rel="noopener">Use the cloud browser in Claude</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-governance-risk-and-responsible-use">
+<h2>ガバナンス・リスク・責任ある利用 <small>Governance, Risk, and Responsible Use</small></h2>
+<div class="dmeta">配点 15% ・ 模試 9 問 ・ あなたの正答率 78%(52/67) ・ 思い込み 6 回 ・ 迷って正解 6 回</div>
+<article class="topic lv-fixed" id="t-chat-sharing" data-weak="1">
+<header><h3>チャットの共有(公開リンクと特定の人への共有)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 4 回 ・ 思い込み 3 回</div>
+<ul class="points"><li>公開リンクは「公開として扱う」。1 人にだけ送っても転送や投稿ができ、公開リンクを特定の人に限る方法はない</li><li>共有ページには noindex の指示が付き、共有チャットの一覧やサイトマップも公開されない。ただし、リンクの投稿先、コピー、すべてのクローラーの挙動は制御できない</li><li>公開リンクをオフにするとリンクは動かなくなるが、他の人が作ったコピーやスクリーンショットは消えない</li><li>特定の人への共有: 招待された人は返信、自分のアカウントへのコピー、会話の継続ができない。組織外への共有では添付ファイルも見られない</li><li>新しいメッセージを見せるには「Update shared chat」でスナップショットを置き換える。旧来の共有リンクでは、共有を解除して再び共有すると更新される</li><li>共有の一覧の確認や停止は Settings &gt; Privacy の Shared chats から行う</li></ul>
+<details class="sum"><summary>概要</summary><p>チャットは既定で非公開で、共有すると、共有した時点のスナップショットが見られるようになります。スナップショットには共有前に送ったすべてのメッセージがアーティファクトを含めて入りますが、共有後のメッセージは、スナップショットを更新しない限り含まれません。添付したファイルそのものと、コネクタや MCP ツールの呼び出しで取得した生のデータも含まれず、見えるのは会話と Claude の最終的な応答です。共有の方法は 2 つあります。特定の人への共有は既定の方法で、すべてのプランで使えます。メールアドレスで招待し、招待は入力したメールアドレスでしか開けません。公開リンクは Free、Pro、Max、Ultra で使え、リンクを持つ誰でも、Claude のアカウントがなくても閲覧できます。どちらも閲覧のみで、受け取った人は会話を続けられません。Team と Enterprise では共有は組織の中に限られ、公開リンクは作れません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 3 問</summary><div class="q"><div class="qmeta">asc-gov-028 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Pro プランの利用者が、チャットの公開リンク(public link)を作り、同僚 1 人にだけメッセージで送った。公開リンクについて、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 共有した時点のスナップショットで閲覧のみ。添付ファイルは含まれず、1 人に送っただけでも公開として扱うべきである</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。公開リンクは、共有した時点のチャットのスナップショットを、リンクを持つ誰でも閲覧できるようにします。Claude のアカウントは不要で、閲覧のみで、添付したファイルは含まれません。1 人にだけ送っても、受け取った人が転送や投稿をできるため、公開リンクを特定の人に限る方法はありません。ヘルプは「公開リンクは公開として扱う」ことを原則として挙げています。<br><br>見分け方: 1 人に送ってもその人だけに限られるわけではありません(a)。開くのにアカウントは要りません(b)。閲覧のみで、閲覧者は会話を続けられません(d)。特定の人だけに見せたい場合は、メールアドレスで招待する共有を使います。</div></details></div><div class="q"><div class="qmeta">asc-gov-029 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 2 回(うち思い込み 1 回)</div>
+<p class="stem">Team プランの社員が、取引先の担当者にチャットの内容を見せたいと考え、公開リンクを作ろうとした。ヘルプセンターの説明に照らして正しいものはどれか。</p>
+<p class="ans"><b>正解:</b> a. Team と Enterprise のメンバーは、チャットを組織の中でしか共有できない</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。公開リンクは Free、Pro、Max、Ultra のプランで使える機能です。Team と Enterprise のメンバーは、チャットを組織の中でしか共有できず、公開リンクは作れません。メールアドレスで招待する共有でも、招待できるのは組織のドメインのメールアドレスだけです。<br><br>見分け方: Team プランのメンバーは公開リンク自体を作れないので、作れることを前提にした b、c、d はいずれも誤りです。なお、共有ページには検索エンジンに表示しないよう求める noindex の指示が付きます(d)。Owner の承認で公開リンクを作れるようになる仕組み(c)は説明されていません。</div></details></div><div class="q"><div class="qmeta">asc-gov-030 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Pro プランの利用者が、チャットをメールアドレスで招待する方法で、取引先の担当者 1 人に共有した。この方法について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> d. 招待は入力したメールアドレスでしか開けず、共有時点のスナップショットを閲覧のみで見られる</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。メールアドレスで招待する共有では、招待は入力したメールアドレスでしか開けず、メールが転送されてもほかの人は開けません。招待された人は、共有した時点のスナップショットを閲覧のみで見られます。共有後に送ったメッセージは、「Update shared chat」で更新しない限り見られません。<br><br>見分け方: 転送されたリンクは他の人には開けません(a)。共有されたチャットは閲覧のみで、返信、自分のアカウントへのコピー、会話の継続はできません(b)。コネクタや MCP ツールの呼び出しで取得した生のデータは見られず、見えるのは Claude の最終的な応答です(c)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/10593882-share-and-unshare-chats" target="_blank" rel="noopener">Share and unshare chats</a> ・ <a href="https://support.claude.com/en/articles/16762437-public-links-for-shared-chats" target="_blank" rel="noopener">Public links for shared chats</a> ・ <a href="https://support.claude.com/en/articles/16762496-share-a-chat-with-specific-people" target="_blank" rel="noopener">Share a chat with specific people</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-enterprise-security-controls" data-weak="1">
+<header><h3>Enterprise の管理機能(監査ログ・IP 許可リスト・US-only inference)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 2 回 ・ 思い込み 2 回</div>
+<ul class="points"><li>監査ログ: 顧客管理の暗号鍵を使う Enterprise 組織では「Export logs」で書き出せない。監査ログのイベントは Compliance API でも取得できる</li><li>IP 許可リスト: Enterprise の Owner と Claude Platform の Admin が、Anthropic を通さずに自分で設定・管理できる</li><li>IP 許可リスト: 組織の外に共有したアーティファクトは許可リストの制限を受けない</li><li>US-only inference: 変更できるのは Primary Owner、Owner、Privacy の権限を「Can manage」にしたカスタムロール</li><li>US-only inference: Claude Opus 4.6、Claude Sonnet 4.6 以降のモデルの利用料が標準の API 料金の 1.1 倍になる。席の料金は変わらない</li><li>US-only inference: 対象は推論だけ。データの保存場所や、Slack や Google Drive などのコネクタ先のサービスの処理は制御しない</li><li>Team プランや従来の席課金の Enterprise プランでは、US-only inference の設定は表示されない</li></ul>
+<details class="sum"><summary>概要</summary><p>Enterprise の組織には、ガバナンスのための管理機能があります。監査ログは Enterprise の組織だけで使え、Owner と Primary Owner が Organization settings &gt; Data and Privacy の「Export logs」から書き出します。書き出しには過去 180 日分の組織の監査ログがまとめられ、依頼した Owner に、24 時間有効なダウンロードリンクがメールで届きます。チャットやプロジェクトのタイトルと内容は書き出されず、一意の ID だけが出力されます。チャットの入出力は、Primary Owner がデータエクスポートで書き出せます。IP 許可リストは、組織が承認した IP アドレスからだけ Claude にアクセスできるようにする機能で、Enterprise プランと Claude Platform の組織で公開ベータとして使えます。US-only inference は利用量課金の Enterprise プランで使える組織全体の設定で、組織の推論(Claude が応答を生成する処理)をすべて米国内のサーバーで行います。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-gov-031 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">利用量課金の Enterprise プランで、Owner が「US-only inference」をオンにした。この設定について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 推論(モデルが応答を生成する処理)を米国内のサーバーに限る。データの保存場所やコネクタ先のサービスの処理は対象外</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。US-only inference は、組織の推論(Claude が応答を生成する処理)をすべて米国内のサーバーで行う、組織全体の設定です。対象は推論だけで、組織のデータの保存場所や、Slack や Google Drive などのコネクタ先のサービスが自社の基盤で行う処理は制御しません。<br><br>見分け方: データの保存場所やコネクタの処理場所まで限定される(a)のは、対象の範囲の取り違えです。オンにすると、Claude Opus 4.6、Claude Sonnet 4.6 以降のモデルの利用料が標準の API 料金の 1.1 倍になり、席の料金は変わりません(c)。設定は組織全体に適用され、変更できるのは Primary Owner、Owner、Privacy を「Can manage」にしたカスタムロールです(d)。</div></details></div><div class="q"><div class="qmeta">asc-gov-022 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 2 回(うち思い込み 2 回)</div>
+<p class="stem">Enterprise プランの Owner が、内部監査のために監査ログ(audit logs)を書き出そうとしている。ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 書き出しには過去 180 日分のログが含まれるが、チャットやプロジェクトのタイトルと内容は含まれず、一意の ID だけが出力される</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。監査ログは Enterprise の組織だけで使え、Owner と Primary Owner が Organization settings &gt; Data and Privacy の「Export logs」から書き出します。書き出しには過去 180 日分の組織の監査ログがまとめられます。チャットやプロジェクトのタイトルと内容は書き出されず、一意の ID だけが出力されます。チャットの入出力は、Primary Owner がデータエクスポートで書き出せます。<br><br>見分け方: 監査ログは Enterprise 限定なので、Team プランでも同じ(a)は誤りです。タイトルと本文は含まれません(c)。書き出せるのは Owner と Primary Owner で、一般のメンバー(d)ではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9970975-access-audit-logs" target="_blank" rel="noopener">Access audit logs</a> ・ <a href="https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting" target="_blank" rel="noopener">Restrict access to Claude with IP allowlisting</a> ・ <a href="https://support.claude.com/en/articles/15422948-enable-us-only-inference-for-your-organization" target="_blank" rel="noopener">Enable US-only inference for your organization</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-incognito-chats" data-weak="1">
+<header><h3>Incognito chat(シークレットチャット)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 3 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>プロジェクト外の新しいチャットでゴーストアイコンをクリックする。黒い枠と「Incognito chat」の表示が出る</li><li>記憶だけを使わずにチャットは履歴に残したい場合は、最初のメッセージを送る前に「+」メニューで Memory をオフにする。この方法はプロジェクト内でも使える</li><li>通常のチャットへの変換も、閉じた後に再び開くこともできない</li><li>プロフィールの情報(カスタムスタイル、個人の設定など)は Incognito chat でも使われる</li><li>保持: 30 日間(既定)、または組織のデータ保持設定に従ってそれより長く</li><li>Team と Enterprise: 組織のデータエクスポートに含まれる。Enterprise の Compliance API にも含まれる</li></ul>
+<details class="sum"><summary>概要</summary><p>Incognito chat は、チャット履歴にも Claude の記憶(メモリ)にも保存されない一時的な会話で、Free、Pro、Max、Ultra、Team、Enterprise のすべてのプランで使えます。学習には使われません。プロジェクトの外で新しいチャットを始めるときに、画面右上のゴーストアイコンをクリックして有効にします。プロジェクト内ではゴーストアイコンが表示されず、使えません。始めた後に通常のチャットへ変換したり履歴に保存したりはできず、閉じると再び開けません。既存の記憶は使われず、今後の記憶にも含まれず、過去のチャットを検索するときの対象にもなりません。ただし、履歴に保存されないことと保持されないことは別です。Incognito chat は 30 日間(既定)、または組織のカスタムのデータ保持設定(Enterprise)に従ってそれより長く保持されます。Team と Enterprise では、Owner が利用できる組織のデータエクスポートに含まれ、Enterprise の Compliance API にも含まれます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-gov-005 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Team プランの社員が Incognito chat を使うことについて、ヘルプセンターの説明に合うものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. チャット履歴には残らないが、組織のオーナーが取得できる組織のデータエクスポートには含まれる / c. 履歴には残らないが、安全のために 30 日間(既定)、または組織のデータ保持設定に従ってそれより長く保持される</p>
+<details class="exp"><summary>解説</summary><div>正解は a と c です。ヘルプセンターは Team と Enterprise での注意点として、Incognito chat は Owner が利用できる組織のデータエクスポートに含まれること、チャット履歴には保存されないが、安全のために 30 日間(既定)、または組織のデータ保持設定に従ってそれより長く保持されることを挙げています。<br><br>見分け方: 「履歴に残らない」ことと「保持されない」ことは別です。閉じた時点で Anthropic 側からも即時に削除される(b)という説明はなく、保持期間があります。また、Incognito chat は Enterprise プランの Compliance API にも含まれると明記されているため、対象にならない(d)は誤りです。</div></details></div><div class="q"><div class="qmeta">asc-gov-033 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 1 回)</div>
+<p class="stem">Pro プランの利用者が、モデル改善(Model Improvement)を許可している。会話が改善に使われる場合のプライバシー保護として、ヘルプセンターが挙げているものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 確認の前に、データをメールアドレスなどのユーザー ID から自動で切り離す / b. アクセスできるのは、モデルの学習に関わる少数の担当者に限られる</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。ヘルプセンターは、会話を Claude の改善に使う場合の保護として、確認の前にデータをユーザー ID(メールアドレスなど)から自動で切り離すこと、アクセスをモデルの学習に関わる少数の担当者に限ること、機微なデータを除外・難読化するツールを使うことなどを挙げています。それでも、金融情報、健康情報、パスワードなどの共有には慎重になるよう勧めています。<br><br>見分け方: Incognito chat は、Model Improvement を許可していても改善に使われません(c)。こうしたデータを、連絡、プロファイル作成、販売や営業に使うことはないと明記されています(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12260368-use-incognito-chats" target="_blank" rel="noopener">Use incognito chats</a> ・ <a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training" target="_blank" rel="noopener">Is my data used for model training?(Consumers)</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-data-retention" data-weak="1">
+<header><h3>データの保持期間(個人向けプランと Enterprise のカスタム保持)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 2 問(回答済み 2) ・ 不正解 2 回</div>
+<ul class="points"><li>個人向け: 削除したチャットは履歴から即時、バックエンドから 30 日以内に削除される</li><li>個人向け: Model Improvement をオフにすると、以前と新しいチャットは今後の学習に使われない。ただし進行中の学習や学習済みのモデルには含まれたまま</li><li>Enterprise: カスタムの保持期間を設定しなければ、データは既定で無期限に保持される</li><li>Enterprise: 期間を短くすると、新しい期間の外にあるデータは保存した時点で完全な削除が予定され、日次の処理で削除される。期間を過ぎたデータは復元できない</li><li>Enterprise: チャットをプロジェクトに移すとプロジェクトの保持期間に従い、プロジェクトから出すと単独のチャットとしてチャットの保持期間の対象になる</li><li>保持に関する操作と設定の変更は監査ログに自動で記録される</li></ul>
+<details class="sum"><summary>概要</summary><p>個人向けプランでは、チャットを削除すると履歴から直ちに消え、バックエンドの保存場所から 30 日以内に削除されます。改善への利用を許可した場合は、非識別化した形で最長 5 年間、学習用のパイプラインに保持されることがあります(設定を有効にした後の新規または再開したチャットが対象)。自動の安全性システムで Usage Policy 違反とフラグが付いた場合は、入出力が最長 2 年間、安全性の分類スコアが最長 7 年間保持されます。フィードバックのデータは 5 年間保持されます。どの場合も、法律が求める場合などは保持されることがあります。Enterprise プランでは、Primary Owner または Owner が Organization settings &gt; Data and Privacy でカスタムの保持期間を設定できます。最小は 30 日で、1 か月は 30 日として数えます。チャットの保持期間は最後の活動から数え、チャットを開くことも活動に含まれます。プロジェクト内のチャットにはプロジェクトの保持期間が常に優先され、プロジェクトの保持期間を設定していなければ、プロジェクトは既定で無期限に保持されるため、中のチャットはチャットの保持期間では削除されません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-gov-009 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">Enterprise プランの Owner が、チャットの保持期間を 30 日に設定した。ところが 6 か月前に作成したプロジェクト内のチャットが残っている。プロジェクトの保持期間は設定していない。理由として正しいのはどれか。</p>
+<p class="ans"><b>正解:</b> d. プロジェクト内のチャットにはプロジェクトの保持期間が優先され、未設定なら無期限に保持される</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。Enterprise のカスタムのデータ保持では、プロジェクト内のチャットには常にプロジェクトの保持期間が優先されます。プロジェクトの保持期間を設定していなくても同じで、プロジェクトは既定で無期限に保持されるため、中のチャットはチャットの保持期間では削除されません。<br><br>見分け方: 保持期間を短くすると、新しい期間の外に出たデータは保存した時点で完全な削除が予定されるので、設定後のチャットだけが対象(a)ではありません。最小の保持期間は 30 日で、30 日の設定はできます(b)。チャットの保持期間は作成日ではなく、チャットを開くことも含む最後の活動から数えます(c)。</div></details></div><div class="q"><div class="qmeta">asc-gov-008 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回</div>
+<p class="stem">Free プランの個人アカウント(モデル改善は許可していない。利用規約違反の検知も受けていない)で、不要になったチャットを削除した。法的な保持義務などの例外を除くと、Privacy Center の説明に合うのはどれか。</p>
+<p class="ans"><b>正解:</b> a. 履歴からは直ちに消え、バックエンドの保存場所からも 30 日以内に削除される</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。Privacy Center によると、個人向けプランで削除したチャットは、チャット履歴から直ちに消え、バックエンドの保存場所から 30 日以内に削除されます。法律が求める場合や Usage Policy 違反への対応などでは保持されることがありますが、問題文はこれらを除いています。<br><br>見分け方: 保持期間は条件で分かれます。最長 5 年(b)は、改善への利用を許可した場合に、非識別化した形で学習用のパイプラインに保持される期間で、この例では許可していません。最長 2 年(c)は、自動の安全性システムで Usage Policy 違反とフラグが付いた場合の入出力の保持期間です。バックエンドからの削除は「直ちに」ではなく「30 日以内」です(d)。</div></details></div></details>
+<div class="src"><a href="https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data" target="_blank" rel="noopener">How long do you store my data?</a> ・ <a href="https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans" target="_blank" rel="noopener">Configure custom data retention controls for Enterprise plans</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-model-training-data" data-weak="1">
+<header><h3>モデルの学習へのデータ利用(個人向けプランと商用プラン)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 2 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>個人向け: 改善への利用の許可、安全性の審査でのフラグ、明示的な参加のいずれかに当たると利用される</li><li>コネクタや MCP サーバーの生の内容は含まれない(会話に直接コピーした場合は含まれうる)</li><li>改善に使う場合の保護: ユーザー ID から自動で切り離す、アクセスは少数の担当者に限る、機微なデータを除外・難読化するツールを使う、連絡・プロファイル作成・販売や営業には使わない</li><li>それでも、金融情報、健康情報、パスワード、機密文書などの非常に機微な情報の共有には慎重になるよう勧められている</li><li>商用製品: 既定では入出力を学習に使わない。評価ボタンなどで明示的にフィードバックやバグを報告した場合などは使われうる</li><li>Team と Enterprise の Primary Owner と Owner は、Organization settings &gt; Data and Privacy の Rate chats で、メンバーが評価ボタンからフィードバックを送る機能を無効にできる</li><li>フィードバックはユーザー ID から切り離してから使われ、他の会話とは結び付けられない</li></ul>
+<details class="sum"><summary>概要</summary><p>個人向けプラン(Free、Pro、Max など)では、次の場合に会話とコーディングセッションが利用されます。(1)Claude の改善への利用を許可した場合、(2)会話が安全性の審査のためにフラグを付けられた場合(Usage Policy の検知と執行の能力を高めるために利用・分析されうる。Safeguards チームが使うモデルの学習を含む)、(3)Trusted Tester Program への参加など、明示的に学習に同意した場合です。改善に使うデータには関連する会話全体やカスタムスタイルなどが含まれますが、コネクタ(リモートとローカルの MCP サーバーを含む)の生の内容は含まれません。Incognito chat は、Model Improvement を許可していても改善に使われません。改善に使う場合は、確認の前にデータをユーザー ID から自動で切り離し、アクセスを学習に関わる少数の担当者に限ります。商用製品(Claude for Work、API など)の入出力は、既定では学習に使われません。どちらでも、評価ボタン(👍/👎)でフィードバックを送ると、関連する会話全体が最大 5 年間保存され、学習に使われることがあります。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-gov-033 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 1 回)</div>
+<p class="stem">Pro プランの利用者が、モデル改善(Model Improvement)を許可している。会話が改善に使われる場合のプライバシー保護として、ヘルプセンターが挙げているものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 確認の前に、データをメールアドレスなどのユーザー ID から自動で切り離す / b. アクセスできるのは、モデルの学習に関わる少数の担当者に限られる</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。ヘルプセンターは、会話を Claude の改善に使う場合の保護として、確認の前にデータをユーザー ID(メールアドレスなど)から自動で切り離すこと、アクセスをモデルの学習に関わる少数の担当者に限ること、機微なデータを除外・難読化するツールを使うことなどを挙げています。それでも、金融情報、健康情報、パスワードなどの共有には慎重になるよう勧めています。<br><br>見分け方: Incognito chat は、Model Improvement を許可していても改善に使われません(c)。こうしたデータを、連絡、プロファイル作成、販売や営業に使うことはないと明記されています(d)。</div></details></div></details>
+<div class="src"><a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training" target="_blank" rel="noopener">Is my data used for model training?(Consumers)</a> ・ <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training" target="_blank" rel="noopener">Is my data used for model training?(Commercial Customers)</a> ・ <a href="https://support.claude.com/en/articles/8325621-i-would-like-to-input-sensitive-data-into-my-chats-with-claude-who-can-view-my-conversations" target="_blank" rel="noopener">I would like to input sensitive data into my chats with Claude. Who can view my conversations?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-hipaa-ready" data-weak="1">
+<header><h3>HIPAA 対応の Enterprise プラン</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 1 回</div>
+<ul class="points"><li>Team プランと個人向けプラン(Free、Pro、Max、Ultra)では HIPAA を有効にできない</li><li>各機能の区分の正式な情報源は、Trust Center の Implementation Guide for HIPAA Entities</li><li>HIPAA の有効化だけでは Claude Code と Cowork は BAA の対象にならない。Primary Owner が Claude Code(ローカルモード)と Cowork(ローカルモード)に HIPAA の構成を適用する必要がある。この構成は現在、Anthropic のアカウントチームがある組織だけが使える</li><li>構成の適用前: Cowork は利用できるが BAA の対象外。Claude Code は ZDR を有効にした場合だけ対象</li><li>構成の適用後: 両方のローカルモードが BAA の対象になり、Cowork in the cloud などのクラウド機能は使えなくなる。Primary Owner は構成を外せない</li><li>Claude in Chrome は HIPAA を有効にした組織では既定でオフ。Owner がオンにしても、特定のサイトを許可するか既定のサイトポリシーを変えるまでどのサイトも開けない。オンにした後も BAA の対象外</li><li>2025 年 12 月 2 日より前に署名した API の BAA は、API の利用だけが対象</li></ul>
+<details class="sum"><summary>概要</summary><p>HIPAA 対応の Claude は Enterprise プラン(セルフサービスと営業経由の両方)だけで提供され、保護対象の医療情報(PHI)を Claude で扱う組織向けです。ビジネスアソシエイト契約(BAA)と、HIPAA の要件を支える機能と安全策が含まれます。対象の Enterprise 組織は、営業や法務の手続きなしに組織設定から有効にでき、BAA はクリックで承諾する形です。BAA に承諾して HIPAA を有効にできるのは組織の Primary Owner だけで、他の Owner や Admin は代わりに完了できません。手順は、Organization settings &gt; Data and privacy の HIPAA Compliance で「Enable」をクリックし、BAA と Implementation Guide をダウンロードして確認し、「Accept and enable HIPAA」をクリックします。これは一方向の決定で、組織設定から元に戻せず、一部の設定は既定に戻ります。有効にしても、すべての機能が BAA の対象になるわけではなく、機能は BAA の対象、利用できるが対象外、無効の 3 つに分かれます。PHI は対象の機能でだけ扱います。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-gov-021 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">HIPAA の設定を有効にしている Enterprise 組織で、社員が Claude in Chrome を使いたいと申し出た。ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 既定ではオフ。Owner がオンにしても、Owner が特定のサイトを許可するまでどのサイトも開けない</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。HIPAA を有効にした組織では、Claude in Chrome は既定でオフです。Owner が Organization settings &gt; Claude in Chrome でオンにできますが、その後も、Owner が特定のサイトを許可するか、既定のサイトポリシーを変えるまで、Claude in Chrome はどのサイトも開けません。また、オンにした後も BAA の対象外で、規制対象のデータがあるページでは使わないよう勧められています。<br><br>見分け方: Owner がオンにできるので、方法がない(a)は誤りです。HIPAA を有効にした組織では既定でオフなので、既定でオン(b)も誤りです。オンにするのは社員ではなく Owner で、オンにしてもすぐにすべてのサイトを開けるわけではありません(d)。</div></details></div><div class="q"><div class="qmeta">asc-gov-011 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">HIPAA を有効にして BAA を承諾した Enterprise 組織の社員が、PHI を含むファイルを Claude Cowork で処理したいと考えている。ヘルプセンターの説明に合う判断はどれか。</p>
+<p class="ans"><b>正解:</b> c. Primary Owner が構成を適用するまで Cowork は対象外なので、PHI を扱わない</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。HIPAA を有効にしても、すべての機能が BAA の対象になるわけではありません。HIPAA の有効化だけでは Claude Code と Cowork は対象にならず、Primary Owner が Claude Code(ローカルモード)と Cowork(ローカルモード)に HIPAA の構成を適用する必要があります。適用前の Cowork は、利用できても BAA の対象外で、対象外の製品では PHI を使わないよう明記されています。<br><br>見分け方: 機能は BAA の対象、利用できるが対象外、無効の 3 つに分かれるので、すべてが対象になる(a)は誤りです。構成を適用すれば Cowork(ローカルモード)も対象になるので、方法が一切ない(b)も誤りです。Claude Code と Cowork は別々に扱われ、Claude Code を使っていても Cowork が対象になるわけではありません(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans" target="_blank" rel="noopener">HIPAA-ready Enterprise plans</a> ・ <a href="https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely" target="_blank" rel="noopener">Use Claude in Chrome safely</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-org-roles-and-data" data-weak="1">
+<header><h3>組織のロールとメンバーのデータ(Team・Enterprise)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 3 回</div>
+<ul class="points"><li>外したメンバーのプロジェクト: 非公開だったものは他のメンバーがアクセスできない。組織全体や特定のユーザーに共有されていたものは、権限に応じて引き続き使える</li><li>外したメンバーのチャットは、組織に共有したスナップショットも含めて、残りのメンバーが見られなくなる</li><li>外したメンバーのデータも、Primary Owner が実行する組織のデータエクスポートに含まれる。Enterprise ではカスタムのデータ保持設定も引き続き適用される</li><li>同じメールアドレスで同じ組織に再び追加すると、以前のチャット、プロジェクト、スキルが戻る</li><li>完全に削除するには、Owner か Primary Owner が Support に依頼する。削除は元に戻せない。SCIM を使う組織は IdP でもユーザーを外す(外さないと再びプロビジョニングされることがある)</li><li>Enterprise ではカスタムロールを使え、ロールが Custom のメンバーは既定の権限を持たない</li></ul>
+<details class="sum"><summary>概要</summary><p>Team と Enterprise の組織では、ロール(User、Admin、Owner、Primary Owner)によって、見られることとできることが決まります。Primary Owner は組織に 1 人だけで、そのシートはプランのライセンスを 1 つ使います。個人に結び付かないサービスアカウントを Primary Owner にすることもでき、誰が Primary Owner かは Settings &gt; Account で確認できます。請求書の閲覧と支払い、支払い方法の追加と変更は Owner と Primary Owner ができ、データエクスポートの要求は Primary Owner だけができます。Claude for Work のアカウントと関連データは組織の Primary Owner が管理し、データエクスポートには会話、アップロードしたファイル、利用状況が含まれることがあります。利用には Anthropic と組織の間の契約が適用され、個人向けの Consumer Terms of Service と Privacy Policy は適用されません。メンバーを組織から外しても、そのアカウントとデータは削除されません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 3 問</summary><div class="q"><div class="qmeta">asc-gov-023 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Team プランの組織から退職者を外した。この退職者が非公開(private)にしていたプロジェクトについて、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 非公開のプロジェクトは、外した後はほかのメンバーがアクセスできない</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。メンバーを組織から外したとき、残りのメンバーがそのプロジェクトにアクセスできるかは、プロジェクトの公開範囲で決まります。非公開だったプロジェクトには、外した後はほかのメンバーがアクセスできません。引き継ぎたい場合は、外す前に、組織の全員が編集できるようにするか、特定のユーザーを招待して「Can edit」の権限を与えます。<br><br>見分け方: メンバーを外してもアカウントとデータは削除されず、完全な削除は Owner か Primary Owner が Support に依頼します(a)。非公開のプロジェクトが自動で組織に公開されること(b)はありません。Owner なら開けるという例外(d)も説明されていません。</div></details></div><div class="q"><div class="qmeta">asc-gov-024 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Team や Enterprise の組織からメンバーを外した場合の扱いとして、ヘルプセンターの説明に合うものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 外したメンバーのデータも、Primary Owner が実行する組織のデータのエクスポートには引き続き含まれる / b. 同じメールアドレスで同じ組織に再び追加すると、以前のチャット、プロジェクト、スキルが戻る</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。メンバーを外してもデータは削除されず、外したメンバーのデータも、Primary Owner が実行する組織のデータエクスポートに含まれます。また、同じメールアドレスで同じ組織に再び追加すると、以前のチャット、プロジェクト、スキルが戻ります。<br><br>見分け方: 外したメンバーのチャットには、組織に共有したスナップショットも含めて、残りのメンバーはアクセスできなくなります(c)。SCIM でプロビジョニングしている組織では、IdP でもユーザーを外さないと、再びプロビジョニングされることがあります(d)。</div></details></div><div class="q"><div class="qmeta">asc-gov-035 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回</div>
+<p class="stem">Team プランの組織の Primary Owner について、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. Primary Owner は組織に 1 人だけで、ライセンスを 1 つ使う。個人に結び付かないサービスアカウントにもできる</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Team と Enterprise の組織に置ける Primary Owner は 1 人だけで、そのシートはプランのライセンスを 1 つ使います。Primary Owner は個人に結び付かないサービスアカウントにもできます。誰が Primary Owner かは Settings &gt; Account で確認できます。<br><br>見分け方: Primary Owner は 1 人だけで、ライセンスも使います(a)。サービスアカウントも使えます(b)。ロールの表では、請求書の閲覧と支払い、支払い方法の追加と変更は Owner と Primary Owner ができ、Admin とは権限が違います(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9267276-roles-and-permissions" target="_blank" rel="noopener">Roles and permissions</a> ・ <a href="https://support.claude.com/en/articles/9265372-who-owns-and-manages-the-data-of-my-team" target="_blank" rel="noopener">Who owns and manages the data of my Team?</a> ・ <a href="https://support.claude.com/en/articles/12053672-what-happens-to-a-user-s-data-when-they-are-removed-from-a-team-or-enterprise-organization" target="_blank" rel="noopener">What happens to a user&#39;s data when they are removed from a Team or Enterprise organization?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-claude-in-chrome-safety" data-weak="1">
+<header><h3>Claude in Chrome の安全な使い方と組織の管理</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 5 問(回答済み 5)</div>
+<ul class="points"><li>機微なサイトでは使わず、機微なアカウントにアクセスできない別のブラウザプロファイルの利用を検討する</li><li>予期しない振る舞いに注意し、機微な作業では信頼できるサイトを使う</li><li>許可リストとブロックリストは、Claude in Chrome と Cowork の内蔵ブラウザの両方に適用される。内蔵ブラウザ用の別のリストはない</li><li>最初は制限の強い許可リストで始め、拡張機能の挙動に慣れてから広げることが勧められている</li><li>既定: Team は有効、Enterprise はオン(既に無効にしていなければ)。HIPAA を有効にした組織では Owner がオンにするまでオフ</li><li>Claude in Chrome と Cowork は別に管理される。Cowork の内蔵ブラウザは Organization settings &gt; Capabilities で管理する</li><li>Claude in Chrome では ZDR は使えない(Cowork と同じ)</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude in Chrome は、Claude がユーザーに代わって Web サイトを読み、クリックし、移動するブラウザ拡張機能です。ブラウザを使う AI の最大のリスクは、Web サイト、メール、文書などの Web 上の内容に隠された悪意ある指示で、Claude が意図しない操作をするプロンプトインジェクションです。安全分類器があり、1 つは入ってくる内容を、もう 1 つは Claude の各操作を実行前に調べ、リスクがあれば操作をブロックするか承認を求めて止めます。ほかにも、モデルの学習、細かな権限、高リスクのサイトのブロックリスト、ファイルのダウンロードや機微な情報の入力など特定の高リスクの操作の前の確認、操作の自動審査があります。それでもリスクはゼロではありません。また、Claude は作業中のタブのスクリーンショットを撮って判断するため、タブに表示されている内容は会話の一部になります。Team と Enterprise の Owner は、Organization settings &gt; Claude in Chrome で拡張機能の有効・無効と、Claude がアクセスできるサイトの許可リストとブロックリストを管理します。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-gov-021 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">HIPAA の設定を有効にしている Enterprise 組織で、社員が Claude in Chrome を使いたいと申し出た。ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 既定ではオフ。Owner がオンにしても、Owner が特定のサイトを許可するまでどのサイトも開けない</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。HIPAA を有効にした組織では、Claude in Chrome は既定でオフです。Owner が Organization settings &gt; Claude in Chrome でオンにできますが、その後も、Owner が特定のサイトを許可するか、既定のサイトポリシーを変えるまで、Claude in Chrome はどのサイトも開けません。また、オンにした後も BAA の対象外で、規制対象のデータがあるページでは使わないよう勧められています。<br><br>見分け方: Owner がオンにできるので、方法がない(a)は誤りです。HIPAA を有効にした組織では既定でオフなので、既定でオン(b)も誤りです。オンにするのは社員ではなく Owner で、オンにしてもすぐにすべてのサイトを開けるわけではありません(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely" target="_blank" rel="noopener">Use Claude in Chrome safely</a> ・ <a href="https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls" target="_blank" rel="noopener">Claude in Chrome admin controls</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-verified-domain-connectors" data-weak="1">
+<header><h3>Restrict verified-domain connectors to your enterprise</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>逆方向は制限しない。組織のアカウントに個人の Gmail などを接続することはできる</li><li>データ損失防止(DLP)の代わりにはならない。仕事用のアカウントを誤ったアカウントに接続することへの安全策で、意図的なデータの移動を防ぐ制御ではない</li><li>既存の接続は切断しない。設定をオンにした後の新しい接続の試みにだけ適用される</li><li>管理者には通知されない。接続に失敗したときのメッセージは、接続しようとした本人にだけ表示される</li><li>接続先のサービスがアカウントの ID を共有しない場合は確認できず、接続はそのまま許可される</li></ul>
+<details class="sum"><summary>概要</summary><p>Restrict verified-domain connectors to your enterprise は Enterprise プランの設定で、Enterprise 組織の外にある Claude アカウント(従業員の個人アカウントなど)が、検証済みドメインのメールアドレスを使って特定のコネクタ(Gmail、Slack など)を接続することを防ぎます。オンにすると、対応するコネクタを検証済みドメインのメールアドレスで接続できるのは組織内の Claude アカウントだけになり、組織外からの接続はサインイン時に失敗します。設定できるのは Owner、Primary Owner、Identity &amp; Access の権限を Manage にしたカスタムロールで、少なくとも 1 つの検証済みドメインが必要です。Organization settings &gt; Organization and access の Connector domain restriction でオンにします。親組織で管理し、すべての子組織に適用されます。いつでもオフにでき、一度有効にすると戻せないドメインキャプチャとは別の設定です。ドメインの claim は既存の個人アカウントを閉じますが、この設定はアカウントをそのままにします。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-gov-015 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">Enterprise 組織の Owner が、従業員が会社のメールアドレスで使っている Gmail や Slack を、個人の Claude アカウントからコネクタとして接続することを防ぎたい。ただし、従業員の個人アカウントは閉じたくない。適した設定はどれか。</p>
+<p class="ans"><b>正解:</b> c. Restrict verified-domain connectors to your enterprise をオンにし、検証済みドメインでの接続を組織内に限る</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Restrict verified-domain connectors to your enterprise をオンにすると、対応するコネクタ(Gmail、Slack など)を検証済みドメインのメールアドレスで接続できるのは、Enterprise 組織内の Claude アカウントだけになります。個人アカウントはそのまま残り、そこから仕事用の Gmail などを接続しようとするとサインイン時に失敗します。使うには検証済みドメインが必要です。<br><br>見分け方: Web 検索をオフにする(a)のは、コネクタの接続元を制限する設定ではありません。ドメインの claim(b)は、ドメイン上の既存の個人アカウントを閉じるもので、この要件に反します。個別の切断(d)では今後の新しい接続を防げません。なお、この設定も既存の接続は切断せず、新しい接続の試みにだけ適用されます。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/15402193-restrict-verified-domain-connectors-to-your-enterprise" target="_blank" rel="noopener">Restrict verified-domain connectors to your enterprise</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-usage-policy" data-weak="0">
+<header><h3>Usage Policy(利用ポリシー)の構成と共通の禁止事項</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>Universal Usage Standards には、人種、民族、宗教、国籍、性別、性的指向、カースト、障害などの保護された属性に基づく差別的な慣行を行うことや促進することの禁止が含まれる</li><li>外部の利用者と直接やり取りする消費者向けのチャットボットや AI エージェントは、AI と会話していることを、少なくとも各チャットセッションの冒頭か製品の画面上で開示する。Anthropic、Claude、モデル名を示す必要はない</li><li>利用者は、自分が作ったり使ったりするエージェントが、ツール、ブラウザ、接続したシステムを通じて行う操作も含めて、Usage Policy に沿うようにする責任を負う</li><li>エージェントの禁止例(ヘルプセンター): 本人への通知や同意なしに個人のオンライン活動を監視・追跡する、検知を逃れたり安全策を回避したりするために複数のアカウントを作成・管理する、オンライン投票を操作する</li><li>エージェントの禁止例(続き): 正規の Web ページをまねたサイトを作る、フィッシングや詐欺につながる内容を生成する、同意なしに個人になりすます、許可なくマルウェアを入れたり他人の認証情報でアカウントにアクセスしたりする</li><li>ポリシーは特定の業種を一律に禁止するものではなく、使い方が Usage Policy に沿っていればよい</li></ul>
+<details class="sum"><summary>概要</summary><p>Usage Policy(Acceptable Use Policy、AUP とも呼ばれます)は、Anthropic の製品やサービスに入力を送るすべての人に適用されます。Claude.ai や Claude Code などのアプリの利用者、API を使う開発者や企業、クラウドプロバイダーや認定販売店を通じた顧客、Claude を組み込んだ製品のエンドユーザーも含まれます。ポリシーは 3 つに分かれます。Universal Usage Standards は、すべての利用者と用途に適用される禁止事項です。High-risk Use Case Requirements は、個人に害が及ぶリスクの高い特定の用途に適用される要件です。Additional Use Case Guidelines は、消費者向けのチャットボットやエージェント、未成年者向けの製品、エージェント的な利用、ディレクトリに掲載されるソフトウェアに適用されます。Safeguards チームが検知と監視を行い、違反が疑われる場合は、警告や、アクセスの制限、停止などを行うことがあります。エージェントの利用も Usage Policy に従う必要があり、ヘルプセンターの記事が具体的な禁止の例を挙げています。</p></details>
+
+<div class="src"><a href="https://www.anthropic.com/legal/aup" target="_blank" rel="noopener">Usage Policy</a> ・ <a href="https://support.claude.com/en/articles/12005017-using-agents-according-to-our-usage-policy" target="_blank" rel="noopener">Using agents according to our Usage Policy</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-usage-policy-high-risk" data-weak="0">
+<header><h3>Usage Policy の高リスク用途の要件</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>Employment: 応募者の選考、順位付け、昇進、不採用、採用、シフト・勤務時間・給与の設定や変更、勤務評価や懲戒・停職・解雇など</li><li>Housing: 賃貸や購入の申込の承認、却下、順位付け、賃貸借の終了、立ち退きや差し押さえの開始</li><li>Finance: 特定の投資商品(証券、ファンド、デジタル資産、年金保険など)の売買・保有・配分についての個人向けの推奨、本人の税務についての助言、税務申告書の作成</li><li>要件は現地の法的要件に代わるものではない。法律と矛盾したり、法律が追加の要件を課したりする場合は法律に従う</li><li>対象外の例: 個人の状況に当てはめない一般的な情報や教育的な内容、最終的な推奨ではない社内の下書き・調査・要約・分析、特定の個人について助言や判断をしない業務</li><li>保険金の支払いなど個人に全面的に有利な一部の判断では、法律が許す範囲で事前の人による見直しは不要。一部承認や減額は「全面的に有利」に当たらない</li><li>法執行や刑事司法の判断に使うことは Universal Usage Standards で禁止されており、High-risk AI Recommendation の扱いにはならない</li></ul>
+<details class="sum"><summary>概要</summary><p>個人の健康、法的な権利、金銭、生計、住宅・教育・不可欠なサービスへのアクセスに影響しうる用途について、Usage Policy は High-risk Use Case Requirements を定めています。High-risk AI Recommendation を行う場合の要件は 2 つです。1 つ目は Qualified human-in-the-loop で、資格のある人(その分野の出力を評価できる訓練や経験があり、法律が求める場合は免許を持つ人)が、変更する権限を持って、助言として届ける前、または判断の実行に使う前に、推奨を実質的に見直します。その人が、届けた内容や判断の正確さと適切さに責任を持ちます。2 つ目は Disclosure で、助言を受ける個人や判断の対象となる個人に、AI が使われたことを明確に伝えます。Anthropic、Claude、モデル名を示す必要はありません。高リスク領域は、Legal、Medical、Finance、Credit、Insurance、Housing、Employment、Education and credentials、Healthcare access、Public benefits and services、Legal status and adjudication の 11 です。</p></details>
+
+<div class="src"><a href="https://www.anthropic.com/legal/aup" target="_blank" rel="noopener">Usage Policy</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-cowork-safety" data-weak="0">
+<header><h3>Claude Cowork の安全な使い方(プロンプトインジェクションと承認モード)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>Automatically approve: 実行前に Claude が各操作を審査する(Always allow にしたコネクタのツールは、破壊的とマークされたもの以外は審査されない)。Skip all approvals: 操作を確認する仕組みがない</li><li>どちらのモードでも、タスクの途中で悪意ある内容を読めば、気づく前に指示どおりに動く可能性がある</li><li>Manually approve に切り替える場面: 機微なファイル・アカウント・サイトに触れる、初めてのツール・プラグイン・サイトを使う、メッセージの送信や購入のように誤りを取り消しにくい</li><li>既定では永久削除の前に許可を求めるが、コンピューターの操作(computer use)はこの保護の対象外</li><li>機微な情報を含むローカルファイルへのアクセスを避け、Claude 専用の作業フォルダを使う。インターネットアクセスは信頼できるサイトだけに広げる</li><li>個々のコマンドではなくタスクの動きを見守り、想定外の動きがあればすぐにタスクを止める</li><li>Claude が代わりに行った操作の責任は利用者にある</li></ul>
+<details class="sum"><summary>概要</summary><p>Cowork では、Claude がファイルの読み取り、Web の閲覧、コードの実行、アプリの操作を行います。問題が起きたときの影響は、Claude が何を読めるかと、何を許されているかの 2 点でほぼ決まります。ツールは、内容を読む Read tools と、環境で操作を行う Write tools に分けられ、Write tools のほうがリスクが高くなります。信頼境界(自分で安全とみなし管理している情報源)の外の内容を読むと、攻撃者が仕込んだ悪意ある指示に出会うことがあり、この攻撃をプロンプトインジェクションと呼びます。攻撃が成功するには、Claude が信頼境界の外の情報を読めることと、ユーザーに不利益を及ぼしうる操作を実行できることが同時に成り立つ必要があり、どちらかが欠ければ攻撃は難しくなります。タスクは Anthropic のサーバー上の隔離された一時的な環境で動きますが、隔離はコードの実行場所を限るもので、Claude が何を読み、何をするかは限りません。安全策として、モデルの学習、コンテンツ分類器、Automatically approve での操作の審査、永久削除の前の確認などがありますが、攻撃の可能性はゼロではありません。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/13364135-use-claude-cowork-safely" target="_blank" rel="noopener">Use Claude Cowork safely</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-safeguards-appeals" data-weak="0">
+<header><h3>アカウントの停止と異議申し立て(Safeguards)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>異議申し立ては、停止されたアカウントでログインした状態でフォームから送る</li><li>停止されたすべての利用者は自分でアカウントを削除できる。データのエクスポートは、違反の内容によって範囲が制限されることがある</li><li>組織の一時停止は、組織ごとの「Request a review」で見直しを依頼する</li><li>プロンプトが Usage Policy に違反していると判断されると警告が出ることがある。API の顧客では、警告は API アカウント全体での違反の閾値に結び付いている</li><li>警告が誤りだと考える場合は、状況とアカウント情報を添えてメールで連絡する</li></ul>
+<details class="sum"><summary>概要</summary><p>Anthropic は安全上の手続きとして、Usage Policy への繰り返しの違反、サポート対象外の地域からのアカウント作成、利用規約違反などを理由にアカウントを停止することがあります。誤って停止されたと考える場合は、claude.ai に停止されたアカウントでログインし、案内されている異議申し立て(appeal)のフォームを送ります。フォームはログインしていないと開けません。Safeguards チームが、アカウントが無効になった理由を調べます。Usage Policy 違反で停止された Free、Pro、Max、Ultra のアカウントでも、ログインしてデータのエクスポートやアカウントの削除ができ、Anthropic に連絡する必要はありません。また、自分のアカウントに問題がなくても、所属する組織が通常と異なる活動のために一時停止(on hold)されることがあります。その場合はログイン時の制限された画面に一時停止中の組織が一覧で表示されるので、影響を受けた組織の「Request a review」をクリックして、Safeguards チームに見直しを依頼します。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/8241253-safeguards-warnings-and-appeals" target="_blank" rel="noopener">Safeguards warnings and appeals</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-legal-work-confidentiality" data-weak="0">
+<header><h3>法務での利用(秘匿特権と機密保持)</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>検討を勧める点 1: DPA と学習に使わない約束を含む商用の条件で使っているか(法務技術の基本の前提)</li><li>検討を勧める点 2: 案件の機微さに応じて、ZDR や自社クラウド内(in-tenancy)での利用が必要か</li><li>検討を勧める点 3: 弁護士の関与、一次資料での出力の確認、AI 利用の記録をどう保つか</li><li>検討を勧める点 4: 依頼者の同意や委任契約書での扱い(ABA 512 を含む複数の弁護士会の意見が扱っている)</li><li>in-tenancy の利用はデータの所在と契約相手を変えるが、それだけで安全監視が止まるわけではない</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターの記事「Using Claude for legal work」は、法務で Claude を使うときの秘匿特権と機密保持について、Anthropic の見解をまとめたものです。法的助言ではないと明記されています。記事によると、商用の条件では、Team と Enterprise プラン、Claude Platform、API の顧客のコンテンツは既定で学習に使われません。保持期間は設定でき、Enterprise では Primary Owner と Owner が組織全体の保持期間を設定でき、API では標準の 30 日の保持か、対象のエンドポイントとモデルでゼロデータ保持(ZDR)を使えます。人によるレビューは、自動の安全システムがフラグを付けた内容に限られます。データを自社のクラウド環境内にとどめる方針の組織は、AWS Bedrock や Google Cloud Vertex AI で Claude を使えます。記事は、この分野の法は動いており、挙げた判断はいずれも控訴審のものではなく、他の法域では判断が異なりうるため、導入の判断は自らの弁護士と相談するよう勧めています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/15707726-using-claude-for-legal-work-privilege-confidentiality-and-how-to-think-about-configuration" target="_blank" rel="noopener">Using Claude for legal work: privilege, confidentiality, and how to think about configuration</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-prompting-and-task-execution">
+<h2>プロンプトとタスクの実行 <small>Prompting and Task Execution</small></h2>
+<div class="dmeta">配点 14% ・ 模試 8 問 ・ あなたの正答率 89%(47/53) ・ 思い込み 4 回 ・ 迷って正解 1 回</div>
+<article class="topic lv-fixed" id="t-research" data-weak="1">
+<header><h3>Research(リサーチ)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 10 問(回答済み 10) ・ 不正解 4 回 ・ 思い込み 4 回 ・ 他の分野でも出題: 出力の評価と検証、製品とモデルの選択、ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>有料プラン(Pro、Max、Ultra、Team、Enterprise)で、Web 版、Claude Desktop、Claude Mobile から使える</li><li>Web search がオンでないと動かない。「+」から「Research」を選ぶ。新しい Claude の体験では /deep-research と入力するか「+」から「Research」を選ぶ</li><li>Web と、Google Workspace を含むチャットでオンにしたコネクタを調べ、その間はコネクタのツールを毎回の承認なしで使う</li><li>Claude Mobile で始めると Web だけを検索し、コネクタは使わない。エラーなどの表示も出ない。コネクタを含めるには Web 版か Claude Desktop で始める</li><li>Claude Desktop に設定したローカル MCP サーバーのツールは使えない</li><li>調査が始まらないときは「Claude, please use the research tool to…」と促す</li><li>Claude Opus 5.5 で動き、必要に応じて Claude Opus 4.8 に切り替わる。チャットで選んだモデルには左右されない。Team / Enterprise でロールに対して両方がオフにされていると動かない</li><li>利用上限は通常の会話と同じ扱いだが、複数の情報源を取得するため早く上限に達することがある</li><li>使い分け: Web search は 1〜2 回のツール呼び出しで済む単純な事実確認、Research は 1〜3 分で 5 回以上のツール呼び出しを行う包括的な情報収集(Web と連携先をまとめた詳しいレポート)</li><li>Research と extended thinking は組み合わせられ、進め方を計画したうえで包括的な情報収集ができる</li></ul>
+<details class="sum"><summary>概要</summary><p>Research では、Claude が質問を深く調べます。互いに積み重なる複数の検索を行い、分かったことに基づいて次に調べることを決め、質問のさまざまな側面を体系的に検討します。有料プラン(Pro、Max、Ultra、Team、Enterprise)で、Claude on the web、Claude Desktop、Claude Mobile から使え、動作には Web search がオンになっている必要があります。Research は Web と、Google Workspace(Gmail、Google Calendar、Google Docs)を含む、そのチャットでオンにしたコネクタを調べ、その間はコネクタのツールを毎回の承認なしで使います。ただし、Claude Mobile で始めると Web だけを検索してコネクタを使わず、コネクタが飛ばされたことを示すエラーなども表示されません。コネクタを含めるには Web 版か Claude Desktop で始めます。Research はチャットで選んだモデルにかかわらず Claude Opus 5.5 で動き、必要に応じて Claude Opus 4.8 に切り替わります。ヘルプセンターの使い分けでは、Research は 1〜3 分かけて 5 回以上のツール呼び出しを行う包括的な情報収集に向きます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-prod-005 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 3 回(うち思い込み 3 回)</div>
+<p class="stem">Research(リサーチ)機能の説明として正しいものを 2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. Research を機能させるには、ウェブ検索を有効にしておく必要がある / d. モバイルアプリで Research を開始すると、コネクタは使われずウェブだけが検索される。エラーなどの表示は出ない</p>
+<details class="exp"><summary>解説</summary><div>正解は a と d です。ヘルプセンターは、Research を機能させるには Web 検索がオンになっている必要があると明記しています。また、Claude Mobile で Research を始めると、Web だけを検索してコネクタは使わず、コネクタが飛ばされたことを示すエラーなどの表示も出ません。コネクタも使うには、Web 版の Claude か Claude Desktop で始めます。<br><br>見分け方: Research は、チャットで選んだモデルに関係なく Claude Opus 5.5 で動き、必要に応じて Claude Opus 4.8 に切り替わるので、b は誤りです。利用上限は通常の会話と同じ扱いですが、複数の情報源を取得して包括的に答えるため、通常より早く上限に達することがあります。消費が少なくなる(c)わけではありません。</div></details></div><div class="q"><div class="qmeta">asc-prm-015 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある購買担当者がチャットで research を有効にして質問したが、Claude は調査らしい動きをせず、すぐに回答した。公式ヘルプが示す対処はどれか。</p>
+<p class="ans"><b>正解:</b> d. 「Claude, please use the research tool to…」のように、research を使うよう依頼文で明示する</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。ヘルプセンターの「Use research on Claude」のよくある質問は、Research を有効にしたのに Claude が調査しているように見えないときは、「Claude, please use the research tool to…」のように、Research を使うよう Claude を促すことを勧めています。なお、Research が動くには web search をオンにしておく必要があります。<br><br>見分け方: Research は Claude Opus 5.5 で動き、必要に応じて Claude Opus 4.8 に切り替わり、チャットで選んだモデルにかかわらずこれらを使うので、モデルを替える(a)のは対処になりません。質問を 1 語に絞る(b)は、記事が示す対処ではありません。Research は「+」ボタンから有効にし、無効にするときは青い表示をもう一度クリックすると説明されており、メッセージごとに有効にし直す(c)という説明はありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11088861-use-research-on-claude" target="_blank" rel="noopener">Use research on Claude</a> ・ <a href="https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research" target="_blank" rel="noopener">When should I use web search, extended thinking, and research?</a> ・ <a href="https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude" target="_blank" rel="noopener">Claude Cowork and chat are one Claude</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-fixed" id="t-web-search-thinking-research" data-weak="1">
+<header><h3>Web search・extended thinking・Research の使い分け</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 9 問(回答済み 9) ・ 不正解 1 回 ・ 思い込み 1 回 ・ 他の分野でも出題: 出力の評価と検証、製品とモデルの選択</div>
+<ul class="points"><li>Web search: 1〜2 回のツール呼び出しで答えられる単純な事実の質問(天気、特定企業の情報、最新ニュースの見出し、最新の詳細)</li><li>Web search は、何を検索するかを大まかに指示しつつ、検索の実行と結果の分析は Claude に任せたいときにも向く</li><li>extended thinking: Web の最新情報を必要としない複雑な推論(数学の問題、コードのデバッグ、アルゴリズムの最適化、哲学的な概念の分析など)。結論の前に複数の角度から検討する</li><li>Web 検索や連携を使わず、Claude によく考えさせたいだけなら extended thinking 単体が最適</li><li>Research: 1〜3 分かけて 5 回以上のツール呼び出しを要する包括的な情報収集。Web と連携先の複数の情報源を統合して詳しいレポートを作る</li><li>Research の用途の例: 競合の比較、古い社内文書を Web の情報で更新する、カレンダーとメールから優先順位を付ける</li><li>併用すると、進め方を計画してから包括的な情報収集を実行できる。Research は引用付きで、より長い最終レポートを出す</li><li>Team と Enterprise では、Owner または Primary Owner が Organization settings &gt; Capabilities で Web search を有効にしてから、各メンバーがチャットでオンにできる</li><li>新しい Claude の体験には Web search のトグルがなく、役立つときに Claude が Web を検索する</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターは、情報を探して問題を解くための 3 つの機能の使い分けを説明しています。Web search は、天気の確認、特定企業の情報、最新ニュースの見出し、「昨夜の Lakers の試合は誰が勝ったか」のような、1〜2 回のツール呼び出しで答えられる単純な事実の質問に最適です。何を検索するかを大まかに指示しつつ、検索の実行と結果の分析は Claude に任せたいときにも役立ちます。extended thinking は、数学の問題、コードのデバッグ、哲学的な概念の分析など、Web の最新情報を必要としない複雑な推論に向き、結論の前に複数の角度から検討できます。Web 検索や連携を使わず、Claude によく考えさせたいだけなら extended thinking 単体が最適です。Research は、1〜3 分かけて 5 回以上のツール呼び出しを要する包括的な情報収集に最適で、Web と連携先の複数の情報源を統合して詳しいレポートを作ります。extended thinking と Research を併用すると、進め方を計画してから包括的な情報収集を実行でき、Research は適切な引用とともに、より長い最終レポートを出します。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prod-003 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">データ分析担当のあなたは、手元に貼り付けたアルゴリズムの計算量を改善する方法を、複数の観点から慎重に検討させたい。ウェブの最新情報や外部サービスとの連携は不要である。Claude のどの機能を活用するのが最も適しているか。</p>
+<p class="ans"><b>正解:</b> c. 拡張思考(thinking)や高めの effort で、じっくり考えさせる</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。ヘルプセンターは、拡張思考を、Web の最新情報を必要としない複雑な推論に向くと説明し、「このアルゴリズムの性能を最適化して」を例に挙げています。結論の前に複数の角度から検討させられ、Web 検索や連携を使わずに深く考えさせたいだけなら、拡張思考を単独で使うのが最適とされています。モデルの設定の記事も、複雑な作業では effort を上げる、thinking をオンにする、またはその両方を勧めています。<br><br>見分け方: 外部の情報が要らない、という条件が手がかりです。Research(a)は Web と連携先を横断する情報収集で、Web 検索のオンが前提です。Web 検索(b)は最新の事実確認向けです。コネクタ(d)は外部のデータに接続する仕組みで、推論を深める手段ではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11095361-when-should-i-use-web-search-extended-thinking-and-research" target="_blank" rel="noopener">When should I use web search, extended thinking, and research?</a> ・ <a href="https://support.claude.com/en/articles/10684626-enable-and-use-web-search" target="_blank" rel="noopener">Enable and use web search</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-fixed" id="t-be-clear-and-direct" data-weak="1">
+<header><h3>明確で直接的な指示と、理由を添えた文脈</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 7 問(回答済み 7) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>作業に必要な以上のことを望むなら、あいまいなプロンプトから推測させず、明示的に頼む</li><li>Claude を、優秀だが職場の規範やワークフローの文脈を持たない新しい社員として扱う</li><li>Key test: 文脈の少ない同僚にプロンプトを見せて従ってもらう。同僚が混乱するなら Claude も混乱する</li><li>出力の形式と制約を具体的に書く</li><li>順序や網羅性が重要な手順は、番号付きリストや箇条書きで順に示す</li><li>理由を添える: 「NEVER use ellipses」より、音声読み上げエンジンが発音できないので省略記号を使わない、と書くほうが効果的</li><li>Claude は説明から一般化できる</li><li>システムプロンプトで役割を設定すると、振る舞いと口調が用途に合わせて絞られる。1 文でも効果がある</li></ul>
+<details class="sum"><summary>概要</summary><p>Prompting best practices は、Claude が明確で明示的な指示によく応え、求める出力を具体的に書くと結果が良くなると述べています。作業に厳密に必要な以上のことをしてほしい場合は、あいまいなプロンプトから推測させるのではなく、明示的に頼みます。例として、「Create an analytics dashboard」よりも、関連する機能や操作をできるだけ含め、基本を超えた充実した実装にするよう求めるほうが効果的とされています。Claude は、優秀だが職場の規範やワークフローについての文脈を持たない新しい社員のように考えます。重要なテスト(Key test)は、課題について文脈がほとんどない同僚にプロンプトを見せ、その指示に従ってもらうことで、同僚が混乱するなら Claude も混乱します。出力の形式と制約は具体的に書き、手順の順序や網羅性が重要なときは番号付きリストや箇条書きで順に指示します。また「Add context to improve performance」は、指示の背景や動機(なぜその振る舞いが重要か)を説明すると、Claude が目的をよく理解し、より的確な応答を返せるとしています。Claude は説明から一般化できます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prm-017 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある総務担当者が、社内イベントの案内文を Claude に頼むプロンプトを書いた。送る前に、このプロンプトで意図が伝わるかを確かめたい。プロンプトのガイドが「重要なテスト」として挙げている確かめ方はどれか。</p>
+<p class="ans"><b>正解:</b> c. 課題の文脈をほとんど知らない同僚にプロンプトを見せ、その指示で作業できるかを試してもらう</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。ガイドの「Be clear and direct」は、Claude を、優秀だが職場の規範やワークフローの文脈を持たない新しい社員として考えるよう述べ、重要なテスト(Key test)として、課題について文脈がほとんどない同僚にプロンプトを見せ、その指示に従ってもらうことを挙げています。同僚が混乱するなら、Claude も混乱します。<br><br>見分け方: 同じ文面が 3 回返るか(a)は回答のばらつきを見る方法で、ガイドの Key test ではありません。文字数が短いか(b)は明確さの基準として挙げられておらず、ガイドはむしろ出力の形式と制約を具体的に書くよう勧めています。英語に翻訳する(d)は、ガイドが示す確かめ方ではありません。</div></details></div></details>
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-prompt-principles" data-weak="1">
+<header><h3>プロンプト作成の基本原則(ヘルプセンター)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 5 問(回答済み 5) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>依頼は簡潔かつ明確に説明し、文脈はできるだけ多く含める</li><li>依頼内容について背景知識のない人に指示するつもりで書く</li><li>複雑な依頼はサブステップに分ける</li><li>期待と違う回答には、フォローアップの指示や明確化を返すか、書き直しを求める(フィードバック)</li><li>Claude は新しく雇った委託先のように、あなた、作業、組織についての文脈を持たない。非常に具体的に指示する</li><li>コンテキストウィンドウはプロンプトに適用され、生成する出力には適用されない</li><li>回答が短すぎる・途中までのときは、前回のプロンプトと回答を次のプロンプトに含めて、続きから書かせる</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターは、Claude は明確で具体的な指示を与えたときに最もよく働くとし、プロンプトを書くときの原則を挙げています。依頼を簡潔かつ明確に説明する、プロンプトにできるだけ多くの文脈を含める、依頼内容について背景知識のない人に指示するつもりで書く、複雑な依頼をサブステップに分ける、Claude にフィードバックを返す(フォローアップの指示や明確化を伝える、回答の書き直しを求める)、の 5 つです。入門記事「Introduction to prompt design」は、Claude を新しく雇った委託先(contractor)にたとえます。Claude はあなた、あなたの作業、あなたの組織についての文脈を持たないため、何をしてほしいかを非常に具体的に指示します。また、回答が短すぎる、または一部しか完結していない場合について、ヘルプセンターは、Claude のコンテキストウィンドウは与えたプロンプトに適用され、生成する出力には適用されないと説明したうえで、プロンプトを練り直す(retool)ことを勧めています。具体的には、前回のプロンプトと回答を次のプロンプトに含めて、続きから書かせます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prm-010 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある法務担当者が、長い契約書の要約を依頼したところ、回答が途中で終わっていた。公式ヘルプによると、Claude のコンテキストウィンドウが適用されるのはプロンプトであって、生成する出力ではない。回答が短すぎる、または一部しか完結していないときの対処として、公式ヘルプが勧めるものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 前回のプロンプトと回答をあらためて示し、続きから書くよう次のプロンプトに書く</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。ヘルプセンターの記事「Claude’s response to my prompt is too brief.」は、Claude のコンテキストウィンドウは与えたプロンプトに適用され、生成する出力には適用されないと説明しています。そのうえで、回答が短すぎる、または一部しか完結していないときはプロンプトを練り直す(retool)よう勧め、次のプロンプトに前回のプロンプトと回答を含めて、続きから書かせる方法を挙げています。<br><br>見分け方: 出力もコンテキストウィンドウを消費するので新しいチャットでやり直す(a)は、記事の説明と前提が逆です。プロンプトを変えずに再送する(b)は、プロンプトを練り直すという勧めに沿っていません。文書を半分に切る(d)は、記事が挙げる方法ではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer" target="_blank" rel="noopener">My prompt isn’t giving me a helpful answer.</a> ・ <a href="https://support.claude.com/en/articles/7996853-introduction-to-prompt-design" target="_blank" rel="noopener">Introduction to prompt design</a> ・ <a href="https://support.claude.com/en/articles/8114518-claude-s-response-to-my-prompt-is-too-brief" target="_blank" rel="noopener">Claude’s response to my prompt is too brief.</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-few-shot-examples" data-weak="1">
+<header><h3>例(few-shot)の使い方</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>例は出力の形式、口調、構成を導く最も確実な方法の 1 つ。正確さと一貫性を高める</li><li>Relevant: 実際の用途を忠実に反映する</li><li>Diverse: 境界的なケースを含め、意図しないパターンを拾わない程度に変化をもたせる</li><li>Structured: &lt;example&gt; タグで囲み、複数なら &lt;examples&gt; タグに入れて、指示と区別させる</li><li>3〜5 個の例が推奨</li><li>Claude に例の関連性や多様性を評価させたり、追加の例を作らせたりできる</li></ul>
+<details class="sum"><summary>概要</summary><p>例は、Claude の出力の形式、口調、構成を導く最も確実な方法の 1 つです。よく作られた少数の例(few-shot または multishot プロンプティング)は、正確さと一貫性を高めます。Prompting best practices は、例を入れるときの条件を 3 つ挙げています。関連性(Relevant: 実際の用途を忠実に反映する)、多様性(Diverse: 境界的なケースを含め、Claude が意図しないパターンを拾わない程度に変化をもたせる)、構造化(Structured: 例を &lt;example&gt; タグで、複数の例は &lt;examples&gt; タグで囲み、Claude が指示と区別できるようにする)です。最良の結果を得るには 3〜5 個の例を入れることが勧められています。また、Claude に例の関連性や多様性を評価させたり、最初の例をもとに追加の例を作らせたりすることもできます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prm-006 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">ある広報担当者が、顧客向けお詫びメールの文体をそろえるため、プロンプトに過去のメールを例として添える。例の選び方として公式ドキュメントが示すものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> b. 実際の用途を忠実に反映した、関連性の高い例にする / c. 想定外の偏りを Claude が拾わないよう、例どうしに十分な違いと変化をもたせ、境界的なケースも含める</p>
+<details class="exp"><summary>解説</summary><div>正解は b と c です。ガイドは、例を入れるときの条件として、関連性(Relevant: 実際の用途を忠実に反映する)、多様性(Diverse: 境界的なケースを含め、Claude が意図しないパターンを拾わない程度に変化をもたせる)、構造化(Structured: &lt;example&gt; タグで囲み、複数なら &lt;examples&gt; タグに入れて、指示と区別できるようにする)の 3 つを挙げています。b は関連性に、c は多様性に当たります。例は、出力の形式、口調、構成を導く最も確実な方法の 1 つです。<br><br>見分け方: ほぼ同じメールだけを並べる(a)と、意図しないパターンまで拾われやすく、多様性の条件に反します。例を指示と混ぜる(d)は、タグで囲んで区別するという構造化の条件に反します。</div></details></div></details>
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-file-uploads" data-weak="1">
+<header><h3>ファイルのアップロード(対応形式・上限・PDF の処理)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 2 回</div>
+<ul class="points"><li>チャット: 1 ファイル 500MB、1 チャット 20 ファイル、画像 8000×8000 ピクセル、PDF 1000 ページまで</li><li>プロジェクトのファイル: 1 ファイル 30MB、数は無制限(合計はコンテキストウィンドウ内)、テキストの抽出のみ(マルチモーダルの PDF を除く)</li><li>PDF は 100 ページ以下なら視覚的な要素も解析、101〜1000 ページはテキストのみ</li><li>PDF 以外の文書はテキストだけを抽出し、埋め込まれた画像は読めない</li><li>画像は 1000×1000 ピクセル以上を使い、小さい画像や低解像度の画像は避ける</li><li>PDF のページを指すときは、文書に印刷された番号ではなく PDF ビューアに表示される番号を使う</li><li>大きなファイルは、上限に収まるよう小さな部分に分ける</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude にアップロードできる文書は PDF、DOCX、CSV、TXT、HTML、ODT、RTF、EPUB、JSON、XLSX で、XLSX はアカウントでコード実行とファイル作成を有効にする必要があります。画像は JPEG、PNG、GIF、WebP に対応します。ファイルは個々のチャットか、会話をまたいで参照できるプロジェクトの Files セクションにアップロードできます。チャットへのアップロードは 1 ファイル 500MB、1 つのチャットで 20 ファイル、画像は 8000×8000 ピクセル、PDF は 1000 ページまでです。プロジェクトのファイルは 1 ファイル 30MB で、数は無制限ですが内容の合計が Claude のコンテキストウィンドウに収まる必要があり、処理はテキストの抽出のみです(マルチモーダルの PDF を除く)。PDF は 100 ページ以下なら本文に加えて画像、グラフ、図などの視覚的な要素も解析し、101〜1000 ページはテキストだけを処理します。1000 ページを超える PDF はアップロードできず、「Uploaded file is too large」というエラーになります。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-prm-025 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回</div>
+<p class="stem">ある人事担当者が、組織図の画像を埋め込んだ Word(DOCX)の資料をチャットに添付し、組織図から部署の階層を読み取るよう頼んだ。Claude は組織図の内容に触れずに回答した。ヘルプセンターの説明に照らした理解として正しいものはどれか。</p>
+<p class="ans"><b>正解:</b> b. PDF 以外の文書からはテキストだけが抽出され、埋め込まれた画像は読まれない</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。ヘルプセンターは、PDF 以外の文書について、Claude はテキストだけを抽出し、埋め込まれた画像は読むことも解釈することもできないと説明しています。DOCX に埋め込んだ組織図に触れずに回答したのは、このためです。組織図を読ませたいなら、対応する画像形式(JPEG、PNG、GIF、WebP)のファイルとして渡すなど、画像として扱われる形にします。<br><br>見分け方: DOCX は対応する文書形式に含まれ(a)、テキストは読まれます。1 つのチャットに添付できるのは 20 ファイルまでですが、これは埋め込み画像が読まれないこととは関係ありません(c)。人事情報だから回答から除かれる(d)という説明は、記事にありません。</div></details></div><div class="q"><div class="qmeta">asc-prm-026 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">あるチームが、製品マニュアルの PDF や写真の多い資料を、繰り返し参照するためにプロジェクトのファイルに入れようとしている。プロジェクトのファイルについて、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 1 ファイル 30MB まで、数は無制限だが、内容の合計はコンテキストウィンドウに収まる必要がある。処理はテキストの抽出が基本(マルチモーダルの PDF を除く)</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。ヘルプセンターは、プロジェクトのファイルの上限を、1 ファイル 30MB、数は無制限(ただし内容の合計が Claude のコンテキストウィンドウに収まる必要がある)、内容の種類はテキストの抽出のみ(マルチモーダルの PDF を除く)と説明しています。抽出した内容の長さによっては、追加のトークンの制限がかかることもあります。<br><br>見分け方: 1 ファイル 500MB、20 ファイルまで(a)は、チャットへのアップロードの上限です。画像を含むすべての資料が図表まで解析される(c)は、テキストの抽出のみという説明に反します。サイズの上限がない(d)は、1 ファイル 30MB の上限を見落としています。なお、チャットへのアップロードでは、100 ページ以下の PDF の視覚的な要素も解析されます。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/8241126-upload-files-to-claude" target="_blank" rel="noopener">Upload files to Claude</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-xml-tags" data-weak="0">
+<header><h3>XML タグによるプロンプトの構造化</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>指示、文脈、例、可変の入力が混在するプロンプトで特に有効</li><li>内容の種類ごとに &lt;instructions&gt;、&lt;context&gt;、&lt;input&gt; などのタグで囲むと誤解釈が減る</li><li>一貫した説明的なタグ名を使う</li><li>自然な階層があればタグを入れ子にする(&lt;documents&gt; の中に &lt;document index=&quot;n&quot;&gt;)</li><li>例は &lt;example&gt; / &lt;examples&gt; タグで囲む</li><li>出力形式の指定にも XML の形式指示が使える</li></ul>
+<details class="sum"><summary>概要</summary><p>XML タグは、特に指示、文脈、例、可変の入力が混在するプロンプトで、Claude が曖昧さなく解釈する助けになります。Prompting best practices は、内容の種類ごとに &lt;instructions&gt;、&lt;context&gt;、&lt;input&gt; のような専用のタグで囲むと誤解釈が減ると述べています。推奨事項は、プロンプト全体で一貫した説明的なタグ名を使うこと、内容に自然な階層があるときはタグを入れ子にすること(文書を &lt;documents&gt; の中に入れ、それぞれを &lt;document index=&quot;n&quot;&gt; で囲むなど)です。同じページの別の節でも、例を &lt;example&gt; タグ(複数なら &lt;examples&gt; タグ)で囲んで指示と区別させること、複数の文書を &lt;document&gt; タグで囲み、&lt;source&gt; や &lt;document_content&gt; のサブタグでメタデータと本文を分けることが勧められています。出力形式の制御でも、散文の部分を &lt;smoothly_flowing_prose_paragraphs&gt; タグの中に書かせるような、XML の形式指示が有効な方法の 1 つとして挙げられています。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-use-cases" data-weak="0">
+<header><h3>Claude の主な使い方と画像の扱い</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>使い方の例: 執筆、学習、要約、コーディング、議論やブレインストーミングの相手、翻訳、画像の分析</li><li>ブレインストーミング: アイデアの壁打ち、異なる視点の提示、推薦</li><li>要約: 長い記事、ニュース、文書、会話、書籍などを簡潔にまとめる</li><li>画像の分析: グラフのデータの分析や、写っているものの説明など</li><li>写真やイラストは、画像生成ツールのようには生成しない</li><li>HTML と SVG による図、グラフ、インタラクティブな図解は会話の中で作れる(web 版とデスクトップ版でベータ)</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターの「What are some things I can use Claude for?」は、Claude の使い方として、さまざまな形式と文体での執筆(テキストメッセージやメールから脚本や小説まで)、新しいことの学習、長い記事、文書、会話、書籍などの要約、コーディング(ペアプログラマーとして。最も得意なのは Python で、主要なプログラミング言語すべてを扱える)、議論やブレインストーミングの相手、翻訳、画像の分析を挙げています。ブレインストーミングでは、アイデアを投げかける相手になり、異なる視点を出し、推薦を行えます。翻訳は、学習データのため英語が最も得意で、十数の言語を知っており、英語以外ではポルトガル語、フランス語、ドイツ語が特に得意とされています。画像については、Claude は画像生成ツールのように写真やイラストを生成しません。その代わり、HTML と SVG を使った図、グラフ、インタラクティブな図解を会話の中で作れ、追加の質問に応じて調整もできます。この機能は Claude の web 版とデスクトップ版でベータです。アップロードされた画像を見て分析することもできます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/7996845-what-are-some-things-i-can-use-claude-for" target="_blank" rel="noopener">What are some things I can use Claude for?</a> ・ <a href="https://support.claude.com/en/articles/9002504-can-claude-produce-images" target="_blank" rel="noopener">Can Claude produce images?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-output-format-control" data-weak="0">
+<header><h3>出力形式と応答の簡潔さの制御</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>してはいけないことではなく、何をするかを伝える</li><li>XML の形式指示を使う(&lt;smoothly_flowing_prose_paragraphs&gt; タグの中に書かせるなど)</li><li>プロンプトの書式を望む出力に合わせる。プロンプトの Markdown を減らすと出力の Markdown も減らせる</li><li>細かい書式の好みは、詳しいプロンプトで明示する</li><li>最新のモデルは、ツール呼び出しの後のまとめを省いて次の操作に進むことがある。必要ならまとめを書くよう指示する</li><li>Claude Opus 5 は既定の応答が長く、effort では見える長さが確実には変わらない。簡潔さはプロンプトで求める</li></ul>
+<details class="sum"><summary>概要</summary><p>Prompting best practices は、出力の書式を導く特に効果的な方法として 4 つを挙げています。(1) してはいけないことではなく、何をするかを伝える(「Do not use markdown in your response」ではなく「Your response should be composed of smoothly flowing prose paragraphs.」)。(2) XML の形式指示を使う。(3) プロンプトの書式を望む出力に合わせる。プロンプトの書式が応答の書式に影響しうるため、プロンプトから Markdown を減らすと、出力の Markdown も減らせます。(4) 書式の好みを詳しく指示する。また、最新のモデルは以前より簡潔で自然な伝え方をし、効率のために詳しいまとめを省くことがあります。ツールの呼び出しの後に言葉でのまとめを書かず、次の操作に直接進むこともあるため、作業を見えやすくしたいなら、ツールを使う作業の後に簡単なまとめを書くよう指示します。ただし傾向はモデルによって異なり、Claude Opus 5 は既定の応答が以前のモデルより長く、effort を上下しても見える応答の長さは確実には変わらないため、簡潔さはプロンプトで明示的に求めます。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-long-context-prompting" data-weak="0">
+<header><h3>長い文書を扱うプロンプト(Long context prompting)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>対象は 20k トークン以上の大きな文書やデータの多い入力</li><li>長い文書はクエリ、指示、例より上(プロンプトの上部)に置く。すべてのモデルで性能が上がる</li><li>末尾のクエリは、特に複数文書の複雑な入力で応答の質を最大 30% 高めた(テスト)</li><li>複数の文書は &lt;document&gt; タグで囲み、&lt;document_content&gt; と &lt;source&gt; などのサブタグで分ける</li><li>作業の前に関連部分を引用させると、関連する内容に集中しやすい</li></ul>
+<details class="sum"><summary>概要</summary><p>大きな文書やデータの多い入力(20k トークン以上)を扱うときは、プロンプトの構成に注意します。Prompting best practices は 3 つの方法を挙げています。第一に、長い文書や入力をプロンプトの上部、つまりクエリ、指示、例より上に置きます。これはすべてのモデルで性能を高めるとされ、テストでは、末尾に置いたクエリが、特に複数文書を含む複雑な入力で応答の質を最大 30% 高めました。第二に、複数の文書を使うときは、それぞれを &lt;document&gt; タグで囲み、&lt;document_content&gt; と &lt;source&gt;(ほかのメタデータも)のサブタグで分けます。例では &lt;documents&gt; の中に &lt;document index=&quot;1&quot;&gt; のように文書を並べています。第三に、長い文書の作業では、作業の前に文書の関連部分を引用させます(Ground responses in quotes)。こうすると、Claude が関連する内容に集中し、文書の残りを無視しやすくなります。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-voice-mode" data-weak="0">
+<header><h3>音声モード(Voice mode)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>すべてのプランで使えるベータ機能。Claude Mobile、Claude Desktop、web で使える</li><li>ハンズフリーモードが既定。静かな環境で最もよく動く</li><li>騒がしい場所や、声と背景の音を区別しにくいときはプッシュ・トゥ・トークモードに切り替える</li><li>Claude が割り込むときは、間を空けすぎない、プッシュ・トゥ・トークに切り替える、静かな場所に移る</li><li>既定では音声は保存されず、文字起こしがチャット履歴に保存される</li><li>音声の言語は表示言語とは別に設定する(Settings &gt; Capabilities の Voice &gt; Spoken language)</li><li>Claude Fable は現在音声モードで使えない。Claude Cowork と Claude Code ではディクテーションは使えるが音声モードは使えない</li></ul>
+<details class="sum"><summary>概要</summary><p>音声モードでは、Claude に話しかけて応答を音声で聞く、完全な音声の会話ができます。Free、Pro、Max、Ultra、Team、Enterprise のすべてのプランで、Claude Mobile(iOS と Android)、Claude Desktop、web で使えるベータ機能で、スマートフォンで最もよく動くように作られています。使い方は 2 つあります。既定のハンズフリーモード(Hands-free mode)は、Claude が聞き続け、話の自然な間で応答する方式で、静かな環境で最もよく動きます。騒がしい環境や、Claude が声と背景の音を区別しにくい場合は、プッシュ・トゥ・トークモード(Push-to-talk mode)に切り替えます。話している間ボタンを押し続け、終わったら離す方式で、Claude がいつ聞くかを制御しやすく、人通りの多い通りや混んだ部屋などでも確実に使えます。同じ会話の中で文字と音声を切り替えられ、文脈は引き継がれます。接続した Gmail、Google Calendar、Google Docs、Slack などのツールや web search も音声の会話中に使えます。音声の会話は通常の利用制限に数えられます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/11101966-use-voice-mode" target="_blank" rel="noopener">Use voice mode</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-prompting-research-tasks" data-weak="0">
+<header><h3>調査・情報収集を依頼するプロンプト</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>成功基準を明確にする: 何をもって成功した回答とするかを定義する</li><li>情報源の検証を促す: 複数の情報源で確かめるよう頼む</li><li>複雑な調査では構造的な進め方を使う</li><li>構造的な進め方の例: 競合する仮説を立てる、進捗メモに信頼度を記録する、計画を自己批判する、仮説ツリーや調査メモを更新する</li></ul>
+<details class="sum"><summary>概要</summary><p>Prompting best practices の「Research and information gathering」は、最新のモデルが複数の情報源から情報を見つけて統合できるとし、調査の結果を最適にする方法を 3 つ挙げています。明確な成功基準を示す(調査の質問に対して、何をもって成功した回答とするかを定義する)、情報源の検証を促す(複数の情報源で情報を確かめるよう頼む)、複雑な調査では構造的な進め方を使う、の 3 つです。構造的な進め方のサンプルプロンプトは、情報を構造的に検索し、集めながら競合する複数の仮説を立て、進捗メモに信頼度を記録して較正を高め、進め方と計画を定期的に自己批判し、仮説ツリーや調査メモのファイルを更新して情報を残し透明性をもたせ、複雑な調査を体系的に分解するよう求めています。この進め方は、大量の資料を順序立てて反復的に処理し、見つけたことを批判的に見直す助けになるとされています。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-language-settings" data-weak="0">
+<header><h3>表示言語と会話の言語</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>表示言語は web 版とデスクトップ版で、プロフィールアイコンの「Language」から変える。日本語を含む 11 の言語</li><li>表示言語にかかわらず、どの言語でも会話でき、Claude は使った言語で応答する</li><li>音声モードの言語は表示言語とは別。Settings &gt; Capabilities の Voice &gt; Spoken language で選ぶ</li><li>Voice が見当たらない場合は Settings &gt; General の Voice &gt; Language</li><li>音声の会話中に、言語を切り替えるよう Claude に頼むこともできる</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude の web 版とデスクトップ版は複数の表示言語に対応し、英語、フランス語、ドイツ語、ヒンディー語、インドネシア語、イタリア語、日本語、韓国語、ポルトガル語(ブラジル)、スペイン語(ラテンアメリカ)、スペイン語(スペイン)を選べます。変更は左下のプロフィールアイコンから「Language」の項目で行い、画面は自動で切り替わります。表示言語を変えても、Claude とはどの言語でも会話でき、Claude は使った言語で応答します。音声モードは表示言語とは別の言語設定を持ちます。音声モードで Claude が話し、聞き取る言語を変えるには、Settings &gt; Capabilities で Voice &gt; Spoken language を選びます。Voice が見当たらない場合は Settings &gt; General の Voice &gt; Language で選びます。音声モードのヘルプも、アプリの表示言語を変えても音声の言語は変わらないと説明しており、音声の会話中に Claude に言語を切り替えるよう頼むこともできます。音声モードでの英語以外の言語への対応はベータです。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/10769299-how-to-use-claude-in-your-preferred-language" target="_blank" rel="noopener">How to use Claude in your preferred language</a> ・ <a href="https://support.claude.com/en/articles/11101966-use-voice-mode" target="_blank" rel="noopener">Use voice mode</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-product-and-model-selection">
+<h2>製品とモデルの選択 <small>Product and Model Selection</small></h2>
+<div class="dmeta">配点 12% ・ 模試 7 問 ・ あなたの正答率 88%(42/48) ・ 思い込み 4 回 ・ 迷って正解 3 回</div>
+<article class="topic lv-fixed" id="t-memory" data-weak="1">
+<header><h3>記憶(メモリ)と過去のチャットの検索</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 8 問(回答済み 8) ・ 不正解 4 回 ・ 思い込み 1 回 ・ 他の分野でも出題: 設定とナレッジ管理、トラブルシューティングと最適化、ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>記憶をオフにするときの選択肢は 2 つ。Pause memory は既存の記憶を残したまま、記憶の利用と新しい記憶の作成を止める。Reset memory はプロジェクトの記憶を含むすべての記憶を完全に削除し、元に戻せない</li><li>1 つのチャットだけ記憶を使わないときは、最初のメッセージを送る前に「+」メニューで Memory をオフにする。そのチャットは履歴に残る</li><li>シークレット(incognito)チャットは、記憶にもチャット履歴にも保存されない</li><li>会話を削除しても、そこから作られた記憶のエントリは削除されない。記憶は個別に削除する</li><li>プロジェクトの記憶を完全に分けるには、プロジェクトのページで「Use account memory」をオフにする</li><li>健康や宗教などの機微な話題は既定では保存されない。政府発行の ID 番号や金融口座の番号などは、頼まれても保存されない</li><li>組織で記憶をオフにすると、全員で記憶の利用と保存が止まる(既存の記憶は削除されない)。Owner は個人の記憶を見ることも編集することもできない</li><li>他の AI サービスの記憶を取り込む機能と、Claude の記憶を書き出す方法がある(実験的な機能)</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude は、過去のチャットを検索して参照することと、チャットから記憶を作って新しい会話に引き継ぐことができます。過去のチャットの検索は有料プランで使え、RAG で行われ、会話の中ではツール呼び出しとして表示されます。記憶は Free、Pro、Max、Ultra では既定でオンで、Team と Enterprise では組織で使えるかどうかを Owner が決めます。新しい記憶の仕組みでは、Claude は会話が終わってから要約するのではなく、会話中に個別のトピックとして記憶を保存します。保存された記憶は Settings &gt; Your Claude の「Manage」からトピックごとに確認・編集・削除でき、変更は以降のすべての会話に反映されます。チャットで Claude に、覚えること・変えること・忘れることを伝えて更新することもできます。各プロジェクトは独自の記憶を持ち、プロジェクト内では、そのプロジェクトの記憶とプロジェクト外の自分の記憶が使われ、他のプロジェクトの記憶は使われません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 4 問</summary><div class="q"><div class="qmeta">asc-cfg-013 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">ある担当者は、機密性の高い M&amp;A 案件のプロジェクトで、記憶機能は使いつつ、このプロジェクトでは自分のアカウント全体の記憶を参照させたくない。プロジェクトの記憶を他と完全に分けたい。何をするべきか。</p>
+<p class="ans"><b>正解:</b> c. プロジェクトのページで「Use account memory」をオフにする</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。各プロジェクトは独自の記憶を持ちます。プロジェクト内では、そのプロジェクトの記憶と、プロジェクト外のチャットから作られた自分の記憶が使われ、他のプロジェクトの記憶は使われません。プロジェクトの記憶を他と完全に分けたいときは、プロジェクトのページの Memory で「Use account memory」をオフにします。<br><br>見分け方: 条件は「記憶は使いつつ、このプロジェクトだけ分けたい」です。シークレットチャット(a)はプロジェクトの外で始めるもので、記憶にも履歴にも残らないため、記憶を使うという条件に合いません。チャットを削除しても、そこから作られた記憶のエントリは削除されません(b)。組織全体で記憶をオフにする(d)と、全員の記憶が止まります。</div></details></div><div class="q"><div class="qmeta">asc-cfg-014 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Claude の記憶に、異動前の古い役職が残っていて、回答に反映されてしまう。記憶機能は使い続けたい。適切な対処はどれか。</p>
+<p class="ans"><b>正解:</b> a. Manage から該当トピックを開いて編集または削除する(チャットで Claude に伝えてもよい)</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。記憶は Settings &gt; Your Claude の「Manage」から確認でき、トピックごとに編集または削除できます。1 つのトピックを直すと、その変更は以降のすべての会話に反映されます。チャットで Claude に、覚えてほしいこと・変えてほしいこと・忘れてほしいことを伝えて更新することもできます。<br><br>見分け方: 会話を削除しても、そこから作られた記憶のエントリは削除されません(b)。Pause memory は記憶の利用そのものを止めるため、記憶を使い続けたいという条件に合いません(c)。Owner は個人の記憶を見ることも編集することもできません(d)。</div></details></div><div class="q"><div class="qmeta">asc-prod-010 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回</div>
+<p class="stem">Claude のチャット検索(過去のチャットを検索して参照する機能)について、正しい説明を 2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. プロジェクト内の会話を検索するときは、その特定のプロジェクトの範囲に限られる / d. チャット画面のゴーストアイコンから開く incognito チャットは、過去チャットの検索で参照されない</p>
+<details class="exp"><summary>解説</summary><div>正解は a と d です。過去のチャットの検索は、プロジェクトの外のすべてのチャットと、個々のプロジェクトの会話が対象で、プロジェクトの会話の検索はそのプロジェクトの中に限られます。また、プロジェクトの外で新しいチャットを始めるときに右上のゴーストアイコンから開く incognito チャットは、チャット履歴に保存されない一時的な会話で、過去の会話を検索するときに Claude はここから情報を取りません。<br><br>見分け方: 過去のチャットの検索は有料プラン(Pro、Max、Ultra、Team、Enterprise)の機能で、無料プランでは使えません(b)。incognito チャットはすべてのプランで使えるので、混同しないようにします。Personal Finance で連携したアカウントを使ったチャット(c)は、検索しないように設計されています。</div></details></div><div class="q"><div class="qmeta">asc-trb-022 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回</div>
+<p class="stem">長く使ってきたモデルの提供終了(deprecation)が発表された。ある編集者は、そのモデルの文体や話し方に慣れており、移行後に戸惑うことを心配している。ヘルプセンターが勧める進め方として適切なものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 発表後、できるだけ早く新しいモデルを試し、自分にとって重要なプロンプトや会話で並べて比べる / b. メモリと過去のチャットの検索を有効にしたり、プロジェクトの指示を使ったりして、好みの話し方に合わせてもらう</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。Adapt to new model personas after deprecations は、提供終了が発表されたらできるだけ早く新しいモデルを試し、自分にとって重要な種類のプロンプトや会話で並べて比べ、退役の前に代わりのモデルを見つけるよう勧めています。また、記憶を有効にし、過去のチャットの検索を許可すると、新しいモデルが好みや話し方に適応しやすくなり、独自の指示や文脈を入れられるプロジェクトも個人設定の手段になると説明しています。<br><br>見分け方: 終了まで旧モデルだけを使う(c)のは、早く試すという勧めと逆です。ヘルプセンターは、こうした方法には限界があり、特定のモデルとの体験を完全に保存・再現できるわけではないと述べているので、「完全に再現する」(d)は誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context" target="_blank" rel="noopener">Use Claude&#39;s chat search and memory to build on previous context</a> ・ <a href="https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects" target="_blank" rel="noopener">How can I create and manage projects?</a> ・ <a href="https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude" target="_blank" rel="noopener">Import and export your memory from Claude</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-team-enterprise-plans" data-weak="1">
+<header><h3>Team プランと Enterprise プラン</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 4 問(回答済み 4)</div>
+<ul class="points"><li>Team: 最低 2 人、最大 150 席。150 席を超えるなら Enterprise へアップグレードできる</li><li>Team の料金(米国): Standard は月払い 25 ドル・年払い 20 ドル、Premium は月払い 125 ドル・年払い 100 ドル(1 人あたり月額)</li><li>Team の上限はメンバーごと。移したり共有したりはできない。上限後も続けるには組織で usage credits を有効にする</li><li>usage-based の Enterprise: 席ごとの上限も、含まれるトークンの枠もない。管理者は組織とユーザーの単位で支出上限を設定できる</li><li>Enterprise の購入は self-serve(最低 20 席)と sales-assisted(最低 50 席)の 2 通り</li><li>Standard と Premium のシートを使う旧来の席課金の Enterprise には、席ごとの上限がある</li></ul>
+<details class="sum"><summary>概要</summary><p>Team プランはチーム向けの有料プランで、最低 2 人から最大 150 席までです。シートは Standard と Premium の 2 種類で、セッションあたりの利用量は Standard が Pro の 1.25 倍、Premium が 6.25 倍です。組織はシートの種類を混在でき、利用量の多いパワーユーザーに Premium シートを割り当て、ほかのメンバーは Standard シートのままにできます。利用上限はチーム全体ではなくメンバーごとに適用され、1 人が上限に達してもほかのメンバーは使い続けられます。上限をメンバー間で移したり共有したりはできず、1 シートは名前の付いた 1 人のためのものです。150 席を超える場合は Enterprise プランにアップグレードできます。Enterprise は Team のすべてに、監査ログ、SCIM、独自のデータ保持の設定、Compliance API などが加わります。現行の usage-based の Enterprise では、席の料金はアクセスだけをまかない、Claude、Claude Code、Cowork の利用はすべて標準の API 料金で別途請求されます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prod-016 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">30 人の Team プランの組織で、毎日長時間 Claude と Claude Code を使う開発リーダー 3 人だけが、標準の利用量では足りないと訴えている。残りのメンバーは今の利用量で足りている。最も適切な対応はどれか。</p>
+<p class="ans"><b>正解:</b> a. 3 人に Premium シートを割り当て、残りのメンバーは Standard シートのままにする</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。Team プランの Premium シートは、Standard シートのすべての機能に加えて、Standard シートより大幅に多い利用量を持ち、負荷の高い作業をするパワーユーザーに向きます。セッションあたりの利用量は、Standard シートが Pro の 1.25 倍、Premium シートが 6.25 倍です。組織はシートの種類を混在でき、必要な人に Premium シートを割り当て、ほかのメンバーは Standard シートのままにできます。<br><br>見分け方: シートの種類は混在できるので、全員をそろえる(d)必要はありません。Enterprise へのアップグレード(b)は、150 席を超える場合などに案内されているもので、3 人の不足のために組織全体を移す話ではありません。Team プラン自体に Premium シートという手段があるので、個人の Max プランに分ける(c)必要もありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9266767-what-is-the-team-plan" target="_blank" rel="noopener">What is the Team plan?</a> ・ <a href="https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan" target="_blank" rel="noopener">What is the Enterprise plan?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-model-effort-thinking" data-weak="1">
+<header><h3>モデル・effort・thinking の設定</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 1 回 ・ 思い込み 1 回 ・ 他の分野でも出題: トラブルシューティングと最適化</div>
+<ul class="points"><li>モデル、effort、thinking は会話の途中でも変えられ、次の応答から反映される</li><li>各モデルには推奨の effort があり、メニューに「Default」と表示される</li><li>Low と Medium は定型の作業向けで利用量を長持ちさせる。High は品質と速さのバランスが最も良い</li><li>xhigh は Opus 4.7 以降。複雑なコーディングやエージェントの作業でまず試す</li><li>Max は最も深い推論が必要な、正確さが最も重要な難しい作業向けで、応答に時間がかかる</li><li>thinking が常にオンのモデル(Fable 5.2、Haiku 5.5、Sonnet 5.5、Opus 5.5、Fable 5.1、Opus 5)ではトグルが出ない。思考を減らすには effort を下げる</li><li>日常的な作業は既定の設定で十分。数学の証明、競技レベルのコーディング、詳細な文書分析などの複雑な作業では effort を上げるか thinking をオンにする</li><li>Enterprise では、管理者がロールごとにモデルや effort をオフにしていることがある</li><li>思考が途中で止まるのは、安全の仕組みが危害や悪用のリスクを含む情報を特定した場合。プロンプトを別の角度から言い換えるとよいことがある</li></ul>
+<details class="sum"><summary>概要</summary><p>送信ボタンの横のモデルメニューで、使うモデル、effort、thinking の 3 つを設定します。どれも会話の途中で変えられ、Claude の次の応答から適用されます。effort は、応答にどれだけ思考を使うかを決める設定です。高いほど丁寧になりますが、時間がかかってトークンを多く使うため、利用上限に早く達します。各モデルには推奨の effort があり、メニューで「Default」と表示されます。Low と Medium は定型の作業に向き、利用量を長持ちさせます。High は品質と速さのバランスが最も良く、Extra high(xhigh)は長時間のコーディングやエージェントの作業向け(Opus 4.7 以降)、Max は最も深い推論が必要な作業向けです。thinking は effort とは別の設定で、応答の前に、展開できる欄で推論を行うかどうかを決めます。Fable 5.2、Haiku 5.5、Sonnet 5.5、Opus 5.5、Fable 5.1、Opus 5 では Claude で thinking をオフにできず、トグルも表示されません。これらのモデルで思考を減らしたいときは effort を下げます。簡単な質問や一般的な文章には既定の設定で十分で、複雑な作業では effort を上げるか thinking をオンにするか、その両方を使います。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prod-003 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">データ分析担当のあなたは、手元に貼り付けたアルゴリズムの計算量を改善する方法を、複数の観点から慎重に検討させたい。ウェブの最新情報や外部サービスとの連携は不要である。Claude のどの機能を活用するのが最も適しているか。</p>
+<p class="ans"><b>正解:</b> c. 拡張思考(thinking)や高めの effort で、じっくり考えさせる</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。ヘルプセンターは、拡張思考を、Web の最新情報を必要としない複雑な推論に向くと説明し、「このアルゴリズムの性能を最適化して」を例に挙げています。結論の前に複数の角度から検討させられ、Web 検索や連携を使わずに深く考えさせたいだけなら、拡張思考を単独で使うのが最適とされています。モデルの設定の記事も、複雑な作業では effort を上げる、thinking をオンにする、またはその両方を勧めています。<br><br>見分け方: 外部の情報が要らない、という条件が手がかりです。Research(a)は Web と連携先を横断する情報収集で、Web 検索のオンが前提です。Web 検索(b)は最新の事実確認向けです。コネクタ(d)は外部のデータに接続する仕組みで、推論を深める手段ではありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings" target="_blank" rel="noopener">Change the model, effort, and thinking settings</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-shaky" id="t-context-window" data-weak="1">
+<header><h3>有料プランのコンテキストウィンドウ</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>チャット: Sonnet 5.5、Opus 5.5、Haiku 5.5、Fable 5.2 などは 1M。Opus 4.8、Sonnet 4.6 などは 500K</li><li>チャットの表にないモデルは 200K(約 500 ページ以上の文章)</li><li>Claude Code の Opus 4.6 と Sonnet 4.6 の 1M は、[1m] 付きのモデルを /model で選ぶ。Opus 4.6 は Pro で、Sonnet 4.6 は usage-based Enterprise 以外で usage credits の有効化が必要</li><li>Cowork では Haiku 5.5 は 500K、Opus 4.6 と Sonnet 4.6 は 200K</li><li>コンテキストの一部は Claude の応答のために常に確保されるので、会話の最大長は表の値より少し小さい</li><li>文脈を有効に使う工夫: プロジェクト(RAG)の活用、簡潔なプロジェクト指示、ツールとコネクタの管理</li></ul>
+<details class="sum"><summary>概要</summary><p>有料プラン(Pro、Max、Ultra、Team、Enterprise)のコンテキストウィンドウは、モデルと使う場所(チャット、Claude Code、Claude Cowork)によって異なります。チャットでは、Fable 5.2、Fable 5.1、Opus 5.5、Opus 5、Sonnet 5.5、Sonnet 5、Haiku 5.5 が 1M トークン、Fable 5、Opus 4.8、Opus 4.7、Opus 4.6、Sonnet 4.6 が 500K トークンです。表にないモデルは 200K で、約 500 ページ以上の文章を扱えます。Claude Code では表のモデルがすべて 1M トークンですが、Opus 4.6 と Sonnet 4.6 は /model で [1m] 付きのモデルを選ぶ必要があり、usage credits の有効化が条件になる場合があります。Cowork では Haiku 5.5 が 500K など、チャットと値が違うモデルがあります。コード実行が有効なら、上限に近づくと以前のメッセージが要約され、会話を続けられます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prod-021 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">有料プランのチャットで Claude を使う場合のコンテキストウィンドウについて、ヘルプセンターの表と説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> d. Claude Sonnet 5.5 は 1M トークンで、表にないモデルは 200K トークン(約 500 ページ以上の文章)である</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。有料プランのチャットのコンテキストウィンドウはモデルごとに異なり、表では Claude Sonnet 5.5 が 1M トークンです。表にないモデルは 200K で、約 500 ページ以上の文章を扱えると説明されています。チャットの表では、Fable 5.2、Opus 5.5、Haiku 5.5 なども 1M トークン、Opus 4.8 や Sonnet 4.6 などは 500K トークンです。<br><br>見分け方: モデルによって 1M、500K、200K と分かれるので、一律 200K(a)は誤りです。1M はチャットの表にもあり、Claude Code だけの機能(b)ではありません。usage credits の条件(c)は、Claude Code で Opus 4.6 や Sonnet 4.6 の [1m] 付きのモデルを /model で選ぶ場合の注記で、チャットの表にはありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/8606394-how-large-is-the-context-window-on-paid-claude-plans" target="_blank" rel="noopener">How large is the context window on paid Claude plans?</a> ・ <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" target="_blank" rel="noopener">How do usage and length limits work?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-individual-plans" data-weak="1">
+<header><h3>個人向けプラン(Pro・Max・Ultra)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>Pro: Console を通じた API の利用は含まれない。API は Console を設定して別に支払う</li><li>Pro: 5 時間の上限と週次の上限がある。usage credits を有効にすると、含まれる上限を超えて使い続けられる</li><li>Max: Pro の 5 倍(5 時間ごと・週ごと)。月払いのみ</li><li>Ultra(旧 Max 20x): 週ごとに Pro の 10 倍。確認済みのアカウントには 5 時間の上限がない。月払いのみ</li><li>Ultra の確認は、アカウントや支払いの履歴などから自動で行われる。チェックアウト時の電話番号の確認とは別</li><li>Max と Ultra には、全モデル共通の週次の上限とは別に Fable 用の週次の上限がある</li></ul>
+<details class="sum"><summary>概要</summary><p>Pro は Claude のチャットのための有料プランで、Free よりセッションあたりの利用量が多く、混雑時の優先アクセスや Claude Code を含みます。米国では月額 20 ドルで、年払いにすると割引になります。Pro には Claude Console を通じた API の利用は含まれず、API も使いたい場合は Console を設定して別に支払います。Pro には 5 時間の上限と、全モデル共通の週次の上限があります。Max は月額 100 ドルで、5 時間ごと・週ごとに Pro の 5 倍の利用量があり、5 時間の上限、全モデル共通の週次の上限、Fable 用の別の週次の上限があります。Ultra は旧 Max 20x で月額 200 ドル、週ごとに Pro の 10 倍の利用量があり、確認済み(verified)のアカウントには 5 時間の上限がありません。未確認のアカウントには一時的な上限がかかり、確認が済むと自動で外れます。Max と Ultra は月払いだけで、Claude API の月次クレジットが含まれます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-prod-018 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">個人で Claude を仕事に使うフリーランスのコンサルタントは、Max プランで 5 時間ごとの上限に何度も当たり、作業が中断されることに困っている。週単位でまとまった利用量があれば十分で、5 時間ごとの区切りをなくしたい。ヘルプセンターの説明に照らして最も適切な選択はどれか。</p>
+<p class="ans"><b>正解:</b> b. Ultra プランに変更する。確認済み(verified)のアカウントには 5 時間ごとの上限がない</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。Ultra プラン(旧 Max 20x)は、週ごとに Pro プランの 10 倍の利用量を持ち、確認済み(verified)のアカウントには 5 時間ごとの上限がありません。確認はアカウントや支払いの履歴などから自動で行われ、まだ確認されていないアカウントには一時的な上限がかかりますが、確認が済めば自動で外れます。週次の上限は残るので、週単位の利用量で働きたいという要件に合います。<br><br>見分け方: Team プラン(a)は最低 2 人が必要です。Pro プラン(c)にも 5 時間の上限と週次の上限があります。Max プラン(d)は月払いのみで、5 時間の上限と週次の上限があり、支払い方法で上限の仕組みが変わるという説明はありません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/8325606-what-is-the-pro-plan" target="_blank" rel="noopener">What is the Pro plan?</a> ・ <a href="https://support.claude.com/en/articles/11049741-what-is-the-max-plan" target="_blank" rel="noopener">What is the Max plan?</a> ・ <a href="https://support.claude.com/en/articles/17728952-what-is-the-ultra-plan" target="_blank" rel="noopener">What is the Ultra plan?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-unified-claude" data-weak="0">
+<header><h3>新しい Claude の体験(チャットと Cowork の統合)</h3></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 他の分野でも出題: ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>依頼に含めるとよいもの: 望む成果(「1 ページの要約」など)、形式(Word の文書、スライド、Slack に貼れるメッセージなど)、入力(ファイル、リンク、アプリ)</li><li>権限の設定は 2 つ。Auto(Pro、Max、Ultra、Team で既定として展開中)は各手順で止まらずに進み、ほとんどの操作の前に自動の安全チェックが走る。Manual(Enterprise の既定。Chrome の Cowork サイドパネルを除く)は操作の前に確認を求める</li><li>権限の設定は会話全体に適用され、いつでも変えられる。作業中の Claude を止めたり方向を変えたりもできる</li><li>メッセージの送信や重要なファイルの変更など、結果の大きい作業では近くで確認する</li><li>時間のかかるタスクはクラウドで動き続け、スマートフォンからも始められる</li><li>PC のファイルやアプリを使うタスクには Claude Desktop が開いている必要がある。ローカルファイル、組み込みブラウザ、コンピューター操作に届くのは Claude Desktop が開いている間だけ</li><li>Web search のトグルはなく、Claude が必要に応じて検索する。Research は /deep-research か「+」から「Research」</li><li>Cowork の Global instructions は、Settings &gt; Your Claude の Instructions for Claude に統合された</li><li>現在の制限: incognito チャットではファイルの作成やコードの実行ができない、会話の途中からの分岐ができない、など</li></ul>
+<details class="sum"><summary>概要</summary><p>新しい Claude の体験では、チャットと Claude Cowork の区別がなくなり、1 つの会話にまとめられます。作業の前にどちらを使うかを選ぶ必要はなく、Claude が使うツールを判断します。簡単な質問にはすぐ答え、調査、レポート、スプレッドシート、プレゼンテーションのような複雑な作業も同じ会話で引き受けて、編集できるファイルとして返します。Pro、Max、Ultra に段階的に提供されており、Team と Enterprise では Chat and Cowork unified がオンの組織で使えます。メッセージボックスに「Chat」と「Cowork」の選択肢が表示されなくなっていれば、新しい体験になっています。移行後は元に戻せません。いくつかの機能は場所が変わり、Web search にはトグルがなく Claude が役立つときに検索し、Research は /deep-research と入力するか「+」から「Research」を選びます。Cowork の Global instructions は、Settings &gt; Your Claude の Instructions for Claude に統合されました。ヘルプセンターは、同僚に頼むように説明し、望む成果、形式、Claude が使うべき入力を含めると良い結果になると案内しています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude" target="_blank" rel="noopener">Claude Cowork and chat are one Claude</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-choosing-a-model" data-weak="0">
+<header><h3>モデルの選び方(Choosing the right model)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>選択表: 利用可能な最高水準の能力 → Fable 5.2(数時間のエージェントのセッション、複数段階の深い調査、完成した文書・表計算・デッキまでの分析)</li><li>複雑なエージェント的コーディングと企業の業務 → Opus 5.5(数時間の自律的なコーディング、大規模なリファクタリング、コンピューター操作など)</li><li>日常的なコーディング、エージェント、企業の作業での速度と能力の両立 → Sonnet 5.5</li><li>最も低い遅延と価格 → Haiku 5.5(リアルタイム用途、大量の処理、コスト重視の構成、サブエージェントの作業)</li><li>効率優先は Haiku 5.5 から始め、能力が足りない場合にだけ上げる。能力優先は Opus 5.5 から始め、後で効率化する</li><li>Fable 5.2 は、すべての顧客が使えるモデルの中で最も能力が高い</li><li>既定の effort は、Fable 5.2、Fable 5.1、Opus 5、Sonnet 5.5 が high、Opus 5.5 と Haiku 5.5 が medium</li><li>モデルを替えるか決めるには、用途に合ったベンチマークを作り、実際のプロンプトとデータで比べる</li></ul>
+<details class="sum"><summary>概要</summary><p>公式ドキュメントは、能力、速度、コストに加えて effort も考えてモデルを選ぶよう説明しています。effort は 1 つのモデルの中で知能と遅延やコストを交換する手段で、モデルを替えるより効果的なことが多いとされています。始め方は 2 通りあります。効率優先では Claude Haiku 5.5 で実装し、十分に試して、特定の能力が足りない場合にだけ上位のモデルに上げます。試作、遅延の要件が厳しい用途、コスト重視の実装、大量で単純な作業に向きます。能力優先では Claude Opus 5.5 で実装してプロンプトを最適化し、後から effort を下げたりモデルを下げたりして効率を上げます。xhigh や max でも高度な推論や長時間のエージェント作業に足りなければ Claude Fable 5.2 に移ります。モデルの選択表では、多くの作業は Opus 5.5 から始めるとしたうえで、必要なものごとに出発点を示しています。</p></details>
+
+<div class="src"><a href="https://platform.claude.com/docs/en/about-claude/models/choosing-a-model" target="_blank" rel="noopener">Choosing the right model</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-fable-on-plans" data-weak="0">
+<header><h3>Fable モデルとプランごとの扱い</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>Fable 5.2、5.1、5 はすべての有料プランで利用できる。Free では使えない</li><li>Max、Ultra、Premium シート: 週次の上限の 50% までを追加料金なしで Fable に使える</li><li>Fable の上限に達したら: usage credits で Fable を続ける、または別のモデルに切り替える</li><li>50% が上乗せされるのではなく、ほかのモデルと同じ週次の上限から引かれる</li><li>Pro と Standard シート: Fable は最初から usage credits で使う</li><li>Fable 5 を Pro などの上限に含めていたプロモーションは 2026 年 7 月 19 日に終了。Fable 5.2 と 5.1 は対象外だった</li><li>Fable 5.2 の発売後の期間限定で、対象の有料プランに追加の Fable の利用量がある</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Fable 5.2、Fable 5.1、Fable 5 は、すべての有料プラン(Pro、Max、Ultra、Team、Enterprise)で使えますが、扱いはプランで異なります。Max、Ultra と、Team や旧来の席課金の Enterprise の Premium シートでは、Fable はプランの標準の一部で、週次の上限の 50% までを追加料金なしで Fable に使えます。Fable はほかのモデルより早く上限を消費します。Fable の上限に達したら、usage credits で Fable を使い続けるか、別のモデルに切り替えてプランの上限の範囲で作業を続けます。50% が上乗せされるわけではなく、ほかのモデルの利用も同じ上限から引かれます。Pro、Team の Standard シート、席課金の Enterprise の Standard シートでは、Fable はプランの上限に含まれず、最初から従量課金の usage credits で使います。usage-based の Enterprise と API では、標準の API 料金で請求されます。Fable 5 を上限に含めていたプロモーションは 2026 年 7 月 19 日に終わりました。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/15424964-claude-fable-models-on-your-plan" target="_blank" rel="noopener">Claude Fable models on your plan</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-haiku-4-5-removal" data-weak="0">
+<header><h3>Claude Haiku 4.5 のモデル選択画面からの削除</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>対象: Free、Pro、Max のチャット、Cowork、Claude Design のモデル選択画面</li><li>影響なし: Claude Code、Team と Enterprise プラン、API</li><li>「More models」からも選べない</li><li>過去の Haiku 4.5 のチャットは残り、続けると Haiku 5.5 が応答する</li><li>チャットを手元に残したいときは、いつでもデータをエクスポートできる</li></ul>
+<details class="sum"><summary>概要</summary><p>2026 年 10 月 29 日に、Free、Pro、Max の各プランのチャット、Claude Cowork、Claude Design のモデル選択画面(Claude Desktop と Claude Mobile を含む)から Claude Haiku 4.5 が外れ、Claude Haiku 5.5 に置き換わりました。この変更は 10 月 15 日に告知されました。10 月 29 日以降は「More models」からも Haiku 4.5 を選べず、Haiku 4.5 を選んでいた人は Haiku 5.5 に切り替えられました。Claude Code、Team と Enterprise の各プラン、Claude Platform(API)の Haiku 4.5 は、この変更の影響を受けていません。Haiku 4.5 で始めたチャットは削除されずにアカウントに残っており、10 月 29 日以降に続けると Haiku 5.5 が応答します。モデルはチャットの途中でもいつでも切り替えられ、その変更は次の応答から反映されます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/17444146-claude-haiku-4-5-was-removed-from-the-model-selector" target="_blank" rel="noopener">Claude Haiku 4.5 was removed from the model selector</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-configuration-and-knowledge-management">
+<h2>設定とナレッジ管理 <small>Configuration and Knowledge Management</small></h2>
+<div class="dmeta">配点 12% ・ 模試 7 問 ・ あなたの正答率 83%(43/52) ・ 思い込み 6 回 ・ 迷って正解 5 回</div>
+<article class="topic lv-shaky" id="t-project-sharing" data-weak="1">
+<header><h3>プロジェクトの共有と組織の制御</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 1 回 ・ 思い込み 1 回 ・ 他の分野でも出題: ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>Share projects をオフ: 新しいユーザーやグループに共有できなくなる。既存の共有とアクセスは残り、既存のアクセスの変更や削除はできる。Public projects も同時にオフになり、既存の公開プロジェクトは非公開になる</li><li>Public projects だけをオフ: 既存の公開プロジェクトはすべて非公開になり、新しい公開プロジェクトも作れない。特定のユーザーやグループへの共有は続けられる</li><li>共有を再びオンにしても、非公開になったプロジェクトは非公開のまま</li><li>Enterprise ではロールごとに共有の可否を設定でき、グループへの共有(ベータ)もできる</li><li>公開プロジェクトでも、各自のチャットは手動で共有しない限り他のメンバーからは見えない</li><li>アーカイブしても共有の設定は変わらない。アクセスを外すには共有設定でメンバーを削除する</li></ul>
+<details class="sum"><summary>概要</summary><p>Team と Enterprise では、プロジェクトを組織内で共有できます。公開範囲は 2 種類で、公開(Everyone at [組織名])は組織の全員が閲覧・利用でき、非公開(Only people invited)は招待したメンバーだけが使えます。作成後にどちらにも切り替えられます。非公開プロジェクトに招待するときの権限は 2 つで、「Can view」はプロジェクトの内容、ナレッジ、指示を見てプロジェクト内でチャットできますが、編集はできません。「Can edit」は指示やナレッジを変更し、メンバー設定も更新できます。共有されるのはプロジェクトとナレッジで、自分のチャットは自分で共有しない限り非公開のままです。管理側では、Owner と Primary Owner が Organization settings &gt; Data and privacy の Sharing にある 2 つの設定を使います。「Share projects」は組織内での共有そのものを、そのサブ設定である「Public projects」は組織全員への公開を制御します。どちらも既定はオンです。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 3 問</summary><div class="q"><div class="qmeta">asc-cfg-024 ・ 最新の回答は迷って正解 ・ 回答 2 回、不正解 0 回</div>
+<p class="stem">Enterprise プランの Owner が、プロジェクトを全社に公開する機能だけを止め、特定のメンバーやグループへの共有は続けさせたい。適切な設定とその結果として正しいものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 「Public projects」だけをオフにする。既存の公開プロジェクトは非公開になり、特定のメンバーやグループへの共有は続けられる</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Public projects は Share projects のサブ設定です。Public projects だけをオフにすると、既存の公開プロジェクトはすべて非公開になり、新しい公開プロジェクトは作れず、組織の全員への共有もできなくなります。一方で、特定のユーザーやグループへの共有は続けられ、すでに共有されたプロジェクトの設定もそのまま残ります。<br><br>見分け方: 「全社への公開だけを止める」なら Public projects、「共有そのものを止める」なら Share projects です。Share projects をオフにすると、特定のメンバーへの新しい共有もできなくなります(a)。各自に任せる(b)と、新しい公開プロジェクトの作成は止まりません。既存の公開プロジェクトは公開のまま残る(d)のではなく、非公開になります。</div></details></div><div class="q"><div class="qmeta">asc-wf-010 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">Team プランの営業企画チームが、提案書の方針・過去事例・用語集を入れた Project を作成した。新人には、Project の内容を踏まえて Claude とチャットさせたいが、ナレッジや指示は書き換えさせたくない。共有時の権限として適切なものはどれか。</p>
+<p class="ans"><b>正解:</b> c. 新人には Can view の権限を付与する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Team と Enterprise では、非公開のプロジェクトにメンバーを招待するときに権限を選びます。「Can view」のメンバーは、プロジェクトの内容、ナレッジ、指示を見て、プロジェクトの中でチャットできますが、編集はできません。「Can edit」のメンバーは、プロジェクトの指示やナレッジを変更し、メンバーの設定も更新できます。共有されるのはプロジェクトとナレッジで、自分のチャットは自分で共有しない限り非公開のままです。<br><br>見分け方: 「使わせたいが書き換えさせたくない」は Can view に当たります。Can edit(a)は指示やナレッジを変更できてしまいます。PDF を配る(b)や毎回貼り付けさせる(d)は、プロジェクトの中でチャットするという要件を満たさず、内容が更新されるたびに手間も残ります。</div></details></div><div class="q"><div class="qmeta">asc-cfg-023 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">Team プランの Owner が、情報管理の方針の見直しにあわせて、Organization settings &gt; Data and privacy の「Share projects」をオフにした。この後の状態として正しいものはどれか。</p>
+<p class="ans"><b>正解:</b> b. すでに共有されたプロジェクトは共有されたままだが、公開(public)のプロジェクトは非公開になり、新しく人を追加できなくなる</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。Share projects をオフにすると、新しいユーザーやグループにはプロジェクトを共有できなくなります。すでに共有されたプロジェクトは共有されたままで、アクセスを持つ人はそのまま使えます。同時にサブ設定の Public projects もオフになり、既存の公開プロジェクトは非公開になるため、公開だったことでアクセスできていた人はアクセスを失います。<br><br>見分け方: 「既存の共有は残る」「公開は非公開になる」「新しい追加はできない」の 3 点です。すべての共有が解除されるわけではありません(a)。Share メニューは開けて「Project sharing is turned off by your administrator」と表示され、既存のアクセスの変更や削除はできます(c)。公開プロジェクトが残る(d)のは誤りです。なお、共有を再びオンにしても、非公開になったプロジェクトは非公開のままです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing" target="_blank" rel="noopener">Manage project visibility and sharing</a> ・ <a href="https://support.claude.com/en/articles/9927533-control-project-sharing-for-your-organization" target="_blank" rel="noopener">Control project sharing for your organization</a> ・ <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">What are projects?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-projects" data-weak="1">
+<header><h3>プロジェクト</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 11 問(回答済み 11) ・ 不正解 4 回 ・ 思い込み 2 回 ・ 他の分野でも出題: 製品とモデルの選択、プロンプトとタスクの実行、トラブルシューティングと最適化、ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>ナレッジベースに追加した資料は、そのプロジェクトのすべてのチャットで使われる</li><li>プロジェクト指示は、そのプロジェクト内のチャットにだけ適用される</li><li>プロジェクトの名前と説明は Claude からは参照できない</li><li>チャット間の文脈は、ナレッジベースに追加しない限り共有されない</li><li>各プロジェクトは独自の記憶(メモリ)を持つ。他と完全に分けるには、プロジェクトのページで「Use account memory」をオフにする</li><li>有料プランでは、ナレッジがコンテキストウィンドウの上限に近づくと RAG が自動で有効になる</li><li>アーカイブしても共有の設定やメンバーは変わらない。アーカイブ中のプロジェクトは削除できず、先にアーカイブを解除する</li></ul>
+<details class="sum"><summary>概要</summary><p>プロジェクトは、独自のチャット履歴とナレッジベースを持つ独立した作業スペースです。無料プランを含むすべての利用者が使え、無料プランでは最大 5 個まで作れます。ナレッジベースに文書、テキスト、コードなどを追加すると、そのプロジェクト内のすべてのチャットで背景情報として使われます。プロジェクト指示(project instructions)には、よりフォーマルな口調にする、特定の役割や業界の視点で答える、といった Claude の振る舞いを書きます。プロジェクト指示は、そのプロジェクト内のすべてのチャットに適用されます。一方、プロジェクトの名前と説明は Claude からは参照できません。また、同じプロジェクト内でも、チャット間で文脈は共有されません。共有したい情報はナレッジベースに追加します。なお、ヘルプセンターには Claude Code から段階的に提供が始まった新しい版のプロジェクト(ベータ)の説明もありますが、この概要は現行版のプロジェクトについてのものです。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 3 問</summary><div class="q"><div class="qmeta">asc-cfg-005 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 2 回)</div>
+<p class="stem">Team プランの営業部長が、Google ドライブ上の価格表(Google ドキュメント)をプロジェクトのナレッジとして追加したい。このプロジェクトは部の全員で共有している。ヘルプの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. ドライブからの追加は非公開プロジェクトのみで、共有プロジェクトでは選べない。追加した文書は最新版と同期する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Google Drive のコネクタでプロジェクトのファイルに追加できるのは非公開のプロジェクトだけで、共有プロジェクトではこの選択肢が無効になります。また、チャットやプロジェクトに追加した Google ドキュメントは Google Drive と同期し、常に最新版が使われます。<br><br>見分け方: 「共有プロジェクトでは Drive から追加できない」と「追加したドキュメントは同期する」の 2 点を押さえます。コピーとして取り込まれるので追加し直す(a)は、同期の説明と逆です。全員が Google ドライブに接続すれば共有プロジェクトでも追加できる(b)という説明はありません。ドキュメントは URL の貼り付けか最近のドキュメントの選択でプロジェクトにも追加できるので、d も誤りです。</div></details></div><div class="q"><div class="qmeta">asc-cfg-013 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">ある担当者は、機密性の高い M&amp;A 案件のプロジェクトで、記憶機能は使いつつ、このプロジェクトでは自分のアカウント全体の記憶を参照させたくない。プロジェクトの記憶を他と完全に分けたい。何をするべきか。</p>
+<p class="ans"><b>正解:</b> c. プロジェクトのページで「Use account memory」をオフにする</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。各プロジェクトは独自の記憶を持ちます。プロジェクト内では、そのプロジェクトの記憶と、プロジェクト外のチャットから作られた自分の記憶が使われ、他のプロジェクトの記憶は使われません。プロジェクトの記憶を他と完全に分けたいときは、プロジェクトのページの Memory で「Use account memory」をオフにします。<br><br>見分け方: 条件は「記憶は使いつつ、このプロジェクトだけ分けたい」です。シークレットチャット(a)はプロジェクトの外で始めるもので、記憶にも履歴にも残らないため、記憶を使うという条件に合いません。チャットを削除しても、そこから作られた記憶のエントリは削除されません(b)。組織全体で記憶をオフにする(d)と、全員の記憶が止まります。</div></details></div><div class="q"><div class="qmeta">asc-prm-026 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">あるチームが、製品マニュアルの PDF や写真の多い資料を、繰り返し参照するためにプロジェクトのファイルに入れようとしている。プロジェクトのファイルについて、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 1 ファイル 30MB まで、数は無制限だが、内容の合計はコンテキストウィンドウに収まる必要がある。処理はテキストの抽出が基本(マルチモーダルの PDF を除く)</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。ヘルプセンターは、プロジェクトのファイルの上限を、1 ファイル 30MB、数は無制限(ただし内容の合計が Claude のコンテキストウィンドウに収まる必要がある)、内容の種類はテキストの抽出のみ(マルチモーダルの PDF を除く)と説明しています。抽出した内容の長さによっては、追加のトークンの制限がかかることもあります。<br><br>見分け方: 1 ファイル 500MB、20 ファイルまで(a)は、チャットへのアップロードの上限です。画像を含むすべての資料が図表まで解析される(c)は、テキストの抽出のみという説明に反します。サイズの上限がない(d)は、1 ファイル 30MB の上限を見落としています。なお、チャットへのアップロードでは、100 ページ以下の PDF の視覚的な要素も解析されます。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">What are projects?</a> ・ <a href="https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects" target="_blank" rel="noopener">How can I create and manage projects?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-org-skills" data-weak="1">
+<header><h3>組織でのスキルの配布と管理</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 6 問(回答済み 6) ・ 不正解 2 回 ・ 思い込み 1 回 ・ 他の分野でも出題: ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>User-created skills をオフ: ユーザーは自分でスキルを作成・アップロードできない。配布済みのスキルと Anthropic の組み込みスキルは引き続き使える。この組織の設定が主スイッチで、オフの間はロールにかかわらず作れない</li><li>Publishing の設定: Requires review(提出ごとに Owner が承認してから公開。以後の版も確認を通る)、Open(確認なしで公開)、Off(「Publish to org」ボタンが表示されない。Owner は直接追加できる)</li><li>Publishing の初期値はプランや既存の設定によって異なる</li><li>配布したスキルは、Claude アカウントでサインインした Claude Code にも読み込まれる</li><li>Enterprise ではスキルとプラグインのセキュリティスキャンを有効にでき、悪意のある内容を含むものはブロックされる</li><li>ベストプラクティス: 配布前に自分のアカウントで試す、特定のチーム向けのスキルはプラグインにまとめてグループに割り当てる、description を正確に書く</li></ul>
+<details class="sum"><summary>概要</summary><p>Team と Enterprise では、Owner が Organization settings &gt; Plugins &amp; skills からスキルをアップロード(SKILL.md を含む .zip)または作成すると、すぐに組織の全員の Customize &gt; Skills に配布されます。各自が同じスキルをアップロードする必要はありません。Owner が配布したスキルは既定で全員に有効になり、各ユーザーは個別にオフにできます(削除はできません)。前提として、Policy タブで Cloud code execution and file creation と Skills の両方がオンになっている必要があります。スキルはコード実行がないと動かないためです。Enterprise では、スキルをプラグインにまとめてグループに割り当てると、そのグループのメンバーだけにスキルを配れます。Policy タブでは、ユーザーが自分でスキルを作れるか(User-created skills)と、ユーザーが作ったスキルやプラグインを組織のライブラリに公開する方式(Publishing)も制御できます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-cfg-028 ・ 最新の回答は迷って正解 ・ 回答 2 回、不正解 0 回</div>
+<p class="stem">Team プランの Owner が、組織にスキルを配布しようとしたが、Organization settings &gt; Plugins &amp; skills でうまく配布できない。ヘルプセンターが前提条件として挙げている確認事項はどれか。</p>
+<p class="ans"><b>正解:</b> a. Policy タブで、Cloud code execution and file creation と Skills の両方がオンになっているか</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。組織でスキルを配布する前に、Organization settings &gt; Plugins &amp; skills の Policy タブで、Cloud code execution and file creation と Skills の両方がオンになっているかを確認します。スキルはコード実行がないと動かないため、コード実行が無効だとスキルは使えません。個人でスキルを使う場合も、コード実行を有効にしておく必要があります。<br><br>見分け方: 「スキルの前提はコード実行」と結び付けて覚えます。シートの種類(b)、組織指示の文字数(c)、メモリの設定(d)は、ヘルプセンターが挙げる前提条件にはありません。</div></details></div><div class="q"><div class="qmeta">asc-cfg-016 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 4 回、不正解 2 回(うち思い込み 1 回)</div>
+<p class="stem">Enterprise プランの組織で、マーケティング部向けに作った 10 個のスキルを、マーケティング部のメンバーだけに使わせたい。ヘルプセンターが案内している方法はどれか。</p>
+<p class="ans"><b>正解:</b> b. 10 個のスキルを 1 つのプラグインにまとめ、そのプラグインをマーケティング部のグループに割り当てる</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。Organization settings &gt; Plugins &amp; skills から配布したスキルは、組織の全員が対象です。Enterprise プランでは、スキルをプラグインにまとめ、そのプラグインをグループに割り当てることで、そのグループのメンバーだけにスキルを配れます。ヘルプセンターも、マーケティング部向けの 10 個のスキルを 1 つのプラグインにまとめ、マーケティングのグループに割り当てる例を挙げています。<br><br>見分け方: 全員に配って周知する(a)と、他の部署にも配られます。プロジェクトのナレッジに置いたファイルは、スキルとして配布されません(c)。description は Claude がいつスキルを使うかを判断する手がかりで、利用者を制限するアクセス制御ではありません(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization" target="_blank" rel="noopener">Provision and manage skills for your organization</a> ・ <a href="https://support.claude.com/en/articles/12512176-what-are-skills" target="_blank" rel="noopener">What are skills?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-project-rag" data-weak="1">
+<header><h3>プロジェクトの RAG(検索拡張生成)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 3 問(回答済み 3) ・ 不正解 1 回 ・ 思い込み 1 回 ・ 他の分野でも出題: ワークフローへの統合とソリューション設計</div>
+<ul class="points"><li>対象は有料プラン。自動で有効になり、手動で設定したり切り替えたりする方法はない</li><li>容量は最大 10 倍になる。RAG が有効なことは画面の表示で分かる</li><li>回答するときに、Claude がプロジェクトナレッジの検索ツールを使う様子が見える</li><li>勧められている使い方: 関連する資料を最初から網羅的に追加する、説明的なファイル名を付ける、関連する文書を同じプロジェクトにまとめる、質問で文書を名前で指定する</li><li>Web 検索、拡張思考、Research など、他の機能と一緒に使える</li></ul>
+<details class="sum"><summary>概要</summary><p>有料プラン(Pro、Max、Ultra、Team、Enterprise)では、プロジェクトのナレッジがコンテキストウィンドウの上限に近づくと、Claude が自動で RAG モードに切り替えます。以前は、コンテキストウィンドウに基づく容量の上限に達すると資料を追加できませんでしたが、RAG によって容量が最大 10 倍に広がり、上限を超えても追加を続けられます。RAG モードでは、ナレッジ全体を一度に読み込む代わりに、Claude がプロジェクトナレッジの検索ツールで、質問に答えるのに必要な情報だけを取り出して使います。設定は不要で、いつ RAG を使うかを利用者が制御することもできません。ナレッジが閾値を下回れば、文脈に読み込む方式に自動で戻ることがあります。ヘルプセンターは、応答の品質は文脈に読み込む方式と変わらないと説明しています。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-cfg-003 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">RAG が有効になっているプロジェクトで、Claude に正しい文書を見つけてもらいやすくするための方法として、公式ヘルプが勧めるものを 2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. ファイル名を内容が分かる具体的な名前にする / c. 質問するときに、参照してほしい文書を名前で指定する</p>
+<details class="exp"><summary>解説</summary><div>正解は a と c です。ヘルプセンターは RAG が有効なプロジェクトの使い方として、関連する資料を最初から網羅的に追加する、説明的なファイル名を付ける、関連する文書を同じプロジェクトにまとめる、質問で文書を名前で指定する、の 4 つを挙げています。分かりやすいファイル名は Claude が正しい情報を取り出す手がかりになり、文書名を指定すると検索の対象を絞り込めます。<br><br>見分け方: RAG を使うかどうかは自動で決まり、対象の文書を手動で指定する設定はありません(b)。また、ヘルプセンターは資料を短く削ることではなく、関連する資料を網羅的に入れることを勧めています(d)。</div></details></div><div class="q"><div class="qmeta">asc-wf-011 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">有料プランの営業企画チームが、Project に過去 3 年分の提案書やマニュアルを追加し続け、ナレッジがコンテキストウィンドウの上限に近づいた。このときの動作として正しいものはどれか。</p>
+<p class="ans"><b>正解:</b> d. RAG モードが自動で有効になり、Claude が Project のナレッジ検索ツールで関連情報を取り出す</p>
+<details class="exp"><summary>解説</summary><div>正解は d です。有料プラン(Pro、Max、Ultra、Team、Enterprise)では、プロジェクトのナレッジがコンテキストウィンドウの上限に近づくと、Claude が自動で RAG モードを有効にします。RAG モードでは、すべてを一度に読み込む代わりに、プロジェクトナレッジの検索ツールで、質問に答えるのに必要な情報だけを取り出します。容量は最大 10 倍に広がり、RAG が有効なことは画面の表示で分かります。設定は不要です。<br><br>見分け方: 「自動」「設定不要」「容量が広がる」の 3 点が手がかりです。上限で追加できなくなる(a)のは、ヘルプセンターが「以前は」と説明している RAG 導入前の動作です。古いファイルの自動削除(b)の説明はありません。RAG は管理者が手動で有効にするもの(c)ではなく、利用者がいつ使うかを制御することもできません。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects" target="_blank" rel="noopener">Retrieval augmented generation (RAG) for projects</a> ・ <a href="https://support.claude.com/en/articles/9517075-what-are-projects" target="_blank" rel="noopener">What are projects?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-google-workspace" data-weak="1">
+<header><h3>Google Workspace コネクタ</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 1 問(回答済み 1) ・ 不正解 2 回 ・ 思い込み 2 回</div>
+<ul class="points"><li>Drive のファイルを読むとき、Claude が取り出すのはテキストだけで、文書に埋め込まれた画像は処理されない</li><li>メールの送信・返信・転送などは、Auto モード以外では既定で毎回承認を求める</li><li>コネクタで取得したデータはチャットに結び付いて保存され、チャットを削除すれば消せる</li><li>組織で接続できないときは、Google Workspace の管理者が Claude を信頼できるアプリとして許可する必要がある</li></ul>
+<details class="sum"><summary>概要</summary><p>Gmail、Google Calendar、Google Drive のコネクタを使うと、メールの検索や送信、予定の管理、文書の読み込みや保存を会話の中で行えます。Team と Enterprise では、Owner か Primary Owner が組織で有効にしたあとに、各ユーザーが自分の Google アカウントで認証します。Claude は接続した Google アカウントのデータだけにアクセスし、Google Workspace での既存の権限を引き継ぎます。Google ドキュメントは、URL の貼り付けか最近のドキュメントからの選択で、チャットやプロジェクトに追加できます。追加したドキュメントは Google Drive と同期し、常に最新版が使われます。ただし、Drive からプロジェクトのファイルに追加できるのは非公開のプロジェクトだけで、共有プロジェクトではこの選択肢が無効になります。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-cfg-005 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 2 回)</div>
+<p class="stem">Team プランの営業部長が、Google ドライブ上の価格表(Google ドキュメント)をプロジェクトのナレッジとして追加したい。このプロジェクトは部の全員で共有している。ヘルプの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. ドライブからの追加は非公開プロジェクトのみで、共有プロジェクトでは選べない。追加した文書は最新版と同期する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。Google Drive のコネクタでプロジェクトのファイルに追加できるのは非公開のプロジェクトだけで、共有プロジェクトではこの選択肢が無効になります。また、チャットやプロジェクトに追加した Google ドキュメントは Google Drive と同期し、常に最新版が使われます。<br><br>見分け方: 「共有プロジェクトでは Drive から追加できない」と「追加したドキュメントは同期する」の 2 点を押さえます。コピーとして取り込まれるので追加し直す(a)は、同期の説明と逆です。全員が Google ドライブに接続すれば共有プロジェクトでも追加できる(b)という説明はありません。ドキュメントは URL の貼り付けか最近のドキュメントの選択でプロジェクトにも追加できるので、d も誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/10166901-use-google-workspace-connectors" target="_blank" rel="noopener">Use Google Workspace connectors</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-custom-connectors" data-weak="1">
+<header><h3>カスタムコネクタ(リモート MCP)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 1 問(回答済み 1) ・ 不正解 1 回 ・ 思い込み 1 回</div>
+<ul class="points"><li>Team では Owner と Primary Owner が組織に追加し、その後に各メンバーが接続して認証する</li><li>認証は OAuth が一般的。OAuth の代わりに、API キーなどの固定の認証情報を Request headers で送ることもできる。この場合、組織の全員が同じ認証情報でサービスに届く</li><li>Claude Desktop の claude_desktop_config.json で設定するローカル MCP サーバーは別の仕組みで、ローカルのネットワークを使う</li><li>Anthropic が検証していないサービスにつなぐ機能なので、信頼できる組織のサーバーだけに接続し、要求される権限を確認する</li><li>悪意のあるサーバーは、Claude に意図しない操作をさせる隠れた指示(プロンプトインジェクション)を含みうる。ツールの入出力に注意し、ツールの動作の変化を監視する</li><li>設定を変えるには、いったん削除して追加し直す</li></ul>
+<details class="sum"><summary>概要</summary><p>カスタムコネクタは、既存のリモート MCP サーバーや自分で作ったリモート MCP サーバーに Claude を接続する機能で、Free から Enterprise までのプランで使えます(Free は 1 個まで)。重要なのは接続元です。Claude はリモート MCP サーバーに、利用者の端末ではなく Anthropic のクラウドから接続します。これは claude.ai、Claude Desktop、Cowork、モバイルアプリのどれでも同じです。そのため、サーバーは Anthropic の IP 範囲から公開インターネット経由で到達できる必要があり、社内ネットワークや VPN の内側、ファイアウォールで遮られたサーバーには、自分の PC から届いても接続できません。非公開ネットワークのサーバーは、ファイアウォールで Anthropic の IP アドレスを許可します。また、標準の HTTPS ポート(443)で到達できる必要があり、別のポートを指定した URL には接続できません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-cfg-011 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">情報システム部が、社内ネットワーク内の VPN の内側にある自社の MCP サーバーを、カスタムコネクタとして Claude に追加したが接続できない。担当者の PC からはそのサーバーに届く。原因と対処として適切なものはどれか。</p>
+<p class="ans"><b>正解:</b> b. Anthropic の IP 範囲を許可し、サーバーを標準の HTTPS ポート(443)で到達可能にする</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。カスタムコネクタでは、Claude はリモート MCP サーバーに、利用者の端末ではなく Anthropic のクラウドから接続します。これは claude.ai、Claude Desktop、Cowork、モバイルアプリのどれでも同じです。そのため、VPN の内側やファイアウォールで遮られたサーバーには、担当者の PC から届いても接続できません。ファイアウォールで Anthropic の IP アドレスを許可し、標準の HTTPS ポート(443)で到達できるようにします。<br><br>見分け方: 「担当者の PC からは届く」がこの問題の罠です。Claude Desktop で追加し直しても、接続元は Anthropic のクラウドのままです(a)。443 以外のポートを指定した URL には接続できません(c)。Request headers は API キーなどの認証情報を送る設定で、ネットワークの到達性は変わりません(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener">Get started with custom connectors using remote MCP</a> ・ <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities" target="_blank" rel="noopener">Use connectors to extend Claude&#39;s capabilities</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-org-model-settings" data-weak="1">
+<header><h3>組織のモデル設定(既定モデルとモデルのアクセス管理)</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 不正解 1 回</div>
+<ul class="points"><li>カスタムロールの既定モデルは、そのロールのメンバーについて組織の既定より優先される。複数のロールで異なる場合は、最も能力の高いモデルが既定になる</li><li>モデルのアクセスは組織の設定が上限。組織で無効にしたモデルは Owner や Admin を含む全員が使えず、ロールで許可することもできない</li><li>effort の上限も組織の設定が上限で、ロールの上限は組織の上限を超えられない</li><li>Haiku のモデルは常に全員が使え、無効にできない</li><li>カスタムロールの設定が効くのは、ロールが「Custom」のメンバーだけ</li><li>特定のモデルを既定にするときは、Model access で有効にしたモデルからしか選べない</li><li>複数のロールに属するメンバーは、使えるモデルは足し合わせ、effort の上限は最も高いものになる</li></ul>
+<details class="sum"><summary>概要</summary><p>Enterprise では、Organization settings &gt; Models で、新しい会話が始まるモデル(既定モデル)と、メンバーが使えるモデル(Model access)を管理します。管理できるのは Primary Owner、Owner と、Identity &amp; Access の権限を持つカスタムロールのメンバーです。既定モデルは、「Use Anthropic’s recommended default」(新しいモデルの公開に合わせて自動で更新される推奨モデル)か、「Choose a specific model」(新しいモデルが出ても変わらない固定のモデル)から選びます。既定では、各ユーザーの次の会話は最後に使ったモデルで始まります。「Always start with the default model and effort level」をオンにすると、新しい会話は常に既定のモデルと既定の effort で始まります。既定モデルとモデルのアクセスは、組織とカスタムロールの 2 つの階層で設定できます。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-cfg-022 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回</div>
+<p class="stem">Enterprise プランのモデルのアクセス管理(Model access)について、ヘルプセンターの説明に合うものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 組織の単位でモデルを無効にすると、Owner や Admin を含むすべてのメンバーがそのモデルを使えなくなる / b. Haiku のモデルは常にすべてのメンバーが使え、無効にできない</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。モデルのアクセスと effort の上限は、組織とカスタムロールの 2 つの階層で決まり、組織の設定が上限になります。組織でモデルを無効にすると、Primary Owner、Owner、Admin、User を含む全員がそのモデルを使えなくなります。また、Haiku のモデルは常に全員が使え、無効にできません。メンバーが必ず使えるモデルを 1 つ残すためです。<br><br>見分け方: ロールは、組織で有効なモデルの一部を許可するだけで、組織で無効なモデルを許可することはできません(c)。ロールの effort の上限も組織の上限を超えられず、組織の上限を下げると、それより高いロールの上限も引き下げられます(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/15330088-set-a-default-model-for-your-organization" target="_blank" rel="noopener">Set a default model for your organization</a> ・ <a href="https://support.claude.com/en/articles/15694740-manage-model-access-for-your-organization" target="_blank" rel="noopener">Manage model access for your organization</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-personalization" data-weak="0">
+<header><h3>指示の使い分け(アカウント全体の指示・プロジェクト指示・スキル)</h3></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>アカウント全体の指示: その人のすべての会話に適用される</li><li>プロジェクト指示: そのプロジェクト内のチャットだけに適用される。役割や視点の定義に向く</li><li>スキル: 作業に関係するときだけ読み込まれる手順や能力</li><li>組織指示: Owner が設定し、組織の全員のすべての会話に適用される(別のトピックを参照)</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude の振る舞いを調整する機能は、適用範囲で使い分けます。アカウント全体の指示(Settings &gt; Your Claude の Instructions。古い画面では Account の Instructions for Claude)は、その人のすべての会話に適用されます。好みの進め方、よく使う用語、よくある場面、全般的な伝え方などを書きます。プロジェクト指示は、そのプロジェクト内のチャットにだけ適用され、プロジェクト固有の文脈、ワークフローの指針、特定の作業の要件、プロジェクト内で Claude が取るべき役割や視点を定めるのに向きます。スキルは、口調や形式の調整、特定の作業のための専門的な能力など、必要なときに有効になる振る舞いを加えます。これらは単独でも組み合わせても使えます。組織の全員に適用したい指示には、Owner が設定する組織指示を使います。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features" target="_blank" rel="noopener">Understanding Claude&#39;s personalization features</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-org-instructions" data-weak="0">
+<header><h3>組織指示(organization instructions)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>組織指示を見て編集できるのは Owner 以上だけ。個人の指示はその本人だけが見て編集できる</li><li>組織指示は全員の毎回のメッセージに含まれるため、簡潔で明確に書く</li><li>「プロフェッショナルに」のような曖昧な指示ではなく、具体的に書く</li><li>全会話に一貫して適用したい振る舞いに絞り、指示同士の矛盾を避ける</li><li>組織指示で Claude の安全上のガイドラインやコンテンツポリシーを無効にすることはできない</li><li>保存後は新しい会話で、いくつかの種類の質問を試して確認する。定期的に見直す</li></ul>
+<details class="sum"><summary>概要</summary><p>組織指示は、Team と Enterprise の Owner と Primary Owner が設定し、組織の全員のすべての会話で Claude が従う指示です。伝え方の基準、書式の要件、コンプライアンス上の指針、業務領域の前提など、どこでも一貫して適用したい内容に使います。設定は Organization settings &gt; Organization and access の Organization instructions で行い、最大 3,000 文字です。反映には最大 1 時間かかることがあります。個人の指示と両方がある場合は組織指示が優先され、直接矛盾するときは組織指示に従います。組織指示が扱っていない事柄には、個人の指示が引き続き適用されます。ただし、この優先順位はプロンプトとしての指示に基づくもので、直接矛盾するまれなケースでは動作が変わりうるため、テストで確かめることが勧められています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/14546867-set-organization-instructions" target="_blank" rel="noopener">Set organization instructions</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-enterprise-managed-auth" data-weak="0">
+<header><h3>Enterprise-managed auth(コネクタの一括認可)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>IdP-managed では、IdP でプロビジョニングを解除すると、コネクタへのアクセスも同時に外れる</li><li>Claude-issued では、組織から外すと Claude はその人をサインインさせなくなるが、接続先サービス側のアカウントも別に削除する</li><li>ロールを選んで特定のチームで試験的に導入し、あとから対象を広げられる</li><li>ブラウザでのサインインと併用すると、管理された認可を先に試し、失敗したら個別のサインインを求める</li><li>対応するコネクタと IdP は限られている(IdP は現在 Okta)</li><li>メンバーは、組織が用意したもの以外に個人のコネクタを追加できる</li></ul>
+<details class="sum"><summary>概要</summary><p>Enterprise-managed auth は、各人がコネクタを個別に認証する代わりに、管理者がコネクタのアクセスを組織としてまとめて用意する仕組みで、Team と Enterprise で使えます。管理者がコネクタを一度認可して組織で有効にすると、メンバーは最初にログインした時点から自動でそのコネクタを使えます。ユーザーの識別の方法は 2 つあります。IdP-managed(一般提供)は、Claude とコネクタでシングルサインオン(SSO)が有効になっていることを前提に、ID プロバイダー(IdP)がユーザーをコネクタにサインインさせます。Claude-issued(ベータ)は IdP や SSO を使わず、Claude がサインインしたユーザーをコネクタに伝え、メールアドレスで照合します。管理者は、どのコネクタを有効にするか、どのロールに与えるか、どの権限(スコープ)を要求させるかを決められます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/15537633-auto-connect-your-organization-s-apps-to-claude" target="_blank" rel="noopener">Auto-connect your organization&#39;s apps to Claude</a> ・ <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities" target="_blank" rel="noopener">Use connectors to extend Claude&#39;s capabilities</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+<section class="domain" id="d-troubleshooting-and-optimization">
+<h2>トラブルシューティングと最適化 <small>Troubleshooting and Optimization</small></h2>
+<div class="dmeta">配点 10% ・ 模試 6 問 ・ あなたの正答率 90%(36/40) ・ 思い込み 2 回 ・ 迷って正解 3 回</div>
+<article class="topic lv-fixed" id="t-error-messages" data-weak="1">
+<header><h3>エラーメッセージとその対処</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 5 問(回答済み 5) ・ 不正解 3 回 ・ 思い込み 2 回</div>
+<ul class="points"><li>上限の警告は「Approaching session limit」「Approaching weekly limit」。割合が分かるときは使用率で表示される</li><li>長さの上限のエラーは、コード実行を有効にした有料プランではまれ。非常に大きい最初のメッセージなどで起きる</li><li>容量の制約(capacity constraints)は障害ではなく通常の負荷管理。一時的で、status ページには出ない</li><li>サービスの障害は status.claude.com で、範囲、影響、復旧の進み具合を確認する</li><li>「Output blocked by content filtering policy」は、内容の適切さについての Anthropic の判断を示すものではない。Claude の目的は新しい内容を生み出すことで、既存の内容の再現ではない</li><li>著作権のある内容を引き出そうとしてこのメッセージを受けている場合は、警告や、違反を繰り返せばアカウントの停止・解約もありうる</li></ul>
+<details class="sum"><summary>概要</summary><p>Troubleshoot Claude error messages は、よく見るエラーと対処をまとめています。上限に近づくと「Approaching session limit」などの警告が出て、usage credits を有効にしないまま上限に達すると、「5-hour limit reached - resets [time]」のように次に使える時刻が示されます。長さの上限のエラー「Your message will exceed the length limit for this chat.」には、内容を小さく分ける、重要な部分を要約・抽出して送る、関連部分を Claude にまず特定させる、新しい会話を始める、で対処します。ログインのエラーには、VPN を使わない、ブラウザの拡張機能を無効にする、キャッシュと Cookie を削除する、を試します。「Due to unexpected capacity constraints」は、システム全体の需要が高いときの一時的な制約で、障害ではなく、status ページにも載りません。数分後に再試行し、実際の障害は status.claude.com で確認します。別の記事は、「Output blocked by content filtering policy」が、既存の資料の再現を防ぐ取り組みから一般に生じると説明しています。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 2 問</summary><div class="q"><div class="qmeta">asc-trb-009 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 2 回(うち思い込み 1 回)</div>
+<p class="stem">ある編集者が、既存の記事の本文をそのまま長く書き起こさせようとして、「Output blocked by content filtering policy」というエラーが出た。このエラーの説明として、公式のヘルプが述べている内容に最も近いものはどれか。</p>
+<p class="ans"><b>正解:</b> b. 既存の資料の再現を防ぐ仕組みによることが多いので、依頼を見直す</p>
+<details class="exp"><summary>解説</summary><div>正解は b です。ヘルプセンターによると、「Output blocked by content filtering policy」は、Claude が既存の資料の複製や再現に使われるのを防ぐ Anthropic の取り組みから一般に生じます。Claude の目的は新しい内容やアイデアを生み出すことで、既にある内容を再現することではない、と説明されています。意図せずに当たることもあるので、既存の文章をそのまま書き起こさせる依頼になっていないかを見直します。<br><br>見分け方: この拒否は内容の適切さについての Anthropic の判断を示すものではないと明記されています(a)。障害(c)や使用量の上限(d)とも別のものです。使用量の上限に達したときは「5-hour limit reached - resets [time]」のような別のメッセージが出ます。</div></details></div><div class="q"><div class="qmeta">asc-trb-013 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 2 回、不正解 1 回(うち思い込み 1 回)</div>
+<p class="stem">昼休み明けに、ある担当者が Claude に質問したところ「Due to unexpected capacity constraints, Claude is unable to respond to your message.」と表示された。status ページを見ても障害は載っていない。この状況の理解と対応として、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> c. システム全体の需要が高いときの一時的な制約で、障害ではない。時間をおいて再試行する</p>
+<details class="exp"><summary>解説</summary><div>正解は c です。「Due to unexpected capacity constraints, Claude is unable to respond to your message.」は、Claude の基盤にシステム全体で高い需要がかかっているときに出ます。ヘルプセンターは、容量の制約は障害(outage)ではなく、システムは正常に動いたまま需要の多さを管理している状態であり、一時的で、一日の中で需要が変わるにつれて解消すると説明し、数分後に再試行するよう勧めています。通常の負荷管理なので、status ページには表示されません。<br><br>見分け方: 容量の制約はそもそも status ページに載らないので、掲載を待つ(a)のは誤りです。上限に達したときは上限のメッセージが出ます(b)。キャッシュと Cookie の削除(d)はログインエラーへの対処です。実際の障害は status.claude.com で確認します。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages" target="_blank" rel="noopener">Troubleshoot Claude error messages</a> ・ <a href="https://support.claude.com/en/articles/10023638-why-am-i-receiving-an-output-blocked-by-content-filtering-policy-error" target="_blank" rel="noopener">Why am I receiving an &#39;Output blocked by content filtering policy&#39; error?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-shaky" id="t-model-fallback" data-weak="1">
+<header><h3>安全策によるモデルの自動切り替え(フォールバック)</h3><span class="badge shaky">迷いあり</span></header>
+<div class="tmeta">関連 3 問(回答済み 3)</div>
+<ul class="points"><li>サイバー: Opus 5 / Opus 5.5 は Opus 4.8 に、Sonnet 5.5 は Sonnet 5 に切り替わる。ソースコードの脆弱性スキャンなど安全なコーディングには使える</li><li>生物: Sonnet 5.5 は直接ブロック、Opus 5.5 は Opus 5 に切り替わる。Opus 5 は生物の質問では切り替わらない</li><li>distillation: 推論をそのまま繰り返させる、思考の全文を外部に書き出させる要求はブロックされる。推論の説明、概念の解説、コードレビューの説明、「why did you do that?」のような会話的な依頼は影響を受けない</li><li>自動切り替えをオフにした場合は、メッセージを編集して再試行するか、別のモデルに手動で送る</li><li>Claude Code では Config &gt; MODEL &amp; OUTPUT で同じ設定を変える</li><li>Claude API では自動切り替えは既定で無効。フォールバックを設定するまで、stop reason 付きの 200 応答が返る</li><li>切り替え後の応答は、応答したモデルの料金で別に課金される。フォールバックのキャッシュミスの分はクレジットで補われる</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude Opus 5、Opus 5.5、Sonnet 5.5 は、すべての要求に自動の安全チェック(分類器)をかけます。チェックは最新のメッセージだけでなく、記憶、コネクタの内容、Web 検索の結果、ファイルなど、モデルが読むものすべてが対象です。大半の要求は影響を受けませんが、リスクの高い一部の要求は、能力の低いモデルに切り替わるか、直接ブロックされます。たとえば、エクスプロイトの生成やペネトレーションテストなどの攻撃的なサイバーセキュリティの要求では、Opus 5 と Opus 5.5 は Opus 4.8 に、Sonnet 5.5 は Sonnet 5 に切り替わります。モデル内部の推論を抽出しようとする要求(distillation)は、切り替えずに直接ブロックされます。自動の切り替えは既定で有効で、同じ会話の中で別のモデルが再実行し、通知と回答のラベルで分かります。その後、モデルピッカーは会話の残りで切り替え後のモデルのままになります。いつでも元のモデルに戻せますが、元の要求が会話に残っていると再び切り替わることがあり、前のメッセージを編集してから再試行すると解消しやすくなります。Settings &gt; Capabilities の「Switch models when a message is flagged」をオフにすると、切り替えの代わりに会話が一時停止します。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-trb-020 ・ 最新の回答は迷って正解 ・ 回答 1 回、不正解 0 回</div>
+<p class="stem">ある担当者が Claude Opus 5.5 で、自社システムの侵入テスト(ペネトレーションテスト)の手順を相談したところ、回答に「Opus 4.8」のラベルが付き、モデルが切り替わった通知が表示された。この後の扱いとして、ヘルプセンターの説明に合うものはどれか。</p>
+<p class="ans"><b>正解:</b> a. 切り替わった後はモデル選択が Opus 4.8 のまま残る。Opus 5.5 に戻せるが、元の依頼が会話に残っていると再び切り替わることがある</p>
+<details class="exp"><summary>解説</summary><div>正解は a です。Opus 5.5 は、ペネトレーションテストなどの攻撃的なサイバーセキュリティの要求を分類器が検知すると、Opus 4.8 に切り替えて同じ会話で再実行します。切り替えは通知と回答のラベルで分かり、モデルピッカーは会話の残りで Opus 4.8 のままになります。Opus 5.5 にはいつでも戻せますが、元の要求が会話に残っていると再び切り替わることがあり、前のメッセージを編集してから再試行すると解消しやすくなります。<br><br>見分け方: 次のメッセージで自動的に戻る(b)ことはありません。会話は凍結されず、同じ会話で続けられます(c)。自動切り替えは Settings &gt; Capabilities の「Switch models when a message is flagged」でオフにでき、オフにすると切り替えの代わりに会話が一時停止します(d)。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/16049681-why-claude-switched-models-in-your-conversation-with-opus-5-or-opus-5-5" target="_blank" rel="noopener">Why Claude switched models in your conversation with Opus 5 or Opus 5.5</a> ・ <a href="https://support.claude.com/en/articles/17161993-why-claude-switched-models-in-your-conversation-with-sonnet-5-5" target="_blank" rel="noopener">Why Claude switched models in your conversation with Sonnet 5.5</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-fixed" id="t-model-deprecations" data-weak="1">
+<header><h3>モデルの提供終了への備え</h3><span class="badge fixed">過去に誤答</span></header>
+<div class="tmeta">関連 1 問(回答済み 1) ・ 不正解 1 回</div>
+<ul class="points"><li>発表後できるだけ早く新しいモデルを試し、重要なプロンプトや会話で並べて比べる</li><li>記憶と過去のチャットの検索で、新しいモデルが好みや話し方に適応しやすくなる</li><li>プロジェクトには独自の指示と文脈を入れられる</li><li>話し方の違いは、会話内、プロジェクト内、アカウント全体で調整できる</li><li>気に入った会話をもとに、Claude に自分向けの指示を作らせることもできる</li><li>これまで Anthropic は、多くのモデルを最初の公開から約 1 年で提供終了にしてきた</li><li>これらの方法で、以前のモデルとの体験を完全に再現できるわけではない</li></ul>
+<details class="sum"><summary>概要</summary><p>モデルの提供終了(deprecation)と退役(retirement)は、モデルのライフサイクルの通常の一部です。ヘルプセンターは、特定のモデルの個性や能力に価値を感じてきた利用者に向けて、移行を滑らかにする方法を挙げています。提供終了が発表されたら、できるだけ早く新しいモデルを試し、自分にとって重要な種類のプロンプトや会話で並べて比べ、退役の前に最適な代わりのモデルを見つけるよう勧めています。記憶を有効にし、過去のチャットの検索を許可すると、新しいモデルが好みやコミュニケーションの仕方を学んで、すぐに適応しやすくなります。プロジェクトも、独自の指示や文脈を入れられる個人設定の手段です。こうした個人設定は、新しいモデルへのフィードバックと考えられます。望む性質をうまく言葉にできなければ、気に入った会話を Claude に見直してもらい、自分向けの指示を作らせることもできます。新しいモデルがもたらす改善を試すことも勧められています。ただし、これらの方法には限界があり、特定のモデルとの体験を完全に保存・再現できるわけではありません。</p></details>
+<details class="missed"><summary>間違えた・迷った問題 1 問</summary><div class="q"><div class="qmeta">asc-trb-022 ・ 過去に不正解(最新は確信ありで正解) ・ 回答 3 回、不正解 1 回</div>
+<p class="stem">長く使ってきたモデルの提供終了(deprecation)が発表された。ある編集者は、そのモデルの文体や話し方に慣れており、移行後に戸惑うことを心配している。ヘルプセンターが勧める進め方として適切なものを2つ選べ。</p>
+<p class="ans"><b>正解:</b> a. 発表後、できるだけ早く新しいモデルを試し、自分にとって重要なプロンプトや会話で並べて比べる / b. メモリと過去のチャットの検索を有効にしたり、プロジェクトの指示を使ったりして、好みの話し方に合わせてもらう</p>
+<details class="exp"><summary>解説</summary><div>正解は a と b です。Adapt to new model personas after deprecations は、提供終了が発表されたらできるだけ早く新しいモデルを試し、自分にとって重要な種類のプロンプトや会話で並べて比べ、退役の前に代わりのモデルを見つけるよう勧めています。また、記憶を有効にし、過去のチャットの検索を許可すると、新しいモデルが好みや話し方に適応しやすくなり、独自の指示や文脈を入れられるプロジェクトも個人設定の手段になると説明しています。<br><br>見分け方: 終了まで旧モデルだけを使う(c)のは、早く試すという勧めと逆です。ヘルプセンターは、こうした方法には限界があり、特定のモデルとの体験を完全に保存・再現できるわけではないと述べているので、「完全に再現する」(d)は誤りです。</div></details></div></details>
+<div class="src"><a href="https://support.claude.com/en/articles/12738598-adapt-to-new-model-personas-after-deprecations" target="_blank" rel="noopener">Adapt to new model personas after deprecations</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-usage-and-length-limits" data-weak="0">
+<header><h3>使用量の上限と長さの上限</h3></header>
+<div class="tmeta">関連 5 問(回答済み 5) ・ 他の分野でも出題: 製品とモデルの選択</div>
+<ul class="points"><li>使用量の上限はすべての会話を通じた期間あたりの量、長さの上限は 1 つの会話がどこまで長くなれるか</li><li>5 時間の上限は最初のメッセージから始まり、5 時間後に満額に戻る。確認済み(verified)の Ultra アカウントには 5 時間の上限がない</li><li>週間上限は、利用を始めた時期に関係なく、アカウントに割り当てられた決まった曜日と時刻にリセットされる</li><li>使った量と残り時間は Settings &gt; Usage の Current session で確認できる</li><li>上限に達したら、リセットを待つかプランを上げる(新しいプランの上限はすぐに適用される)。usage credits を有効にしていれば、止まらずに usage credits で続く</li><li>自動的なコンテキスト管理にはコード実行の有効化が必要。非常に大きい最初のメッセージなど、まれに長さの上限に当たることがある</li><li>長さの上限に達したら、新しい会話を始めるか、プロジェクトなどの機能を使う</li><li>節約の工夫: 思考のトグルがあるモデルでは不要なときにオフ。常にオンのモデル(Opus 5.5、Sonnet 5.5 など)では effort を下げる。不要なツールやコネクタを切る</li><li>コンテキストを有効に使う工夫: プロジェクトの活用、プロジェクト指示を簡潔に保つ、使わないファイルの削除</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude を使うときの上限には、使用量の上限(usage limits)と長さの上限(length limits)の 2 種類があります。使用量の上限は一定期間にどれだけ Claude を使えるかを決めるもので、有料プランでは 5 時間ごとにリセットされるセッション上限と、週に 1 回リセットされる週間上限があります。claude.ai、Claude Code、Claude Desktop の利用は同じ上限に数えられます。使用量は、会話の長さと複雑さ、使う機能、モデル、effort などで変わります。長さの上限は、1 つのチャットで扱える情報量であるコンテキストウィンドウに関するものです。コード実行を有効にしていると自動的なコンテキスト管理が働き、会話が上限に近づくと Claude が以前のメッセージを要約して会話を続けます。全履歴は保持され、要約後も参照できます。ただし長い会話は使用量を多く消費するため、上限が近いときは新しい会話を始めることが勧められています。使用量の上限に達したらリセットを待つかプランを上げ、usage credits を有効にしていれば作業は止まらずに続きます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" target="_blank" rel="noopener">How do usage and length limits work?</a> ・ <a href="https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages" target="_blank" rel="noopener">Troubleshoot Claude error messages</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-in-chrome" data-weak="0">
+<header><h3>Claude in Chrome(使い方とトラブルシューティング)</h3></header>
+<div class="tmeta">関連 4 問(回答済み 4) ・ 他の分野でも出題: 製品とモデルの選択</div>
+<ul class="points"><li>有料プラン(Pro、Max、Ultra、Team、Enterprise)で利用できる。Chrome 以外の Chromium 系ブラウザやモバイル端末には対応していない</li><li>サイドパネルは今のタブを追加の設定なしで読める。Cowork のセッションとして動き、既定は「Automatically approve」。「Switch back to classic」で以前のサイドパネルに戻せる</li><li>Enterprise では、Owner が Claude in Chrome と Cowork in the cloud を有効にする必要がある。それまでサイドパネルは classic の体験になる</li><li>ページを見られない: ページを再読み込みし、拡張機能が有効か、そのサイトへの権限を与えているかを確認する。JavaScript の重いサイトは読み込みに時間がかかることがある</li><li>操作がうまくいかない: 最新の Chrome を使い、干渉しうる他の拡張機能を無効にし、再読み込みしてやり直す。動作が重いときは不要なタブを閉じ、作業を小さな手順に分ける</li><li>サイトにアクセスできない: 権限を確認する。金融サービス、銀行、投資プラットフォーム、暗号資産取引所、成人向けコンテンツ、海賊版コンテンツは既定でブロックされるカテゴリ。Team / Enterprise では管理者が制限していることもある</li><li>インストールやサインインができない: 有料プランかを確認し、Team と Enterprise では管理者に有効化を確認する。claude.ai のキャッシュと Cookie を削除し、サインインし直す</li><li>使用量の上限は画面をまたいで適用され、Claude や Claude Code と同じプランの上限に数えられる。長時間続くワークフローでは、さらに多く使うことがある</li><li>Claude Code と組み合わせると、ビルド、ブラウザでのテストと検証、コンソールログを使ったデバッグができる</li><li>予期しない挙動は、プロンプトインジェクションの疑いとして報告できる</li></ul>
+<details class="sum"><summary>概要</summary><p>Claude in Chrome は、Claude が Web サイトを読み、クリックし、移動するブラウザ拡張で、Chrome のサイドパネル、Claude Cowork、Claude Code から使えます。有料プラン(Pro、Max、Ultra、Team、Enterprise)が対象です。サイドパネルを開くと、Claude は今のページの内容を見て、読み取り、クリック、入力、移動、フォームの記入を行えます。サイドパネルは Cowork のセッションとして動き、既定は「Automatically approve」モードで、会話は履歴に保存されます。トラブルシューティングの記事は症状ごとに対処を示しています。ページを見られないときは、ページを再読み込みし、拡張機能が有効か、そのサイトへの権限を与えているかを確かめます。操作がうまくいかないときは、最新の Chrome を使い、干渉しうる他の拡張機能を無効にします。サイトにアクセスできないときは、権限に加えて、既定でブロックされるカテゴリや管理者による制限に当たっていないかを確かめます。Claude in Chrome の利用は Claude や Claude Code と同じプランの上限に数えられ、ブラウザでの操作は通常のチャットより計算量が多いため、上限を多めに使います。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome" target="_blank" rel="noopener">Get started with Claude in Chrome</a> ・ <a href="https://support.claude.com/en/articles/12902405-claude-in-chrome-troubleshooting" target="_blank" rel="noopener">Claude in Chrome troubleshooting</a> <span class="checked">確認日 2026-11-21</span></div>
+</article>
+<article class="topic lv-ok" id="t-usage-best-practices" data-weak="0">
+<header><h3>使用量を節約する工夫</h3></header>
+<div class="tmeta">関連 4 問(回答済み 4)</div>
+<ul class="points"><li>関連する複数の作業や質問は 1 つのメッセージにまとめる(例: 数学の問題を 1 問ずつではなくまとめて送る)</li><li>繰り返し参照する資料はプロジェクトのナレッジに入れる。毎回アップロードするより少ない使用量で済む</li><li>キャッシュは一定期間使わないと切れる。長い休みの後の最初のメッセージでは、内容が全量で数えられる</li><li>有料プランでは、過去のチャットの検索や記憶を使うと、同じ情報を繰り返し伝えずに済む</li><li>ツールとコネクタはトークンを多く使う。不要なときはオフにし、最新情報が要らなければ Web 検索をしないよう頼む</li><li>定型の作業では effort を下げる。高い effort ほどトークンを多く使う</li><li>Settings &gt; Usage で、セッション上限と週間上限の消費を確認できる</li></ul>
+<details class="sum"><summary>概要</summary><p>ヘルプセンターの Usage limit best practices は、使用量に影響する要素として、メッセージの長さ、添付ファイルの大きさ、現在の会話の長さ、ツールの利用(Research や Web 検索など)、モデルの選択、effort、アーティファクトの作成と利用、コードの実行やファイルの作成、Web の閲覧のような複数の手順からなる作業を挙げています。節約の方法としては、会話を計画して関連する質問を 1 つのメッセージにまとめる、具体的かつ簡潔に書く、同じ情報を繰り返さずに会話内の文脈や過去のチャットを使う、送信前に見直して追加のやり取りを減らす、などがあります。特に効果が大きいのがプロジェクトです。プロジェクトにアップロードした文書はキャッシュされ、キャッシュされている間に再び参照すると、新しい内容より上限への数え方が少なくなります。ただし、キャッシュは一定期間使わないと切れ、長い休みの後の最初のメッセージでは内容が全量で数えられます。How do usage and length limits work? は、定型の作業では effort を下げる、不要なコネクタや Web 検索をオフにする、ことも勧めています。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/9797557-usage-limit-best-practices" target="_blank" rel="noopener">Usage limit best practices</a> ・ <a href="https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work" target="_blank" rel="noopener">How do usage and length limits work?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-usage-credits" data-weak="0">
+<header><h3>使用量クレジット(usage credits)</h3></header>
+<div class="tmeta">関連 2 問(回答済み 2)</div>
+<ul class="points"><li>上限に達した後の利用は標準の API 料金で、サブスクリプションとは別に請求される</li><li>毎月の支出上限、auto-reload、使用量のアラートで支出を管理できる</li><li>2026 年 12 月 7 日以降に購入したクレジットは、原則として購入から 12 か月で失効する。それより前の購入分は失効しない</li><li>購入は原則として返金されない(サブスクリプションの解約やアカウントの削除でも)</li><li>Max と Ultra の毎月の API クレジットは、Claude、Claude Code、Claude Cowork での usage credits には充当されない</li><li>Claude での会話と Claude Code のターミナルでの利用の両方に適用される</li><li>Settings &gt; Usage でいつでもオフにでき、オフにするとプランに含まれる使用量だけになる</li></ul>
+<details class="sum"><summary>概要</summary><p>usage credits は、有料プラン(Pro、Max、Ultra)の個人が、プランに含まれる上限に達した後も Claude を使い続けるための仕組みです。上限で止められる代わりに、標準の API 料金での従量課金に切り替わり、作業を中断せずに続けられます。Settings &gt; Usage の Usage credits でトグルをオンにし、支払い方法と毎月の支出上限(Adjust limit、または Set to unlimited)を設定してから、クレジットを購入します。残高が設定した閾値を下回ったら自動で購入する auto-reload もあります(web のみ)。切り替わる瞬間は、上限に近いという通知が残っていて止められたように見えることがありますが、作業は続いており、次の要求がクレジットで通ると表示が「Now using credits」に変わります。利用は、毎月の支出上限に達するか、auto-reload がオフで残高がなくなるまで続きます。セッション上限と週間上限は通常どおりリセットされ、usage credits はそのタイミングを変えません。usage credits は、Max と Ultra に含まれる毎月の API クレジットとは別のものです。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans" target="_blank" rel="noopener">Manage usage credits for paid Claude plans</a> ・ <a href="https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages" target="_blank" rel="noopener">Troubleshoot Claude error messages</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-tool-access" data-weak="0">
+<header><h3>ツールアクセスのモード(Tool access)</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>10 個未満のコネクタをすべて頻繁に使う: Always available</li><li>10〜30 のツールを混在して使う: Auto</li><li>30 以上のツール: On demand か Auto</li><li>特定のコネクタを毎回確実に使わせたい: Always available(またはそのコネクタだけ個別に設定)</li><li>会話が長さの上限に当たる: On demand</li><li>選択はその会話にだけ適用され、いつでも変えられる</li><li>Claude、Cowork、Claude Desktop、Claude Mobile のすべての利用者が使える</li></ul>
+<details class="sum"><summary>概要</summary><p>多くのサービスを Claude に接続しているときは、コネクタを会話にどう読み込むかを Tool access の設定で選べます。コネクタはそれぞれ会話の中の場所を占めるため、数が増えると、文書、コード、会話履歴に使える余地が減ります。モードは 3 つです。Auto(既定)は、作業の内容に応じて Claude が読み込むコネクタを動的に決め、ほとんどの利用者にとって最適な出発点とされています。Always available は、すべてのコネクタを会話の開始時に読み込み、追加の手順なしにすぐ使えますが、最初から多くの場所を使います。常に使う 10 個未満のコネクタに向きます。On demand は、要求に応じて Claude が適切なコネクタを探し、関連するものだけを読み込みます。10 個以上のコネクタがある場合や、会話の長さの問題が起きている場合に向きますが、コネクタを使う前に探す手順が 1 つ増えることがあります。設定は会話ごとで、チャットの「+」ボタン(または「/」)から Connectors &gt; Tool access で選びます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access" target="_blank" rel="noopener">Manage Claude’s tool access</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-limit-reset" data-weak="0">
+<header><h3>limit reset(上限の無料リセット)</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>種類は 5 時間のリセット、週次のリセット、Fable の limit reset</li><li>上限に達する前でも使える。使うと取り消せない</li><li>期限がある場合は Settings &gt; Usage に表示される</li><li>すでに請求された追加の利用は返金されず、usage credits の残高も変わらない</li><li>使う前にダウングレードや解約をすると、使えなくなる</li><li>「Reset for free」は web、Desktop、モバイルで使う。ターミナルや IDE の Claude Code では使えない</li></ul>
+<details class="sum"><summary>概要</summary><p>limit reset は、対象のプランにときどき付与される、上限を無料で戻す仕組みです。種類によって、5 時間のリセットはセッション上限を、週次のリセットは週間上限を、すぐに満タンに戻します。Fable のリセットは Fable のモデルに使った週間の使用量を戻し、5 時間の上限があるアカウントではそれも満タンにします。週間上限は、リセットを使っても通常の曜日と時刻にリセットされます。上限に達するまで待たずに使えますが、一度使うと取り消せません。期限がある場合は Settings &gt; Usage に表示され、使わなかったリセットは提示された日時に失効します。使うときは、web、Claude Desktop、Claude Mobile の Settings &gt; Usage にある Limit resets で「Reset for free」をクリックして確認します。上限に達したときのメッセージにも同じボタンが出ます。このボタンは現在、ターミナルや IDE の Claude Code では使えません。ただし使用量の上限はアカウントで共通なので、戻した分は Claude Code でも使えます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/17007452-what-is-a-limit-reset" target="_blank" rel="noopener">What is a limit reset?</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+<article class="topic lv-ok" id="t-claude-code-subscription" data-weak="0">
+<header><h3>Claude Code を Pro・Max・Ultra プランで使う</h3></header>
+<div class="tmeta">関連 1 問(回答済み 1)</div>
+<ul class="points"><li>希望のアカウントで認証する選択肢が出ないとき: /logout、claude update、ターミナルの再起動、claude を実行して正しいアカウントを選ぶ</li><li>Pro と Max には 5 時間のセッション上限と週間上限がある。Max と Ultra には Fable 用の別の週間上限もある</li><li>5 時間の上限に応答の途中で達すると、進行中の手順を終えるために少しだけ作業を続けることがある(「Usage limit reached · wrapping up」)</li><li>プランの範囲に留めるには、API クレジットの選択肢を断ってリセットを待つ。残りは /status で確認する</li><li>API クレジットの選択肢を出さないようにするには、claude logout のあと claude login でプランの資格情報だけで認証する</li><li>auto-reload は Claude Console の機能で、Claude Code の中では管理しない</li></ul>
+<details class="sum"><summary>概要</summary><p>Pro、Max、Ultra のプランでは、1 つのサブスクリプションで Claude(web、デスクトップ、モバイル)とターミナルの Claude Code の両方を使えます。Claude Code をインストールし、初めて使うときに Claude と同じ資格情報でログインすると、プランが Claude Code に結び付きます。すでに Claude Console の従量課金(PAYG)でログインしている場合は、Claude Code の中で /login を実行してサブスクリプションに切り替えます。注意点として、システムに ANTHROPIC_API_KEY の環境変数が設定されていると、Claude Code はサブスクリプションではなくその API キーで認証し、プランに含まれる使用量ではなく API の利用料が発生します。VS Code、Cursor、JetBrains などの IDE からの利用もプランに含まれ、ターミナルと同じ資格情報でログインすれば、Claude と Claude Code で共通の使用量の上限に数えられます。上限に達したときは、上位プランへの変更、usage credits の有効化、Claude Console の API クレジットへの切り替え、リセットを待つ、から選べます。</p></details>
+
+<div class="src"><a href="https://support.claude.com/en/articles/11145838-use-claude-code-with-your-pro-max-or-ultra-plan" target="_blank" rel="noopener">Use Claude Code with your Pro, Max, or Ultra plan</a> <span class="checked">確認日 2026-11-20</span></div>
+</article>
+</section>
+
+<footer>node scripts/build-review.mjs で生成(2026-11-30)。問題とトピックは公式資料をもとに自作したもので、実際の試験問題や Anthropic の公認教材ではない。仕様が変わっていることがあるため、各カードの公式資料で最新の内容を確認すること。</footer>
+</main>
+<script>
+(function(){
+  var b=document.getElementById('weakOnly'),key='review-weak-only';
+  function set(on){document.body.classList.toggle('weak-only',on);b.setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem(key,on?'1':'0')}catch(e){}}
+  try{if(localStorage.getItem(key)==='1')set(true)}catch(e){}
+  b.addEventListener('click',function(){set(!document.body.classList.contains('weak-only'))});
+  document.getElementById('jump').addEventListener('change',function(e){var el=document.getElementById(e.target.value);if(el)el.scrollIntoView();e.target.value=''});
+})();
+</script>
+</body>
+</html>
