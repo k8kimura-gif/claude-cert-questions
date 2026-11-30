@@ -25,6 +25,7 @@ iPhone では Safari で開き、共有メニューから「ホーム画面に�
 | `topics/<資格>.json` | 問題が扱う話題ごとの、公式資料の概要。問題の `topics` から参照する |
 | `scripts/apply-topics.mjs` | トピックの追加と、解説の書き換えをまとめて適用する |
 | `scripts/validate.mjs` | 問題バンクの検証 |
+| `scripts/build-review.mjs` | 試験直前の要点まとめ `docs/review/<資格>.html` を生成する(トピックの要点を分野別に並べ、学習記録から弱点に印を付ける) |
 | `docs/design.md` | 設計 |
 | `docs/quiz-prompt.md` | AI アシスタントに出題させるときの手順書 |
 | `docs/muse-setup.md` | Meta Muse の定期出題の設定手順 |
