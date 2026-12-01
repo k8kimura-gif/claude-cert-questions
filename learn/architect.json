@@ -1,0 +1,90 @@
+{
+  "cert": "architect",
+  "guide": {
+    "title": "Claude Certified Architect – Foundations Exam Guide",
+    "version": "1.1",
+    "date": "2026-11",
+    "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+    "checked": "2026-12-02"
+  },
+  "note": "分野とタスクの名前と番号は公式試験ガイドのもの。各タスクに並べたトピックは、このアプリが内容から割り当てたもので、公式の対応表ではない。",
+  "domains": [
+    {
+      "no": 1,
+      "domain": "agentic-architecture-and-orchestration",
+      "tasks": [
+        { "id": "1.1", "name": "Design and implement agentic loops for autonomous task execution", "ja": "自律的にタスクを進めるエージェントループを設計・実装する", "topics": ["agent-sdk-loop", "stop-reasons", "tool-use-basics", "messages-api-basics"] },
+        { "id": "1.2", "name": "Orchestrate multi-agent systems with coordinator-subagent patterns", "ja": "コーディネーターとサブエージェントによるマルチエージェント構成を組む", "topics": ["multi-agent-systems", "agentic-workflow-patterns", "claude-code-subagents"] },
+        { "id": "1.3", "name": "Configure subagent invocation, context passing, and spawning", "ja": "サブエージェントの呼び出し、コンテキストの渡し方、起動を設定する", "topics": ["claude-code-subagents", "context-handoff"] },
+        { "id": "1.4", "name": "Implement multi-step workflows with enforcement and handoff patterns", "ja": "手順の強制や引き継ぎを含む複数ステップのワークフローを作る", "topics": ["building-effective-agents", "prompt-chaining", "customer-support-agents", "claude-code-hooks"] },
+        { "id": "1.5", "name": "Apply Agent SDK hooks for tool call interception and data normalization", "ja": "Agent SDK のフックでツール呼び出しを横取りし、データを整える", "topics": ["claude-code-hooks"] },
+        { "id": "1.6", "name": "Design task decomposition strategies for complex workflows", "ja": "複雑な仕事の分解の仕方を設計する", "topics": ["agentic-workflow-patterns", "multi-agent-systems", "autonomous-agents"] },
+        { "id": "1.7", "name": "Manage session state, resumption, and forking", "ja": "セッションの状態、再開、分岐(フォーク)を管理する", "topics": ["agent-sdk-sessions", "claude-code-sessions", "agent-state-persistence"] }
+      ]
+    },
+    {
+      "no": 2,
+      "domain": "tool-design-and-mcp-integration",
+      "tasks": [
+        { "id": "2.1", "name": "Design effective tool interfaces with clear descriptions and boundaries", "ja": "説明と境界がはっきりしたツールインターフェースを設計する", "topics": ["writing-tools-for-agents", "define-tools"] },
+        { "id": "2.2", "name": "Implement structured error responses for MCP tools", "ja": "MCP ツールで構造化されたエラー応答を返す", "topics": ["tool-error-responses", "mcp-tools-spec"] },
+        { "id": "2.3", "name": "Distribute tools appropriately across agents and configure tool choice", "ja": "ツールをエージェント間に適切に振り分け、tool choice を設定する", "topics": ["define-tools", "claude-code-subagents"] },
+        { "id": "2.4", "name": "Integrate MCP servers into Claude Code and agent workflows", "ja": "MCP サーバーを Claude Code やエージェントのワークフローに組み込む", "topics": ["claude-code-mcp", "mcp-architecture", "agent-credentials"] },
+        { "id": "2.5", "name": "Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively", "ja": "組み込みツール(Read、Write、Edit、Bash、Grep、Glob)を使い分ける", "topics": ["builtin-tools", "claude-code-permissions"] }
+      ]
+    },
+    {
+      "no": 3,
+      "domain": "claude-code-configuration-and-workflows",
+      "tasks": [
+        { "id": "3.1", "name": "Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization", "ja": "CLAUDE.md を階層・範囲・分割を意識して設定する", "topics": ["claude-md", "claude-code-config-scopes"] },
+        { "id": "3.2", "name": "Create and configure custom slash commands and skills", "ja": "カスタムスラッシュコマンドとスキルを作って設定する", "topics": ["claude-code-skills"] },
+        { "id": "3.3", "name": "Apply path-specific rules for conditional convention loading", "ja": "パスごとのルールで規約を条件付きで読み込ませる", "topics": ["claude-md"] },
+        { "id": "3.4", "name": "Determine when to use plan mode vs direct execution", "ja": "プランモードと直接実行の使い分けを判断する", "topics": ["claude-code-permission-modes"] },
+        { "id": "3.5", "name": "Apply iterative refinement techniques for progressive improvement", "ja": "繰り返し改善して少しずつ良くしていく", "topics": ["claude-code-prompting", "claude-code-context", "claude-code-parallel-sessions"] },
+        { "id": "3.6", "name": "Integrate Claude Code into CI/CD pipelines", "ja": "Claude Code を CI/CD パイプラインに組み込む", "topics": ["claude-code-headless", "claude-code-code-review", "agent-credentials"] }
+      ]
+    },
+    {
+      "no": 4,
+      "domain": "prompt-engineering-and-structured-output",
+      "tasks": [
+        { "id": "4.1", "name": "Design prompts with explicit criteria to improve precision and reduce false positives", "ja": "明確な基準を書いて精度を上げ、誤検知を減らす", "topics": ["be-clear-and-direct", "output-format-control", "claude-code-code-review"] },
+        { "id": "4.2", "name": "Apply few-shot prompting to improve output consistency and quality", "ja": "few-shot(例示)で出力の一貫性と質を上げる", "topics": ["multishot-prompting", "increase-consistency"] },
+        { "id": "4.3", "name": "Enforce structured output using tool use and JSON schemas", "ja": "tool use と JSON スキーマで構造化出力を強制する", "topics": ["structured-outputs", "strict-tool-use", "structured-output-schema-design"] },
+        { "id": "4.4", "name": "Implement validation, retry, and feedback loops for extraction quality", "ja": "抽出品質のために検証・再試行・フィードバックのループを作る", "topics": ["structured-outputs", "prompt-chaining", "api-errors", "success-criteria-evals"] },
+        { "id": "4.5", "name": "Design efficient batch processing strategies", "ja": "効率的なバッチ処理を設計する", "topics": ["batch-processing", "choosing-a-model"] },
+        { "id": "4.6", "name": "Design multi-instance and multi-pass review architectures", "ja": "複数インスタンス・複数パスのレビュー構成を設計する", "topics": ["claude-code-code-review", "prompt-chaining"] }
+      ]
+    },
+    {
+      "no": 5,
+      "domain": "context-management-and-reliability",
+      "tasks": [
+        { "id": "5.1", "name": "Manage conversation context to preserve critical information across long interactions", "ja": "長いやり取りでも重要な情報を保てるように会話のコンテキストを管理する", "topics": ["context-engineering", "context-windows", "compaction", "context-editing", "long-context-prompting"] },
+        { "id": "5.2", "name": "Design effective escalation and ambiguity resolution patterns", "ja": "エスカレーションとあいまいさの解消の仕方を設計する", "topics": ["customer-support-agents", "claude-code-prompting"] },
+        { "id": "5.3", "name": "Implement error propagation strategies across multi-agent systems", "ja": "マルチエージェント構成でのエラーの伝え方を設計する", "topics": ["tool-error-responses", "multi-agent-systems", "agent-state-persistence"] },
+        { "id": "5.4", "name": "Manage context effectively in large codebase exploration", "ja": "大きなコードベースを調べるときのコンテキストを管理する", "topics": ["claude-code-context", "claude-code-subagents", "builtin-tools"] },
+        { "id": "5.5", "name": "Design human review workflows and confidence calibration", "ja": "人によるレビューの流れと確信度の調整を設計する", "topics": ["human-review-and-monitoring", "success-criteria-evals"] },
+        { "id": "5.6", "name": "Preserve information provenance and handle uncertainty in multi-source synthesis", "ja": "複数の情報源をまとめるときに出どころを残し、不確かさを扱う", "topics": ["citations", "reduce-hallucinations", "multi-agent-systems", "pdf-support"] }
+      ]
+    }
+  ],
+  "scenarios": [
+    { "id": "support", "name": "Customer Support Resolution Agent", "domains": [1, 2, 5] },
+    { "id": "codegen", "name": "Code Generation with Claude Code", "domains": [3, 5] },
+    { "id": "research", "name": "Multi-Agent Research System", "domains": [1, 2, 5] },
+    { "id": "devtools", "name": "Developer Productivity with Claude", "domains": [2, 3, 1] },
+    { "id": "cicd", "name": "Claude Code for Continuous Integration", "domains": [3, 4] },
+    { "id": "extract", "name": "Structured Data Extraction", "domains": [4, 5] }
+  ],
+  "outOfScope": [
+    "ファインチューニング、Claude の内部構造や学習、Constitutional AI や RLHF",
+    "API の認証・請求・アカウント管理、OAuth やキーのローテーション、クラウドプロバイダーの設定",
+    "MCP サーバーのデプロイ",
+    "埋め込みとベクトルデータベース",
+    "computer use、画像入力(vision)、ストリーミング",
+    "レート制限と料金、ベンチマーク、プロンプトキャッシュの内部、トークン化"
+  ],
+  "outOfScopeNote": "公式試験ガイドの「範囲外」の一覧のうち、項目がはっきり読み取れたものだけを載せている。"
+}

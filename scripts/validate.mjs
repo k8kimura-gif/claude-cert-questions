@@ -27,6 +27,27 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
       if (!/^\d{4}-\d{2}-\d{2}$/.test(t.checked ?? '')) err(`${at}: checked が日付でない`);
     }
   }
+  // 体系学習ページの材料(learn/<資格>.json)。分野とタスクに割り当てたトピックが実在し、全トピックが載ること
+  const lpath = `learn/${cert}.json`;
+  if (existsSync(lpath)) {
+    const learn = readJson(lpath);
+    const placed = new Set();
+    const taskIds = new Set();
+    for (const d of learn.domains ?? []) {
+      if (!exam.domains.some((x) => x.id === d.domain)) err(`${lpath}: 分野 ${d.domain} が exams/${cert}.json にない`);
+      for (const t of d.tasks ?? []) {
+        if (!t.id || taskIds.has(t.id)) err(`${lpath}: タスク id がない、または重複 ${t.id}`);
+        taskIds.add(t.id);
+        if (!t.name || !t.ja) err(`${lpath} ${t.id}: name / ja がない`);
+        if (!Array.isArray(t.topics) || !t.topics.length) err(`${lpath} ${t.id}: topics がない`);
+        for (const id of t.topics ?? []) { if (!topics.has(id)) err(`${lpath} ${t.id}: トピック ${id} が ${tpath} にない`); placed.add(id); }
+      }
+    }
+    if (new Set((learn.domains ?? []).map((d) => d.domain)).size !== exam.domains.length) err(`${lpath}: 分野の数が exams/${cert}.json と合わない`);
+    for (const t of topics) if (!placed.has(t)) err(`${lpath}: トピック ${t} がどのタスクにもない`);
+    for (const s of learn.scenarios ?? []) if (exam.scenarioBased && !readJson(`questions/${cert}/scenarios.json`).some((x) => x.id === s.id)) err(`${lpath}: シナリオ ${s.id} がない`);
+  }
+
   const usedTopics = new Set();
   let withTopics = 0;
 
