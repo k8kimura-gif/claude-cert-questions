@@ -1676,5 +1676,292 @@
    "define-tools",
    "writing-tools-for-agents"
   ]
+ },
+ {
+  "id": "arch-prompt-041",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "extract",
+  "stem": "請求書の抽出スキーマでは、payment_due_date と purchase_order_number を必須の文字列にしている。抽出結果を 300 件抜き取って原本と照らすと、原本に支払期日の記載がない 41 件のうち 37 件で、請求日の 30 日後のような日付が入っていた。発注番号の記載がない請求書では、請求書番号が入っていた。プロンプトには「推測で値を埋めないこと」とすでに書いてある。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "2 つのフィールドを、値がないことを表せる形(null を許す型)にする",
+    "why": "正しい。必須の値を埋めるために、原本にない値を作る理由をなくす。"
+   },
+   {
+    "id": "b",
+    "text": "プロンプトの「推測で値を埋めないこと」を太字にして冒頭に移し、同じ注意を末尾にも繰り返して強調する",
+    "why": "同じ指示がすでにあるのに守られていない。スキーマが値を要求する限り、埋めようとする圧力は残る。"
+   },
+   {
+    "id": "c",
+    "text": "抽出した各値に、原本の該当箇所をそのまま引用した項目を付けさせ、引用が原本に見つからない値は検証で拒否する",
+    "why": "正しい。値を原本の記述に結び付け、根拠のない値を検出できる。"
+   },
+   {
+    "id": "d",
+    "text": "payment_due_date を required から外す代わりに、抽出の後のコードで、値がなければ請求日の 30 日後を補う",
+    "why": "原本にない値を、モデルの代わりにコードが作るだけである。下流には根拠のない期日が渡る。"
+   },
+   {
+    "id": "e",
+    "text": "抽出に使うモデルを上位のものに切り替え、文脈の理解の精度を上げて、推測による誤りを減らす",
+    "why": "スキーマが値を必須にしている限り、モデルを替えても値を埋めようとする原因は変わらない。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 4.3)は、原本に情報がないことがあるフィールドは任意(nullable)にして、必須のフィールドを満たすためにモデルが値を作り出すのを防ぐ、というスキルを挙げています。ハルシネーションを減らすためのドキュメントは、Claude に「分からない」と言うことを許すことと、主張の根拠となる引用を原文から抜き出させ、引用で裏付けられない主張を取り下げさせることを勧めています。\n\n見分け方: 同じ指示の強調(b)では、値を求めるスキーマの圧力が残ります。コードで補う(d)と、根拠のない値を作る主体が変わるだけです。モデルの変更(e)では、必須という原因が変わりません。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  ],
+  "topics": [
+   "structured-output-schema-design",
+   "reduce-hallucinations"
+  ]
+ },
+ {
+  "id": "arch-prompt-042",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "extract",
+  "stem": "請求書の抽出には strict: true を付けたツールを使っており、JSON の構文の誤りやスキーマ違反はなくなった。ところが、明細の金額の合計が請求書に書かれた総額と合わない抽出が、1 晩に約 120 件ある。原本を調べると、多くは値引きの行を明細から落としたもので、残りは税込と税抜の欄を取り違えたものだった。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "スキーマに、請求書に書かれた総額と、明細から計算した合計の両方の項目を持たせ、コードで比べて不一致を検出する",
+    "why": "正しい。書かれた総額と計算した合計を別々に持てば、意味の上の誤りを機械的に見つけられる。"
+   },
+   {
+    "id": "b",
+    "text": "strict: true に加えて、JSON スキーマに minimum や pattern の制約を足していき、合計の不一致もスキーマで防ぐ",
+    "why": "スキーマは各値の型や形式を縛るが、明細の合計が総額と一致するかのような、値どうしの関係は保証しない。"
+   },
+   {
+    "id": "c",
+    "text": "不一致の文書は、同じプロンプトのまま、合計が一致するまで最大 5 回まで抽出をやり直させる",
+    "why": "何が違ったかを伝えないので、同じ誤りを繰り返しやすい。値引きの行の落とし方も変わらない。"
+   },
+   {
+    "id": "d",
+    "text": "不一致のときは、元の文書、失敗した抽出結果、どの値がいくら合わないかという具体的な検証の誤りを付けて、抽出し直させる",
+    "why": "正しい。具体的な誤りを伝えれば、モデルは値引きの行や欄の取り違えを直せる。"
+   },
+   {
+    "id": "e",
+    "text": "総額のフィールドを削除し、明細の合計をそのまま総額として下流の業務システムに渡す",
+    "why": "不一致を検出する手段を失い、値引きの行を落とした誤りが、そのまま下流に渡る。"
+   }
+  ],
+  "answer": [
+   "a",
+   "d"
+  ],
+  "explanation": "正解は a と d です。試験ガイド(Task Statement 4.3)は、ツール使用による厳密な JSON スキーマは構文の誤りをなくすが、明細の合計が総額と合わない、値を別のフィールドに入れる、といった意味の誤りは防げないとしています。Task Statement 4.4 は、再試行のときに元の文書、失敗した抽出結果、具体的な検証の誤りを付けて、モデル自身に直させるスキルを挙げています。合計を検出しやすくするには、書かれた総額と計算した合計を両方抽出して比べる設計が当てはまります。\n\n見分け方: スキーマの制約(b)は値どうしの関係を検証しません。誤りを伝えない再試行(c)は同じ誤りを繰り返しやすい方法です。総額を捨てる(e)と、不一致に気付けなくなります。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+  ],
+  "topics": [
+   "structured-outputs",
+   "strict-tool-use"
+  ]
+ },
+ {
+  "id": "arch-prompt-043",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "cicd",
+  "stem": "自動レビューの指摘を 2 週間分(約 1,900 件)集計すると、開発者が「対応不要」として閉じた指摘が 64% あった。大半は、命名や改行の好み、根拠を示さない「〜の可能性がある」という推測、そして誤検知の多い「未使用の変数」の指摘である。プロンプトには「重要な問題に集中し、確信のある指摘だけを出すこと」とすでに書いてある。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "報告する問題(誤った結果を返すロジック、セキュリティの欠陥など)と報告しないもの(書式の好み、リンターが検査する項目など)を、具体的な基準として書く",
+    "why": "正しい。漠然とした指示ではなく、報告する種類としない種類を明示して精度を上げる。"
+   },
+   {
+    "id": "b",
+    "text": "「確信のある指摘だけを出すこと」を「確信度 90% 以上の指摘だけを出すこと」に書き換え、各指摘に確信度の数値を付けさせる",
+    "why": "「確信のある指摘だけ」のような一般的な指示は、具体的な種類の基準に比べて精度を上げない。数値にしても、基準のあいまいさは変わらない。"
+   },
+   {
+    "id": "c",
+    "text": "誤検知の多い「未使用の変数」の指摘は、その種類のプロンプトを改善できるまで一時的に出さないようにする",
+    "why": "正しい。誤検知の多い種類が、ほかの正確な指摘への信頼まで損なっている。"
+   },
+   {
+    "id": "d",
+    "text": "1 回のレビューで投稿する指摘の件数に 5 件までの上限を設け、開発者が読む量を減らす",
+    "why": "件数を絞っても、どの指摘を残すかの基準は変わらない。重要な指摘が落ちて、些細な指摘が残ることもある。"
+   },
+   {
+    "id": "e",
+    "text": "見落としを防ぐため、すべての指摘を critical として投稿し、開発者が必ず目を通すようにする",
+    "why": "重大度の意味がなくなり、指摘への信頼はさらに下がる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 4.1)は、「保守的に」や「確信の高い指摘だけを報告する」のような一般的な指示は、具体的な種類の基準に比べて精度を上げないとし、報告する問題(バグ、セキュリティ)と省くもの(軽微な書式、ローカルな流儀)を定めた具体的な基準を書くこと、誤検知の多い種類を一時的に止めて開発者の信頼を取り戻しながら、その種類のプロンプトを改善することをスキルとして挙げています。\n\n見分け方: 確信度の数値(b)は、確信に頼る絞り込みのままです。件数の上限(d)は基準を変えません。すべてを critical にする(e)と、重大度が意味を失います。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  ],
+  "topics": [
+   "claude-code-code-review",
+   "be-clear-and-direct"
+  ]
+ },
+ {
+  "id": "arch-prompt-044",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "cicd",
+  "stem": "SQL の文字列連結のような同じ種類の問題でも、レビューのたびに重大度の判定が critical と minor に分かれる。プロンプトには「critical: 重大な問題、major: 重要な問題、minor: 軽微な問題」とだけ書いてある。過去 1 か月の同じ種類の指摘 46 件を調べると、3 つの重大度にほぼ均等に分かれていた。判定を安定させる方法として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "各重大度の基準を、影響(データの漏えい、誤った結果、保守性の低下など)と、それに当たる条件で具体的に定義する",
+    "why": "正しい。どの重大度に当たるかを判断できる基準を与える。"
+   },
+   {
+    "id": "b",
+    "text": "重大度の区分を critical と minor の 2 つに減らし、どちらか迷う問題の判定が分かれる余地を小さくする",
+    "why": "区分を減らしても、どちらに当たるかの基準はあいまいなままで、境界の判定のぶれは残る。"
+   },
+   {
+    "id": "c",
+    "text": "各重大度について、判断の分かれやすいコードと、その判定と理由を示した例をプロンプトに加える",
+    "why": "正しい。具体的なコードの例で、あいまいな場合の判断のしかたを示す。"
+   },
+   {
+    "id": "d",
+    "text": "プロンプトに「重大度は慎重に、一貫した基準で判断すること」と書き足し、判定の重要さを強調する",
+    "why": "何をもって一貫とするかの基準がないので、判定は変わらない。"
+   },
+   {
+    "id": "e",
+    "text": "重大度の判定はやめ、レビューでは指摘だけを出力させて、重大度は開発者がそれぞれ判断する",
+    "why": "判定を安定させるのではなく、判定をやめるだけである。開発者の間でも判断が分かれる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 4.1)は、重大度ごとに具体的なコードの例を添えた明確な基準を定め、分類を安定させることをスキルとして挙げています。Task Statement 4.2 は、詳しい指示だけでは結果がばらつくとき、few-shot の例が一貫した出力を得る最も効果的な手法で、あいまいな場合の扱いを示せるとしています。プロンプトのベストプラクティスも、例は出力の形式、トーン、構成を導く最も確実な方法の 1 つだとしています。\n\n見分け方: 区分を減らす(b)のは基準のあいまいさを残します。「慎重に」(d)は判断の基準になりません。判定をやめる(e)のは、安定させることではありません。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  ],
+  "topics": [
+   "multishot-prompting",
+   "increase-consistency"
+  ]
+ },
+ {
+  "id": "arch-prompt-045",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "extract",
+  "stem": "文書の種別を document_type: enum [\"invoice\", \"contract\", \"receipt\"] で分類させている。1 晩の約 1 万件のうち、見積書や納品書など、どれにも当たらない文書が約 4% あり、それらはすべていずれかの種別に無理に分類されていた。また、表紙だけでは請求書か契約書か判断できない文書も、迷いなく分類されたかのように出力されていた。スキーマの改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "enum に \"other\" を加え、other のときに実際の種別を書き込む document_type_detail の項目を設ける",
+    "why": "正しい。想定外の種別を受け止めつつ、その中身を後から集計できる。"
+   },
+   {
+    "id": "b",
+    "text": "enum をやめて document_type を自由記述の文字列にし、文書から読み取った種別の名前をそのまま書かせる",
+    "why": "下流で振り分けや集計ができなくなり、同じ種別の表記もばらつく。"
+   },
+   {
+    "id": "c",
+    "text": "判断できない場合のために \"unclear\" を enum に加え、unclear の文書は人の確認に回す",
+    "why": "正しい。あいまいな文書を、確信のある分類と区別して扱える。"
+   },
+   {
+    "id": "d",
+    "text": "見積書、納品書、注文書など、思いつく限りの種別を enum に 20 個ほど加え、どの文書も当てはまるようにする",
+    "why": "想定外の種別は今後も出てくる。判断できない文書の受け皿にもならない。"
+   },
+   {
+    "id": "e",
+    "text": "どれにも当たらない文書は、最も近い種別に分類するよう、プロンプトに分類の手順として明記する",
+    "why": "現在の無理な分類を、指示で正当化するだけである。下流は誤った種別の文書を受け取り続ける。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 4.3)は、スキーマ設計の考慮点として、拡張しうる区分には enum に \"other\" と詳細を書く文字列を組み合わせる形を挙げ、あいまいな場合には \"unclear\" のような enum の値を加えることをスキルとしています。同じガイド(Task Statement 5.5)は、あいまいな文書を人の確認に回すことも挙げています。\n\n見分け方: 自由記述(b)にすると、下流で扱える形でなくなります。種別を増やす(d)だけでは、想定外の文書と判断できない文書の受け皿になりません。最も近い種別に寄せる(e)のは、無理な分類そのものです。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  ],
+  "topics": [
+   "structured-output-schema-design"
+  ]
+ },
+ {
+  "id": "arch-prompt-046",
+  "cert": "architect",
+  "domain": "prompt-engineering-and-structured-output",
+  "type": "multi",
+  "scenarioId": "extract",
+  "stem": "毎晩約 1 万件の文書の抽出を Message Batches API で行っている。現在は、結果の並び順が送ったリクエストの順と同じだと仮定して、n 番目の結果を n 番目の文書に対応付けている。先月、別の文書の抽出結果が業務システムに取り込まれる事故が 2 件あった。また、一部のリクエストが失敗したときは、1 万件のバッチ全体を作り直して送り直している。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "各リクエストの custom_id に文書の ID を入れ、結果は custom_id で文書に対応付ける",
+    "why": "正しい。結果は送った順に返るとは限らないので、custom_id で対応付ける。"
+   },
+   {
+    "id": "b",
+    "text": "順番が崩れないよう、バッチを 1,000 件ずつに分けて、前のバッチが終わってから次のバッチを送る",
+    "why": "バッチを小さくしても、その中の結果の順番は保証されない。処理にかかる時間も延びる。"
+   },
+   {
+    "id": "c",
+    "text": "結果のうち errored や expired になったリクエストだけを custom_id で特定し、それだけを新しいバッチで送り直す",
+    "why": "正しい。成功した結果は使い、失敗したものだけを送り直せば、無駄な処理と費用を避けられる。"
+   },
+   {
+    "id": "d",
+    "text": "結果を受け取ったら、各結果の作成時刻の昇順に並べ替えてから、送った順の文書に対応付ける",
+    "why": "結果の並びや時刻は、送った順と一致する保証がない。対応付けの鍵は custom_id である。"
+   },
+   {
+    "id": "e",
+    "text": "事故を防ぐため、Message Batches API をやめ、同期の Messages API で 1 件ずつ順番に送って処理する",
+    "why": "対応付けの誤りは custom_id で防げる。急がない夜間の大量処理に向いたバッチの利点を手放すことになる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Message Batches API のドキュメントによると、バッチの各リクエストには一意の custom_id を付け、結果は任意の順で返り、作成したときのリクエストの順と一致しないことがあるため、custom_id で結果をリクエストに対応付けます。各結果は succeeded、errored、canceled、expired のいずれかで、失敗したものは custom_id で特定して送り直せます。\n\n見分け方: バッチを小さくする(b)のも、時刻で並べ替える(d)のも、順番が保証されないことを解決しません。同期の API への切り替え(e)は、custom_id で防げる問題のためにバッチの利点を捨てることになります。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+  ],
+  "topics": [
+   "batch-processing"
+  ]
  }
 ]

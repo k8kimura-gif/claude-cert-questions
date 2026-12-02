@@ -74,11 +74,12 @@
   "answer": [
    "a"
   ],
-  "explanation": "正解は a です。Messages API のドキュメント(Handle tool calls)は、ツールが失敗したときも tool_result に is_error: true を付けて返し、\"failed\" のような汎用の文言ではなく、何が起きたかと次に何を試すべきかを書くよう勧めています。MCP の仕様も、ツール実行エラーは isError: true を付けた結果で返し、モデルが自分で修正できる行動につながる内容を含めるとしています。原因が分からず再試行を繰り返すこの場面では、種類と再試行の可否を返すのが当てはまります(どの項目で構造化するかは公式資料に定めがなく、設計の判断です)。\n\n見分け方: 空の結果を成功として返す(b)と、「該当なし」と区別できません。セッションの終了(c)は、回復できる失敗まで打ち切ります。ドキュメントはループの再試行にも上限を設けるよう勧めています。詳細を伏せて制限なく再試行する(d)と、入力の誤りのように直らない失敗で応答が返らなくなります。",
+  "explanation": "正解は a です。Messages API のドキュメント(Handle tool calls)は、ツールが失敗したときも tool_result に is_error: true を付けて返し、\"failed\" のような汎用の文言ではなく、何が起きたかと次に何を試すべきかを書くよう勧めています。MCP の仕様も、ツール実行エラーは isError: true を付けた結果で返すとしています。試験ガイド(Task Statement 2.2)は、構造化するエラー情報の例として errorCategory(transient/validation/permission)、isRetryable の真偽値、人が読める説明を挙げ、業務規則の違反には retriable: false と顧客向けの説明を付けるとしています。これらの項目名は MCP の標準フィールドではなく、アプリ側で決める項目です。\n\n見分け方: 空の結果を成功として返す(b)と、「該当なし」と区別できません。セッションの終了(c)は、回復できる失敗まで打ち切ります。詳細を伏せて制限なく再試行する(d)と、入力の誤りのように直らない失敗で応答が返らなくなります。",
   "refs": [
    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
    "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
-   "https://www.anthropic.com/research/writing-tools-for-agents"
+   "https://www.anthropic.com/research/writing-tools-for-agents",
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
   ],
   "topics": [
    "tool-error-responses",
@@ -1641,6 +1642,289 @@
   ],
   "topics": [
    "writing-tools-for-agents"
+  ]
+ },
+ {
+  "id": "arch-tool-040",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "research",
+  "stem": "統合のサブエージェントには、Web 検索を含む 14 個のツールを与えている。ログでは、統合のサブエージェントが、渡された調査結果をまとめる代わりに自分で検索をやり直すことが多い。一方で、日付や数値を 1 つ確かめるために、コーディネーターに検索を頼む往復も 1 件のレポートあたり平均 9 回ある。また、文書分析のサブエージェントは fetch_url(任意の URL の取得)で、渡された資料のリンク先だけでなく、関係のないサイトまで取得している。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "統合のサブエージェントのツールを役割に必要なものに絞り、事実を 1 つ確かめる用途に限った verify_fact のような範囲の狭いツールを与える",
+    "why": "正しい。役割の外のツールを持たせず、頻繁に必要になる確認だけを狭い範囲で許す。"
+   },
+   {
+    "id": "b",
+    "text": "統合のサブエージェントにも Web 検索を残したまま、システムプロンプトに「まず渡された結果を使い、検索は本当に必要なときだけ使うこと」と書く",
+    "why": "役割の外のツールを持つエージェントは、それを誤用しがちである。指示で控えさせても、検索をやり直す誤用は残りやすい。"
+   },
+   {
+    "id": "c",
+    "text": "fetch_url を、文書の URL であることを検証してから読み込む load_document のような、制約のあるツールに置き換える",
+    "why": "正しい。汎用のツールを制約のあるツールに替え、関係のない取得をツールの側で防ぐ。"
+   },
+   {
+    "id": "d",
+    "text": "役割の違いによる往復をなくし、どのサブエージェントでも同じ作業ができるよう、すべてのサブエージェントに同じ 14 個のツールを与えておく",
+    "why": "ツールが多いほど選択は不安定になり、役割の外の誤用も増える。"
+   },
+   {
+    "id": "e",
+    "text": "統合を始める前に、レポートに出てきうる日付と数値をコーディネーターがすべて検索しておき、まとめて統合に渡す",
+    "why": "どの事実の確認が要るかは、統合を進めるまで分からない。前もってすべてを調べると、使わない検索が大量に増える。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 2.3)は、エージェントに多すぎるツールを与えると選択の信頼性が下がり、専門外のツールを持つエージェントはそれを誤用しがちだ(例: 統合のエージェントが Web 検索をしようとする)としています。スキルとして、各サブエージェントのツールを役割に関係するものに絞ること、fetch_url を文書の URL を検証する load_document のような制約のあるツールに替えること、頻繁に必要な確認には統合のエージェントに verify_fact のような範囲の狭いツールを与え、複雑な場合はコーディネーター経由にすることを挙げています。\n\n見分け方: 指示で控えさせる(b)と、誤用しやすい状態が残ります。全員に同じツール(d)は選択を不安定にします。前もってすべて調べる(e)のは、無駄な検索を増やします。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://www.anthropic.com/research/writing-tools-for-agents"
+  ],
+  "topics": [
+   "writing-tools-for-agents",
+   "multi-agent-systems"
+  ]
+ },
+ {
+  "id": "arch-tool-041",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "support",
+  "stem": "MCP サーバーの process_refund は、失敗するとすべて isError: true と「返金に失敗しました」というテキストを返す。ログを見ると、決済サービスのタイムアウト(再試行すれば成功する)、返品期限切れ(規程上返金できない)、権限のない操作の 3 種類の失敗が混ざっていた。エージェントは返品期限切れでも 4〜5 回再試行し、タイムアウトのときには顧客に「返金できません」と答えている。エラー応答の改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "失敗はすべてツールの結果ではなく JSON-RPC のエラー(error オブジェクト)として返し、エージェントの処理を止める",
+    "why": "MCP の仕様では、API の失敗や業務の論理のエラーは、モデルが自分で修正できるよう isError: true を付けたツールの結果で返す。JSON-RPC のエラーは、未知のツールや不正な形式の要求などに使う。"
+   },
+   {
+    "id": "b",
+    "text": "結果に、エラーの種類(transient、validation、permission など)、再試行できるかを示す真偽値、人が読める説明を構造化して含める",
+    "why": "正しい。種類と再試行の可否が分かれば、エージェントは回復の手段を選べる。"
+   },
+   {
+    "id": "c",
+    "text": "返品期限切れのような業務規則の違反には、再試行できないことを示す項目と、顧客にそのまま伝えられる説明を含める",
+    "why": "正しい。再試行の無駄をなくし、エージェントが顧客に理由を適切に伝えられる。"
+   },
+   {
+    "id": "d",
+    "text": "失敗の種類にかかわらず、MCP サーバーの中で成功するまで再試行を続け、エージェントには成功したときだけ結果を返す",
+    "why": "返品期限切れのように再試行しても成功しない失敗で、応答が返らなくなる。"
+   },
+   {
+    "id": "e",
+    "text": "失敗したときは isError を付けずに空の結果を返し、エージェントが扱う結果の形を 1 種類にして単純にする",
+    "why": "失敗と「該当なし」が区別できなくなり、エージェントは誤った回答をしやすくなる。"
+   }
+  ],
+  "answer": [
+   "b",
+   "c"
+  ],
+  "explanation": "正解は b と c です。試験ガイド(Task Statement 2.2)は、一律のエラー応答(汎用の「操作に失敗しました」)ではエージェントが適切な回復を判断できないとし、errorCategory(transient/validation/permission)、isRetryable の真偽値、人が読める説明を含む構造化したエラー情報を返すこと、業務規則の違反には retriable: false と顧客向けの説明を含めることをスキルとして挙げています。これらの項目名は MCP の標準のフィールドではなく、アプリケーションの側で決めるものです。MCP の仕様によると、API の失敗や業務の論理のエラーは isError: true を付けたツールの結果で返し、モデルが自分で修正して再試行できる内容を含めます。\n\n見分け方: JSON-RPC のエラー(a)は、未知のツールや不正な形式の要求などに使うものです。無制限の再試行(d)は、直らない失敗で応答が返らなくなります。空の結果(e)は「該当なし」と区別できません。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  ],
+  "topics": [
+   "tool-error-responses",
+   "mcp-tools-spec"
+  ]
+ },
+ {
+  "id": "arch-tool-042",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "research",
+  "stem": "検索のサブエージェントは、検索 API がタイムアウトしたときも、該当する記事が本当になかったときも、同じ「結果 0 件」を返している。あるレポートでは、検索 38 回のうち 11 回がタイムアウトだったのに、統合のサブエージェントは「この分野の報道は見当たらない」と結論づけていた。また、別のジョブでは、タイムアウトが 1 回起きるたびに、コーディネーターが調査全体を中止して最初からやり直している。改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "タイムアウトのような一時的な失敗は検索のサブエージェントの中で再試行し、解決しないものだけを、試した内容と途中までの結果を付けてコーディネーターに返す",
+    "why": "正しい。回復できる失敗は手元で処理し、回復できないものだけを、判断に必要な情報とともに上げる。"
+   },
+   {
+    "id": "b",
+    "text": "失敗のときも 0 件として返す形は保ち、0 件が多い調査は、統合の段階で根拠の弱い結論として扱うよう指示する",
+    "why": "失敗と「該当なし」が区別されないままである。統合の側では、どの 0 件が失敗かを判断できない。"
+   },
+   {
+    "id": "c",
+    "text": "「アクセスに失敗した」と「検索は成功したが該当がなかった」を区別して返し、失敗には失敗の種類と試したクエリを含める",
+    "why": "正しい。コーディネーターは、再試行や別の方法を判断でき、統合も「見当たらない」と誤って結論づけない。"
+   },
+   {
+    "id": "d",
+    "text": "失敗の詳細はコーディネーターの判断を複雑にするので、「検索を利用できません」という汎用の状態だけを返す",
+    "why": "汎用の状態は、どのクエリで何が起きたかという、回復の判断に必要な情報を隠してしまう。"
+   },
+   {
+    "id": "e",
+    "text": "失敗の見落としを防ぐため、どのサブエージェントで失敗が起きても、調査全体を止めて最初からやり直す設定を、すべてのジョブに広げる",
+    "why": "1 つの失敗で全体を止めるのは、試験ガイドが避けるべきとする形である。成功した作業まで捨てることになる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。試験ガイド(Task Statement 2.2 と 5.3)は、アクセスの失敗(再試行の判断が必要)と、成功したが一致がなかった有効な空の結果を区別すること、一時的な失敗はサブエージェントの中で回復し、解決できないものだけを、試した内容と途中までの結果を付けてコーディネーターに伝えることを挙げています。また、エラーを黙って空の結果として成功扱いにすることと、1 つの失敗でワークフロー全体を終えることは、どちらも避けるべき形だとしています。\n\n見分け方: 0 件として返す(b)と、失敗と「該当なし」の区別がつきません。汎用の状態(d)は回復に必要な情報を隠します。全体を止める(e)と、成功した作業まで失います。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://www.anthropic.com/research/multi-agent-research-system"
+  ],
+  "topics": [
+   "tool-error-responses",
+   "multi-agent-systems"
+  ]
+ },
+ {
+  "id": "arch-tool-043",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "devtools",
+  "stem": "社内のコード検索の MCP ツール(シンボルの定義と参照を返す)の説明を、入力の形式、使う場面、Grep との違いまで含めて書き直したところ、シンボルの参照を調べる質問の 9 割でこのツールが使われるようになった。その後、別の目的でシステムプロンプトを改訂し、「コードについて答えるときは、必ず Grep で該当箇所を確かめること」という一文を加えた。改訂の後、このツールの利用は 1 割を切り、参照の見落としが増えた。ツールの説明は書き直したときのままである。対応として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "コード検索ツールの説明をさらに詳しくし、使う場面の例を 10 個ほど書き足して、Grep より優先されるようにする",
+    "why": "説明はすでに十分に効いていた。利用が落ちた原因はシステムプロンプトの一文で、説明を足しても指示の影響は残る。"
+   },
+   {
+    "id": "b",
+    "text": "加えた一文を、特定のツールを名指ししない書き方(例: 「回答の根拠になるコードの位置を示すこと」)に改める",
+    "why": "正しい。特定のツールに結び付いた指示が、よく書かれたツールの説明より強く働いている。"
+   },
+   {
+    "id": "c",
+    "text": "Grep を使えるツールから外し、エージェントがコードを調べるときにはコード検索ツールしか使えないようにする",
+    "why": "文字列の検索のように Grep が向く用途まで失う。指示とツールの説明が食い違う原因も残る。"
+   },
+   {
+    "id": "d",
+    "text": "システムプロンプトの中に、特定のツール名や語に結び付いて、ツールの選択を左右する指示がほかにもないかを見直す",
+    "why": "正しい。語に反応する指示は、よく書かれたツールの説明を上書きしうる。"
+   },
+   {
+    "id": "e",
+    "text": "コード検索ツールの名前を grep_symbols に変え、「Grep で確かめる」という指示にも当てはまるようにする",
+    "why": "名前を指示に合わせても、指示とツールの使い分けの食い違いは残る。紛らわしい名前で、ほかの選択の誤りも招く。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。試験ガイド(Task Statement 2.1)は、システムプロンプトの言い回しがツールの選択に影響し、特定の語に反応する指示が意図しないツールとの結び付きを生むとしています。スキルとして、よく書かれたツールの説明を上書きしうる、語に反応する指示がないかシステムプロンプトを見直すことを挙げています。この場面では、説明を書き直した後は使われていたので、利用が落ちた原因は加えた一文です。\n\n見分け方: 説明を足す(a)だけでは、指示の影響が残ります。Grep を外す(c)と、Grep が向く用途まで失います。名前を変える(e)のは、紛らわしい名前で別の誤りを招きます。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "define-tools",
+   "writing-tools-for-agents"
+  ]
+ },
+ {
+  "id": "arch-tool-044",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "devtools",
+  "stem": "社内の課題管理の MCP サーバーを、チーム全員の Claude Code でこのリポジトリから使えるようにしたい。サーバーには個人ごとのアクセストークンが必要である。また、1 人の開発者は、自分だけで試している実験用の MCP サーバーを、このリポジトリでだけ使いたい。ほかのメンバーには見せたくない。設定として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "課題管理のサーバーを、プロジェクトのルートの .mcp.json に定義してコミットし、トークンは ${ISSUE_TRACKER_TOKEN} のような環境変数の展開で参照する",
+    "why": "正しい。定義はチームで共有し、トークンは各自の環境から渡す。"
+   },
+   {
+    "id": "b",
+    "text": "課題管理のサーバーの定義に、各メンバーのトークンを書き込んだ .mcp.json をそのままコミットして配る",
+    "why": "トークンがリポジトリに残り、読める人すべてに漏れる。"
+   },
+   {
+    "id": "c",
+    "text": "実験用のサーバーを .mcp.json に追加してコミットし、ほかのメンバーには使わないよう口頭で伝えておく",
+    "why": "project スコープはチーム全員に共有される。見せたくないという条件に反する。"
+   },
+   {
+    "id": "d",
+    "text": "実験用のサーバーは、local スコープ(claude mcp add の既定)で追加する",
+    "why": "正しい。local スコープは、自分だけが現在のプロジェクトで使える。"
+   },
+   {
+    "id": "e",
+    "text": "課題管理のサーバーは、各メンバーが user スコープで自分の環境に追加し、手順を Wiki に書いて共有する",
+    "why": "user スコープは自分のすべてのプロジェクトで使える個人の設定で、リポジトリを通じて共有されない。各自の手作業で設定がずれる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "d"
+  ],
+  "explanation": "正解は a と d です。Claude Code の MCP のドキュメントによると、スコープは 3 つあり、local(既定)は現在のプロジェクトで自分だけが使え、project は .mcp.json を通じてプロジェクトの全員と共有され、user は自分のすべてのプロジェクトで使えます。.mcp.json は ${VAR} の形の環境変数の展開に対応しているので、定義を共有しながら、トークンは各自の環境から渡せます。\n\n見分け方: トークンを書き込む(b)と、秘密の値がリポジトリに残ります。実験用を .mcp.json に入れる(c)と全員に共有されます。user スコープ(e)は、リポジトリを通じて共有されない個人の設定です。",
+  "refs": [
+   "https://code.claude.com/docs/en/mcp"
+  ],
+  "topics": [
+   "claude-code-mcp",
+   "agent-credentials"
+  ]
+ },
+ {
+  "id": "arch-tool-045",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "single",
+  "scenarioId": "extract",
+  "stem": "抽出のパイプラインでは、process_document(document_id, action, options) という汎用のツールを 1 つだけ定義している。action には \"classify\"、\"extract\"、\"validate\" のいずれかを、options には自由な形のオブジェクトを渡す。説明は「文書を処理する」の 1 行である。ログでは、action の取り違えや、options に必要な項目が欠けた呼び出しが全体の 6% あった。戻り値の形も action によってばらばらで、後続の処理がそれを読み取れずに失敗している。改善策として適切なものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "目的ごとのツール(classify_document、extract_invoice_fields など)に分け、各々の入力スキーマと戻り値の形を定める",
+    "why": "正しい。各ツールの目的がはっきりし、入力の欠けはスキーマで防げ、戻り値も後続の処理が読める形に揃う。"
+   },
+   {
+    "id": "b",
+    "text": "ツールは 1 つのまま、説明に 3 つの action それぞれの使いどころと、options に入れる項目の名前と形式を詳しく書き足し、呼び出しの誤りを減らす",
+    "why": "説明を磨くことは有効だが、options は自由な形のままで、欠けた項目をスキーマで防げない。戻り値がばらばらな問題も残る。"
+   },
+   {
+    "id": "c",
+    "text": "action の値ごとに失敗した呼び出しの数を集計し、失敗の多い action は使わないよう、システムプロンプトで指示する",
+    "why": "必要な処理を使えなくするだけで、取り違えや入力の欠けの原因は残る。"
+   },
+   {
+    "id": "d",
+    "text": "options には何も渡さない決まりにして、必要な情報は document_id をもとに MCP サーバーの側で文書の中身から推測して補わせる",
+    "why": "入力の取り決めがないまま、推測に頼ることになる。推測を誤れば、別の失敗が生じる。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。試験ガイド(Task Statement 2.1)は、汎用のツールを、入力と出力の取り決めを定めた目的別のツールに分けることをスキルとして挙げています(例: 汎用の analyze_document を extract_data_points、summarize_content、verify_claim_against_source に分ける)。記事 Writing effective tools for agents も、ツールの機能が重なっていたり目的が曖昧だったりすると、エージェントはどれを使うべきか迷うとしています。\n\n見分け方: 説明の書き足し(b)は有効ですが、自由な形の options と、ばらばらの戻り値という原因が残ります。使わないよう指示する(c)のは必要な処理を捨てることです。サーバーの側で推測させる(d)のは、入力の取り決めを作らないまま推測に頼ることになります。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf",
+   "https://www.anthropic.com/research/writing-tools-for-agents",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "writing-tools-for-agents",
+   "define-tools"
   ]
  }
 ]

@@ -102,21 +102,21 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>向かないのは、すべてのエージェントが同じ文脈を共有する必要がある、またはエージェント間の依存が多い領域。多くのコーディングタスクは、調査より本当に並列化できる部分が少ない</li><li>オーケストレーターに委任の仕方を教える: 各サブエージェントには目的、出力の形式、使うツールと情報源の指針、明確な作業の境界を渡す。説明が足りないと、作業の重複や抜けが起きる</li><li>問い合わせの複雑さに応じた労力の規則をプロンプトに入れる(単純な事実確認は 1 エージェントで 3〜10 回のツール呼び出し、比較は 2〜4 のサブエージェント、など)</li><li>ツールが失敗していることをエージェントに知らせて適応させると、うまく働く。エラーのたびに最初からやり直すのは高くつき、利用者を苛立たせる</li><li>長い会話では、完了した作業の段階を要約し、重要な情報を外部のメモリに保存してから次に進む。上限が近づいたら、新しいサブエージェントを起こし、丁寧な引き継ぎで継続性を保つ</li><li>サブエージェントの成果を外部のシステムに保存して軽い参照だけをコーディネーターに渡すと、多段の処理での情報の損失と、大きな出力を会話の履歴に写すトークンの負担を減らせる</li><li>LLM による採点の基準: 事実の正確さ(主張が出典と合うか)、引用の正確さ、網羅性、出典の質、ツールの効率。人によるテストは、自動の評価が見逃す境界事例を見つける</li><li>本番では追跡(tracing)で失敗の原因を診断し、更新は rainbow deployment で新旧の版を並行させて段階的に移し、動いているエージェントを壊さないようにする</li></ul>
 <details class="sum"><summary>概要</summary><p>Anthropic の記事「How we built our multi-agent research system」は、Claude の Research 機能の構成と、本番で得た教訓をまとめたものです。主エージェント(lead agent)が調査を計画し、並行して検索するサブエージェントを作る、オーケストレーターとワーカーの構成です。サブエージェントはそれぞれのコンテキストウィンドウで質問の別の面を調べ、最も重要な内容に圧縮して主エージェントに返します。調査が終わると CitationAgent が文書とレポートから引用箇所を特定し、すべての主張を出典に帰属させます。マルチエージェントは主に、問題を解くのに十分なトークンを使えるようにすることで効き、価値が高く、並列化しやすく、1 つのコンテキストウィンドウを超える情報を扱うタスクに向きます。一方、エージェントはチャットの約 4 倍、マルチエージェントは約 15 倍のトークンを使います。本番では、エージェントは状態を持ち誤りが積み重なるため、エラーが起きた地点から再開できる仕組みと、再試行や定期的なチェックポイントのような決定的な安全策を組み合わせています。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 27 問</div>
+<div class="tmeta">このトピックの問題 32 問</div>
 </article>
 <article class="topic" id="t-agentic-workflow-patterns">
 <h4>ワークフローのパターン(チェーン・ルーティング・並列化・オーケストレーター・評価者)</h4>
 <ul class="points"><li>プロンプトチェーン: タスクを固定のサブタスクにきれいに分解できるときに向く。各呼び出しを易しくして、遅延と引き換えに精度を上げる。例は、マーケティング文を作ってから別の言語に翻訳する、アウトラインを書いて基準を満たすか確かめてから本文を書く</li><li>Prompting best practices も、途中の出力を確かめたいときや決まった処理の流れを強制したいときは、明示的なチェーン(順番の API 呼び出し)が今も役立つとしている</li><li>ルーティング: 別々に扱うほうがよい明確な種類があり、分類を正確に行えるときに向く。例は、一般的な質問・返金依頼・技術サポートを別々の処理、プロンプト、ツールへ送る、簡単な質問を小型で費用効率のよいモデルへ、難しい質問を高性能なモデルへ送る</li><li>並列化: 分割の例は、1 つのインスタンスが問い合わせを処理し、別のインスタンスが不適切な内容を審査するガードレールや、観点ごとに別の呼び出しで評価する自動評価。投票の例は、複数の異なるプロンプトでコードの脆弱性を審査して問題を指摘する、内容の不適切さを複数のプロンプトで判定する</li><li>複数の観点がある複雑なタスクでは、各観点を別々の LLM 呼び出しで扱うほうが一般に成績が良い</li><li>オーケストレーターとワーカー: 必要なサブタスクを予測できない複雑なタスクに向く(例: 変更するファイルの数と内容が依頼によって変わるコーディング)。並列化と形は似ているが、サブタスクが事前に決まっておらず、入力に応じてオーケストレーターが決める</li><li>評価者と最適化器: 明確な評価基準があり、反復による改善に測れる価値があるときに向く。人が具体的に指摘すると応答が良くなり、LLM がその指摘を出せることが目安。例は文学作品の翻訳</li></ul>
 <details class="sum"><summary>概要</summary><p>記事「Building effective agents」は、本番でよく見られるワークフローを 5 つ挙げています。プロンプトチェーンは、タスクを順番の段階に分け、各 LLM 呼び出しが前の段階の出力を処理する方法で、途中のどの段階にもプログラムによる検査(図の「ゲート」)を置けます。ルーティングは、入力を分類して、それに特化した後続の処理に振り分けます。並列化は、出力をプログラムで集約する方法で、独立したサブタスクを並行して動かす「分割(sectioning)」と、同じタスクを複数回動かして多様な出力を得る「投票(voting)」の 2 種類があります。オーケストレーターとワーカーは、中心の LLM がタスクを動的に分解してワーカーの LLM に任せ、結果を統合します。評価者と最適化器は、一方の呼び出しが応答を生成し、もう一方が評価とフィードバックを返すことをループで繰り返します。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 8 問</div>
+<div class="tmeta">このトピックの問題 10 問</div>
 </article>
 <article class="topic" id="t-claude-code-subagents">
 <h4>サブエージェントによるコンテキストの分離(Claude Code と Agent SDK)</h4>
 <ul class="points"><li>サブエージェントが向くのは、メインに要らない冗長な出力が出る作業、ツールや権限を制限したい作業、自己完結して要約を返せる作業</li><li>メインの会話が向くのは、やり取りの多い作業、計画・実装・テストのように段階が多くの文脈を共有する作業、小さな変更、遅延が重要な場面</li><li>独立した調査は、複数のサブエージェントで並行して進め、Claude が結果を統合できる(例: 認証、データベース、API のモジュールを並行して調べる)。調査の道筋が互いに依存しないときに最もよく働く</li><li>多くのサブエージェントが詳しい結果を返すと、メインのコンテキストを大きく消費しうる。ベストプラクティスは、短い要約を返させるよう勧めている</li><li>費用は主にトークン。新しいサブエージェントは会話が既に持つ文脈を集め直すため、かえって遅くなることもある。既定では同じモデル(またはより小さいモデル)が同じ作業をするので、答えが賢くなるわけではない</li><li>定義の必須フィールドは name と description。tools で使えるツールを制限でき(省くと使えるツールをすべて引き継ぐ)、model で Haiku のような安いモデルに回せる</li><li>Agent SDK では query() の agents パラメータでプログラムから定義する方法が推奨されている。AgentDefinition は description(いつ使うか)と prompt(システムプロンプト)が必須で、tools、model、maxTurns などは任意。Claude は Agent ツールでサブエージェントを呼び出す(system:init のツール一覧では Task と表示され、Claude Code v2.1.63 より前は tool_use ブロックでも Task)</li><li>メインのスレッドとして動くエージェントの tools から Agent を外すと、サブエージェントを起動できない。Agent SDK の allowedTools は列挙したツールを事前に許可するだけで使えるツールを絞らず、Agent のように確認なしで動くツールは列挙しなくても動く</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code のサブエージェントは、特定の種類の作業を受け持つ専用の AI アシスタントで、それぞれ自分のコンテキストウィンドウで、専用のシステムプロンプト、使えるツールの範囲、独立した権限を持って動きます。検索結果、ログ、ファイルの中身でメインの会話があふれるような作業を任せると、サブエージェントは自分のコンテキストで作業し、要約だけを返します。Claude は、変更を加えずにコードベースを検索・理解するときに組み込みの Explore に任せ、探索の結果をメインの会話のコンテキストに入れずに済ませます。Agent SDK でも同じで、サブエージェントの途中のツール呼び出しと結果はサブエージェントの中にとどまり、親には最後のメッセージだけが返ります。サブエージェント(フォークを除く)は新しい独立したコンテキストで始まり、メインの会話の履歴も既に読んだファイルも見えないため、Claude が作業を要約した委任のメッセージを書き、サブエージェントはそこから作業します。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/subagents" target="_blank" rel="noopener">Subagents in the SDK</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/permissions" target="_blank" rel="noopener">Configure permissions</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 13 問</div>
+<div class="tmeta">このトピックの問題 14 問</div>
 </article>
 
 </section>
@@ -128,7 +128,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>引き継ぐのは、受け手が持っていない文脈。共有していると思い込まない</li><li>委任の説明が足りないと、作業の重複、抜け、取り違えが起きる。記事では、短い指示だけを受けた複数のサブエージェントが同じ調査を重複して行った</li><li>要約で残すものの例: Claude Code のコンパクションは、設計上の決定、未解決のバグ、実装の詳細を残し、重複したツール出力を捨てる</li><li>サブエージェントは数万トークン以上を使って調べても、返すのは要約(多くは 1,000〜2,000 トークン)だけで、詳しい探索の文脈は中にとどめる</li><li>API のコンパクションでは、既定の要約が後で必要な内容を落とすとき、残すものを指定した独自の要約プロンプトを書ける</li><li>支払いや口座番号を扱うエージェント向けに Prompting best practices が勧める指示は、確認を行ったと言うのは、そのセッションのツールの結果が行動の前にそれを示したときだけにするよう求めている</li></ul>
 <details class="sum"><summary>概要</summary><p>作業を別のコンテキストや人に渡すときは、受け手が元の会話を見られないことを前提に、続きに必要な状態を渡します。記事 Effective context engineering for AI agents は、システムプロンプトの典型的な失敗の 1 つに、共有していない文脈を前提にすることを挙げ、コンテキストには最小限で情報価値の高いトークンを選ぶよう勧めています。Claude Code のサブエージェントは、フォークを除き新しいコンテキストで始まり、メインの会話の履歴も既に読んだファイルも見えないため、Claude が作業を要約した委任のメッセージを書きます。記事 How we built our multi-agent research system は、委任には目的、出力の形式、ツールと情報源の指針、作業の境界を含めるよう勧め、コンテキストの上限が近づいたときは新しいサブエージェントを起こし、丁寧な引き継ぎで継続性を保つとしています。記事 Building effective agents によると、エージェントは追加の情報や判断を求めて人に戻ることがあり、チェックポイントや障害に当たったときには人のフィードバックを待てます。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> ・ <a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a> ・ <a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> ・ <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 5 問</div>
+<div class="tmeta">このトピックの問題 9 問</div>
 </article>
 <div class="also"><span class="muted">あわせて読む</span><ul><li><a href="#t-claude-code-subagents">サブエージェントによるコンテキストの分離(Claude Code と Agent SDK)</a> <span class="muted">(1.2 で説明)</span></li></ul></div>
 </section>
@@ -140,28 +140,28 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>フレームワーク(Claude Agent SDK、Strands Agents SDK、Rivet、Vellum など)は始めやすくする一方、抽象化の層が内部のプロンプトと応答を見えにくくし、デバッグを難しくすることがある。まず LLM の API を直接使い、使うなら内部のコードを理解しておく。内部についての誤った思い込みは、よくある誤りの原因とされる</li><li>多くのパターンは数行のコードで実装できる。本番に移るときは、抽象化の層を減らして基本的な部品で作ることをためらわない</li><li>拡張された LLM は、自分で検索の問い合わせを作り、適切なツールを選び、残す情報を決められる。実装の方法の 1 つが Model Context Protocol</li><li>エージェントを実装するときの 3 つの原則: 設計を単純に保つ、エージェントの計画の手順を明示して透明性を優先する、ツールの十分な文書化とテストでエージェントとコンピューターのインターフェース(ACI)を丁寧に作る</li><li>人間とコンピューターのインターフェース(HCI)と同じだけの労力を ACI にかける。間違えにくい引数にする(poka-yoke)。SWE-bench 用のエージェントでは、ツールに絶対パスを必須にして相対パスの誤りをなくした</li><li>並列化の「分割(sectioning)」の例: 1 つのモデルのインスタンスが問い合わせを処理し、別のインスタンスが不適切な内容や依頼を審査するガードレール。同じ呼び出しで両方を扱うより性能がよい傾向がある</li><li>エージェントが最も価値を出すのは、会話と行動の両方が必要で、成功の基準が明確で、フィードバックのループがあり、意味のある人の監督を組み込める作業</li><li>コーディングのエージェントでも、自動テストは機能の確認に役立つが、システム全体の要件に合うかを確かめるには人のレビューが欠かせない</li><li>パターンは決まった型ではなく、組み合わせて調整するもの。成功の鍵は成績を測って改善を繰り返すことで、複雑さは結果が明らかに良くなるときだけ足す</li><li>記事の冒頭には、2024 年 12 月の公開以降ツールの状況が大きく変わったとして、Managed Agents の資料を参照するよう注記がある</li></ul>
 <details class="sum"><summary>概要</summary><p>Anthropic の記事「Building effective agents」は、ワークフローとエージェントをまとめて「エージェント的システム」と呼び、その中に構造上の区別を置いています。ワークフローは、LLM とツールをあらかじめ定めたコードの経路で動かすシステムです。エージェントは、LLM が自分の処理の進め方とツールの使い方を動的に決め、タスクの達成のしかたの制御を持つシステムです。記事は、できるだけ単純な解決策から始め、必要なときだけ複雑さを増すよう勧めています。エージェント的システムは遅延と費用を払ってタスクの成績を上げるもので、多くの用途では、検索と文脈内の例で 1 回の LLM 呼び出しを最適化すれば足ります。基本部品は、検索、ツール、メモリで拡張した LLM(augmented LLM)です。エージェントは実行中、各ステップで環境から「正解」(ツールの結果やコードの実行結果)を得て進み具合を確かめ、チェックポイントや行き詰まったときに人のフィードバックを求められ、最大の反復回数などの停止条件もよく設けます。自律的なため費用が高く誤りが積み重なるおそれがあるので、サンドボックスの環境で十分にテストし、適切なガードレールを設けるよう勧めています。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 8 問</div>
+<div class="tmeta">このトピックの問題 9 問</div>
 </article>
 <article class="topic" id="t-prompt-chaining">
 <h4>プロンプトの連鎖(chain complex prompts)</h4>
 <ul class="points"><li>プロンプトの連鎖は、作業を順に実行する複数の API 呼び出しに分けること</li><li>途中の出力を確かめたいときや、決まったパイプラインを強制したいときに役立つ</li><li>最もよく使う形は自己修正: 下書き → 基準に照らした見直し → 改善</li><li>各段階が別の呼び出しなので、どの時点でも記録、評価、分岐ができる</li><li>各プロンプトが 1 つの下位作業だけを扱うと、一貫性の誤りが減る(Increase output consistency)</li><li>多段階の推論の大半は adaptive thinking とサブエージェントの編成で Claude が内部で処理できる</li></ul>
 <details class="sum"><summary>概要</summary><p>プロンプトの連鎖は、作業を順に実行する複数の API 呼び出しに分ける手法です。Prompting best practices は、adaptive thinking とサブエージェントの編成によって、Claude は多段階の推論の大半を内部で処理できるとしたうえで、明示的な連鎖は、途中の出力を確かめたいときや、決まったパイプラインの構成を強制したいときに今も役立つとしています。最もよく使う形は自己修正で、下書きを作る、基準に照らして Claude に見直させる、見直しに基づいて Claude に改善させる、という流れです。各段階を別の API 呼び出しにするので、どの時点でも記録、評価、分岐ができます。Increase output consistency も、複雑な作業を小さく一貫した下位作業に分け、各プロンプトが 1 つの下位作業だけを扱うようにすると、規模の大きな処理での一貫性の誤りが減るとしています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> ・ <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency" target="_blank" rel="noopener">Increase output consistency</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 6 問</div>
+<div class="tmeta">このトピックの問題 7 問</div>
 </article>
 <article class="topic" id="t-customer-support-agents">
 <h4>カスタマーサポートのエージェント(タスクの分解・人への引き継ぎ・ガードレール)</h4>
 <ul class="points"><li>ガイドの成功の基準の例: 人の介入が必要な問い合わせを見分けて適切に引き継ぐ Escalation efficiency(目標 95% 以上)、人の介入なしで解決できた割合の Deflection rate(目安 70〜80%)、会話の初めと終わりで顧客の感情を保つか改善する Sentiment maintenance</li><li>ガードレールの例: 権限のない約束や合意をしない(Avoid contractual commitments)、応答が会社の方針や既知の事実に合うかを確かめる(Cross-check information)、明示的に必要で許可された場合を除き応答から PII を除く</li><li>プロンプトには、理想の対話を表す良いやり取りの例を少なくとも 4〜5 件加える。例にはガードレールやツール呼び出しを含めてよい</li><li>扱うタスクが多様なら、最初の問い合わせを振り分ける意図の分類器を加え、それぞれのツールとシステムプロンプトを持つ専用の会話へ送れる。ただし Claude の呼び出しが 1 回増え、遅延が増えうる</li><li>記事 Building effective agents によると、成功した解決にだけ課金する利用量ベースの料金を採る企業もあり、エージェントの有効性への自信を示している</li><li>Prompting best practices の、支払いや口座番号を扱うエージェント向けの推奨の指示文は、確認を行ったと言うのはそのセッションのツールの結果が行動の前にそれを示したときだけにするよう求めている。指示文は何も強制しないので、お金を動かすツールの呼び出しは人が承認する</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude のドキュメントのガイド Customer support agent は、サポートの対話を、質問への回答、情報の取得、依頼への対応といった複数のタスクを 1 つのやり取りにまとめたものと捉え、作る前に理想の対話を Claude にさせたいタスクごとに分解するよう勧めています。分解しておくと、タスクごとにプロンプトと評価を用意でき、テストケースで扱うべき対話の幅も分かります。成功の基準は、サポートのチームと一緒に、測れる目標を持つものとして定めます。口座の残高や契約の詳細のようにリアルタイムの情報が要る問い合わせには、ツールで顧客情報の照会、注文の詳細の取得、注文の取り消しなどを行えます。記事 Building effective agents も、カスタマーサポートは会話の流れと外部の情報や操作を組み合わせ、返金やチケットの更新をプログラムで扱え、利用者が定めた解決で成功を明確に測れるため、エージェントに向くとしています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat" target="_blank" rel="noopener">Customer support agent</a> ・ <a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener">Building effective AI agents</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 10 問</div>
+<div class="tmeta">このトピックの問題 16 問</div>
 </article>
 <article class="topic" id="t-claude-code-hooks">
 <h4>フックによる決定的な制御(Claude Code と Agent SDK)</h4>
 <ul class="points"><li>フックは例外のない規則のためのもの。ベストプラクティスの例では、.env を読まない、編集後に整形する、migrations を触らない、のうち「ほぼ守られる」では足りないものをフックに移し、Prefer named exports のように例外の多い規則は CLAUDE.md に残す</li><li>prompt と agent のフックは別のモデルが判断するので決定的ではない。確実に強制するには command、http、mcp_tool のフックを使い、フック自体が失敗したときも止めるなら onFailure: &quot;block&quot; を付ける</li><li>Claude Code のコマンドのフックは、終了コード 2 で動作を止め、標準エラーに書いた理由がイベントによっては Claude にフィードバックとして渡る</li><li>PreToolUse の deny の理由(permissionDecisionReason)は Claude に示される。複数のフックの判定が分かれたときは deny、defer、ask、allow の順に優先される</li><li>マッチャーはイベントの対象(ツールのフックではツール名)に対するパターン(例: &quot;Write|Edit&quot;、&quot;^mcp__&quot;)。MCP のツールの名前は mcp__&lt;server&gt;__&lt;action&gt; の形</li><li>Write|Edit に一致させたフックは、Claude が Bash のコマンドでファイルを書く場合には動かない。Bash での書き込みを止めるにはサンドボックスの設定を使う</li><li>updatedToolOutput は組み込みのツールと MCP のツールの両方で使える。以前からある updatedMCPToolOutput は MCP のツールの出力だけを置き換える</li><li>Prompting best practices は、支払いを扱うエージェント向けの推奨の指示文について、Claude を導くだけで何も強制しないとし、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めている</li></ul>
 <details class="sum"><summary>概要</summary><p>フックは、エージェントの実行の決まった時点(ツールの呼び出しの前後、セッションの開始、停止など)で利用者のコードを動かす仕組みです。Claude Code では設定ファイルの hooks にシェルコマンドなどを書き、Agent SDK ではオプションの hooks にコールバック関数を渡します(設定ファイルのシェルコマンドのフックも、settingSources が有効なら読み込まれます)。Claude Code のベストプラクティスは、モデルが読んで判断する非決定的な指示(プロンプト、CLAUDE.md、スキル)と、ハーネスが必ず適用する決定的な仕組み(フック、deny ルール、管理設定)を分け、毎回必ず起きてほしいこと、決して起きてはならないことは後者にするよう勧めています。PreToolUse はツールの実行前に走り、permissionDecision で呼び出しを許可(allow)、拒否(deny)、確認(ask)、保留(defer)でき、updatedInput で入力を書き換えられます。PostToolUse は実行後に走り、additionalContext でツールの結果に情報を足すほか、updatedToolOutput で Claude が見る前に出力を置き換えられます。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/agent-sdk/hooks" target="_blank" rel="noopener">Intercept and control agent behavior with hooks</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> ・ <a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener">Hooks reference</a> ・ <a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener">Automate actions with hooks</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 9 問</div>
+<div class="tmeta">このトピックの問題 12 問</div>
 </article>
 
 </section>
@@ -198,7 +198,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>claude --resume &lt;name&gt; は、名前が 1 つに一致すれば直接再開し、複数に一致すると名前を検索語にした選択画面を開く。/resume &lt;name&gt; は、名前が曖昧だとエラーになる</li><li>既定の表示名(作業ディレクトリの名前と 2 文字の接尾辞。例 my-app-3f)は再開の手がかりにならず、--resume に渡しても見つからない</li><li>--continue は claude -p や Agent SDK で作ったセッションを飛ばす</li><li>--fork-session を --resume や --continue と使うと、元のセッション ID を使い回さず、新しいセッション ID で再開する</li><li>/clear は空のコンテキストで新しい会話を始める。前のセッションは保存され、/resume で戻れる。/clear &lt;name&gt; で離れるセッションに名前を付けられる</li><li>コンパクションしたセッションを再開すると、最後の要約、要約されなかったメッセージ、その後のメッセージから続く</li><li>権限モードは、ターミナルから --continue や --resume で再開すると元のモードが戻る場合がある。claude -p --resume では新しい -p の実行と同じモードで始まる(plan モードは条件を満たせば戻る)</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code のセッションは、プロジェクトのディレクトリに結び付いてローカルに保存される会話で、中断した所から再開したり、別の方針を試すために分岐したり、作業を切り替えたりできます。CLI では claude --continue が現在のディレクトリで最も新しいセッションを開き、claude --resume は選択画面を開き、claude --resume &lt;name&gt; や claude --resume &lt;session-id&gt; で特定のセッションを直接再開します。セッションの中からは /resume で切り替えます。セッションには起動時の claude -n &lt;name&gt; や途中の /rename &lt;name&gt; で名前を付けられ、その名前で再開できます。名前を付けないセッションには最初のプロンプトを要約したタイトルが生成され、これも再開に使えます。再開すると会話の履歴、使っていたモデル、エージェントなどが戻りますが、--add-dir のような起動時のフラグは戻らないので、再開のときにもう一度渡します。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/sessions" target="_blank" rel="noopener">Manage sessions</a> ・ <a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI reference</a> ・ <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">Common workflows</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 1 問</div>
+<div class="tmeta">このトピックの問題 2 問</div>
 </article>
 <article class="topic" id="t-agent-state-persistence">
 <h4>長時間の作業の状態の保存と再開</h4>
@@ -221,14 +221,14 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>ツールは多ければよいわけではない。既存の API のエンドポイントをそのまま包むのはよくある誤り。影響の大きいワークフローに絞り、よく連続する複数の操作を 1 つのツールにまとめる(例: list_users・list_events・create_event の代わりに schedule_event)</li><li>名前空間(サービス別や資源別の接頭辞)で、似たツールの境界を示す。接頭辞か接尾辞かで評価結果が変わることもあり、自分の評価で選ぶ</li><li>応答は判断に役立つ情報を優先し、uuid や mime_type のような低水準の技術的な識別子は避ける。意味の分からない英数字の ID を意味のある言葉に置き換えるだけで、検索タスクの精度が大きく上がった</li><li>詳しさを選べる response_format(concise / detailed)のような引数で、必要なときだけ ID を返す方法がある</li><li>大きくなりうる応答には、ページ分割、範囲指定、絞り込み、切り詰めを、適切な既定値とともに入れる(Claude Code はツールの応答を既定で 25,000 トークンに制限)。切り詰めたときやエラーのときは、次に何をすべきかを具体的に伝える</li><li>ツールの説明は新しく入ったチームメンバーに説明するつもりで書く。引数名は user ではなく user_id のように曖昧さをなくす。説明の小さな改善でも成績が大きく変わることがある</li></ul>
 <details class="sum"><summary>概要</summary><p>Anthropic の記事「Writing effective tools for agents」は、ツールを決定的なシステムと非決定的なエージェントの間の取り決めと捉え、他の開発者向けの API と同じ感覚ではなく、エージェント向けに設計し直すよう勧めています。進め方は、試作を作って自分で試し、現実の使い方に基づく評価タスクを多数用意して評価を回し、結果(エージェントの推論、生の記録、ツール呼び出しの指標)を読んで改善する、の繰り返しです。記事は、ツール設計の原則として、作るツールを選ぶこと、名前空間で境界を示すこと、意味のある文脈を返すこと、トークン効率を考えて応答を設計すること、ツールの説明をプロンプトとして磨くことを挙げています。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/writing-tools-for-agents" target="_blank" rel="noopener">Writing effective tools for agents — with agents</a> ・ <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 11 問</div>
+<div class="tmeta">このトピックの問題 15 問</div>
 </article>
 <article class="topic" id="t-define-tools">
 <h4>ツールの定義と説明の書き方(tool_choice を含む)</h4>
 <ul class="points"><li>tool_choice は auto(tools があるときの既定。呼ぶかどうかを Claude が決める)、any(いずれかのツールを必ず使うが、どれかは指定しない)、tool(指定したツールを必ず使う)、none(使わない)の 4 つ</li><li>呼び出しの強制(any と tool)は、手動の拡張思考(thinking: {type: &quot;enabled&quot;})では使えない。Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1、Claude Mythos 5.1 では 400 エラーになる</li><li>強制できないときの代わり: auto と strict tool use(入力がスキーマに合うことを保証)、決まった形の JSON が必要なら構造化出力。auto がどのツールを選ぶかは、プロンプトでも左右できる</li><li>強制に対応するモデルでは、tool_choice: {&quot;type&quot;: &quot;any&quot;} と strict tool use を組み合わせると、いずれかのツールが呼ばれることと、入力がスキーマに従うことの両方を保証できる</li><li>any や tool で強制すると、応答はツールの呼び出しから始まり、その前に説明文は出ない。思考も行われない</li><li>ツールの応答は、次の判断に必要なフィールドだけを返す。Define tools は、不透明な内部参照ではなく、意味のある安定した識別子(slug や UUID)を返すよう勧めている</li><li>入力が複雑なツールには、スキーマに合う入力例を input_examples で示せる</li></ul>
 <details class="sum"><summary>概要</summary><p>利用者が定義するツールは、リクエストの tools パラメータに、name(正規表現 ^[a-zA-Z0-9_-]{1,128}$ に合う名前)、description(何をするか、いつ使うか、どう振る舞うか)、input_schema(引数を表す JSON Schema)で定義します。公式ドキュメント(Define tools)は、極めて詳しい説明を書くことを、ツールの性能を左右する「群を抜いて最も重要」な要素としています。説明には、ツールが何をするか、いつ使うべきか(使うべきでないか)、各パラメータの意味と動作への影響、返さない情報などの注意点や制限を書き、1 つのツールに少なくとも 3〜4 文を目安にします。関連する操作は action パラメータを持つ少数のツールにまとめ、複数のサービスにまたがるときはサービス名の接頭辞を付けると、選択の迷いが減るとされます。Claude がツールを呼ぶかどうかは tool_choice で制御しますが、呼び出しを強制する指定には、モデルと設定による制約があります。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools" target="_blank" rel="noopener">Define tools</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 9 問</div>
+<div class="tmeta">このトピックの問題 12 問</div>
 </article>
 
 </section>
@@ -240,14 +240,14 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>tool_result の is_error は任意のフィールドで、ツールが失敗したか呼び出しが不正だったときに true にする。失敗したときも、tool_use ブロックごとに tool_result を 1 つ返す</li><li>エラーの文面には、何が起きたかと次に試すべきことを書く(例: &quot;Rate limit exceeded. Retry after 60 seconds.&quot;)。Claude は推測せずに回復や方針の変更ができる</li><li>必須パラメータの欠落などの不正な呼び出しは、説明が足りないことが多い。開発中は description を詳しくして試し直す。strict: true を使うと不正な入力そのものをなくせる</li><li>MCP のツール実行エラーは、モデルが自分で修正し、引数を変えて再試行するための、行動につながる内容を含む。クライアントはツール実行エラーをモデルに渡すべき(SHOULD)。プロトコルエラーは渡してもよい(MAY)が、回復につながる可能性は低い</li><li>記事 How we built our multi-agent research system は、ツールが失敗していることをエージェントに知らせて適応させるとうまく働くとし、それを再試行の処理(retry logic)や定期的なチェックポイントといった決定的な安全策と組み合わせている。エラーのたびに最初からやり直すのは高くつくとしている</li><li>サーバーツール(Web 検索など)のエラーには is_error を返さない。API がツールの結果ブロックの中でエラーを返す</li><li>エラーをどの項目(種類、再試行の可否など)で構造化するかや、「該当なし」と障害をどう区別するかは、公式資料に定めがない。上の原則を場面に当てはめて設計する</li></ul>
 <details class="sum"><summary>概要</summary><p>ツールが失敗したときの返し方は、エージェントが次に何をするかを左右します。Messages API のドキュメント(Handle tool calls)は、クライアントツールが失敗したときや呼び出しが不正だったときも、tool_result に is_error: true を付けて返すよう定めています。Claude はそれを受けてツールを呼び直すか、利用者に事情を伝えられるため、ループで許す再試行の回数には上限を設けます。エラーの文面は &quot;failed&quot; のような汎用の文言ではなく、何が起きたかと次に何を試すべきかを書くよう勧めています。MCP の仕様は、エラーを 2 種類に分けます。未知のツール、不正な形式のリクエスト、サーバーのエラーはプロトコルエラーで、JSON-RPC のエラーとして返します。API の失敗、入力の検証エラー、業務ロジックのエラーはツール実行エラーで、ツールの結果に isError: true を付けて返します。記事 Writing effective tools for agents も、不透明なエラーコードやトレースバックではなく、具体的で行動につながる改善点を伝えるようエラー応答を設計するよう勧めています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" target="_blank" rel="noopener">Handle tool calls</a> ・ <a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Tools (MCP specification)</a> ・ <a href="https://www.anthropic.com/research/writing-tools-for-agents" target="_blank" rel="noopener">Writing effective tools for agents — with agents</a> ・ <a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener">How we built our multi-agent research system</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 7 問</div>
+<div class="tmeta">このトピックの問題 9 問</div>
 </article>
 <article class="topic" id="t-mcp-tools-spec">
 <h4>MCP のツール仕様(モデル制御とエラー処理)</h4>
 <ul class="points"><li>ツール実行エラーには、モデルが引数を直して再試行できるような具体的な内容を書く。クライアントはツール実行エラーをモデルに渡すべき(SHOULD)とされる</li><li>プロトコルエラーをモデルに渡してもよいが(MAY)、回復につながる可能性は低い</li><li>サーバーが守るべきこと: すべての入力の検証、適切なアクセス制御、呼び出し回数の制限、出力の無害化</li><li>クライアントが行うべきこと: 機微な操作の前に利用者に確認する、呼び出す前に入力を利用者に見せる、結果を LLM に渡す前に検証する、タイムアウトを設ける、監査のために記録する</li></ul>
 <details class="sum"><summary>概要</summary><p>MCP のツールは、サーバーが公開し、言語モデルが呼び出す関数です。各ツールは名前で一意に識別され、スキーマを表すメタデータを持ちます。ツールはモデルが制御する(model-controlled)ものとして設計されていて、モデルが文脈と利用者の依頼から判断して発見し、呼び出します。ただし、安全のため、ツールの呼び出しを人が拒否できるようにしておくべきだとされています。ツールのエラーの伝え方は 2 種類あります。プロトコルエラーは、未知のツールや不正な形式のリクエストなど、リクエストの構造そのものの問題で、通常の JSON-RPC のエラーとして返します。ツール実行エラーは、API の失敗、入力値の検証エラー、業務ロジックのエラーで、ツールの結果に isError: true を付けて返します。</p></details>
 <div class="src"><a href="https://modelcontextprotocol.io/specification/2026-07-28/server/tools" target="_blank" rel="noopener">Tools (MCP specification)</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 4 問</div>
+<div class="tmeta">このトピックの問題 5 問</div>
 </article>
 
 </section>
@@ -265,7 +265,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>local スコープは、個人の開発用サーバー、実験的な設定、バージョン管理に入れたくない認証情報を持つサーバーに向く。user スコープは、複数のプロジェクトで使う個人用のユーティリティや開発ツールに向く</li><li>claude mcp add はスコープを指定しないと local に追加する。--scope project や --scope user で変える</li><li>同じサーバーが複数の場所で定義されていると、優先度の高い定義(local → project → user → プラグイン → claude.ai のコネクタ)だけを使う。項目はスコープをまたいで結合されない</li><li>対話型のセッションでは、.mcp.json のサーバーを使う前に承認を求める。claude -p や Agent SDK のセッションでは確認を出せないため、確認なしで読み込む</li><li>tool search は既定で有効で、MCP のツールの定義は Claude が必要とするまで読み込まれない。セッションの開始時にはツール名とサーバーの指示だけが入る。サーバーごとのツール数に固定の上限はなく、実際の上限はコンテキストの予算</li><li>サーバーの作者は、サーバーの指示(instructions)を書いておくと、Claude がいつそのサーバーのツールを探すべきかの手がかりになる</li><li>MCP のツール名は mcp__&lt;サーバー名&gt;__&lt;ツール名&gt; の形になり、allowedTools や権限ルールではこの名前を使う</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code は MCP サーバーに接続して、課題管理、監視、データベースなどの外部のツールやデータを使えます。公式ドキュメントは、審査済みのコネクタを Anthropic Directory で探せ、そこに載っているリモートサーバーは claude mcp add で追加できると案内し、自作の手引きも示しています。一方で、接続する前に各サーバーを信頼できるか確かめるよう警告しており、外部のコンテンツを取得するサーバーはプロンプトインジェクションの危険をもたらしうるとしています。設定のスコープは 3 つです。local は既定で、追加したプロジェクトだけで読み込まれ、自分専用です(~/.claude.json に保存)。project はプロジェクトのルートの .mcp.json に保存し、バージョン管理でチームと共有します。user は自分のすべてのプロジェクトで読み込まれ、共有されません(~/.claude.json に保存)。.mcp.json は環境変数の展開に対応し、設定を共有しながら API キーなどの値を外から渡せます。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/mcp" target="_blank" rel="noopener">Connect to external tools with MCP (Agent SDK)</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 6 問</div>
+<div class="tmeta">このトピックの問題 7 問</div>
 </article>
 <article class="topic" id="t-mcp-architecture">
 <h4>MCP のアーキテクチャ(参加者とプリミティブ)</h4>
@@ -279,7 +279,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>.mcp.json で参照した変数が未設定で既定値もないときも、設定は読み込まれる。claude mcp list に警告が出て、${VAR} の文字列のまま使われる</li><li>リモートサーバーの url と headers では、Claude Code 自身の認証情報(ANTHROPIC_API_KEY など)、クラウドの認証情報、NPM_TOKEN のような環境の認証情報に当たる変数名は、設定の有無にかかわらず空として読まれる。渡したいときは自分で名付けた変数に写して参照する</li><li>GitHub Actions では、Claude の認証情報をリポジトリのシークレット(ANTHROPIC_API_KEY など)に置き、ワークフローで ${{ secrets.ANTHROPIC_API_KEY }} のように参照する</li><li>CLAUDE_CODE_SUBPROCESS_ENV_SCRUB を 1 にすると、Bash、フック、stdio の MCP サーバーなどのサブプロセスの環境から認証情報を取り除く。GITHUB_TOKEN などは gh が動くよう残すので、GitHub Actions のジョブには必要最小限の permissions を与える</li><li>最小権限(Agent SDK): ファイルシステムは必要なディレクトリだけをマウントし、ネットワークはプロキシで特定のエンドポイントに絞り、認証情報はプロキシで注入してエージェントに直接見せない</li><li>GitHub の MCP サーバーの例: 対象のリポジトリにアクセスできる fine-grained の個人アクセストークンを作り、Authorization ヘッダーで渡す</li><li>MCP の local スコープは、バージョン管理に入れたくない認証情報を持つサーバーにも向くとされる</li></ul>
 <details class="sum"><summary>概要</summary><p>エージェントが外部のサービスを使うには認証情報が要りますが、値を設定ファイルやワークフローに直接書くと、リポジトリに入ってしまいます。Claude Code の MCP のドキュメントによると、.mcp.json は環境変数の展開に対応しており、サーバーの command、args、env、url、headers の値に ${VAR} や ${VAR:-default} と書くと、環境変数の値に置き換わります。これにより、チームが設定を共有しながら、API キーのような機微な値を環境ごとに渡せるとされています。Agent SDK でも、MCP サーバーの env フィールドや HTTP ヘッダーで認証情報を渡します。CI については、GitHub Actions のドキュメントが、API キーや OAuth トークンを直接リポジトリにコミットせず、GitHub Secrets に保存してワークフローから参照するよう警告し、ワークフローには必要な権限だけを与えるよう勧めています。Agent SDK の安全なデプロイのガイドは、最小権限の 1 つとして、認証情報を直接渡さずエージェントの境界の外のプロキシで注入する方法を挙げています。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/mcp" target="_blank" rel="noopener">Connect to external tools with MCP (Agent SDK)</a> ・ <a href="https://code.claude.com/docs/en/github-actions" target="_blank" rel="noopener">Claude Code GitHub Actions</a> ・ <a href="https://code.claude.com/docs/en/env-vars" target="_blank" rel="noopener">Environment variables</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/secure-deployment" target="_blank" rel="noopener">Securely deploying AI agents</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 4 問</div>
+<div class="tmeta">このトピックの問題 5 問</div>
 </article>
 
 </section>
@@ -298,7 +298,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>ルールの例: &quot;Bash(npm run test *)&quot; を allow に、&quot;Read(./.env)&quot; を deny に書く。Edit ルールはファイルを編集するすべての組み込みツールに適用される</li><li>Bash のようにツール名だけの deny ルールは、そのツールを Claude のコンテキストから取り除く。Bash(rm *) のようにパターンを付けると、一致する呼び出しだけを止める</li><li>Read の拒否ルールは同じパスへの Edit と Write も止める。NotebookEdit は対象外なので、どのツールにも変えさせないパスには Edit の拒否ルールを加える</li><li>設定ファイルは、ユーザー(~/.claude/settings.json)、共有のプロジェクト(.claude/settings.json)、個人のプロジェクト(.claude/settings.local.json)、組織の管理設定。優先順位は高い順に、管理設定、コマンドライン、個人のプロジェクト、共有のプロジェクト、ユーザー</li><li>.claude/settings.json をコミットすると、リポジトリを取得した全員が同じ権限、フック、プラグインの設定を使う。権限の確認で &quot;Yes, and don&#39;t ask again&quot; を選ぶと、allow ルールが .claude/settings.local.json に保存される</li><li>サンドボックスは、シェルコマンド(Bash、PowerShell、Monitor)とその子プロセスのファイルシステムとネットワークへのアクセスを OS のレベルで制限する。既定では無効で、/sandbox か sandbox.enabled で有効にする</li><li>サンドボックスの既定の書き込み先は、作業ディレクトリ、利用者ごとの一時ディレクトリ、追加したディレクトリ。ネットワークは許可したドメインを確かめるプロキシを通る(許可ドメインは最初は空)</li><li>サンドボックスの制限は、プロンプトインジェクションが Claude の判断を回避しても適用される。Claude のファイルツール、MCP サーバー、フックはサンドボックスの外で動く</li><li>Manual モードでは、Bash コマンドやファイルの変更は承認を求める。読み取り専用の操作は作業ディレクトリの中なら承認不要</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code では、どのツールを確認なしで使えるか、どれを使えないかを権限ルールで指定します。ルールには allow(確認なしで使える)、ask(使う前に確認する)、deny(使えない)の 3 種類があり、deny、ask、allow の順に評価されて最初に一致したものが結果になります。より具体的な allow ルールでも、一致する deny ルールの例外にはできません。ルールは settings.json の permissions に書き、/permissions の画面でも確認や追加ができます。権限ルールはモデルではなく Claude Code が強制するもので、プロンプトや CLAUDE.md の指示ではルールは変わりません。Read と Edit の拒否ルールは、組み込みのファイルツールと、Claude Code が解析できるリダイレクトや cat、sed などのファイルコマンドに適用されますが、ファイルを名指ししないコマンドや、Python や Node のスクリプトのように間接的に読み書きするサブプロセスには適用されません。OS のレベルで強制するには Bash のサンドボックスを有効にし、権限とサンドボックスを補い合う層として両方を使います。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a> ・ <a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings files and precedence</a> ・ <a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener">Configure the sandboxed Bash tool</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 5 問</div>
+<div class="tmeta">このトピックの問題 6 問</div>
 </article>
 
 </section>
@@ -314,14 +314,14 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>.claude/rules/ には話題ごとのファイル(testing.md など)を置ける。paths のないルールは起動時に .claude/CLAUDE.md と同じ優先度で読み込まれ、フロントマターの paths に glob(例 &quot;src/api/**/*.ts&quot;)を書いたルールは、一致するファイルを Read、Write、Edit で扱うときに読み込まれる</li><li>@path/to/import でほかのファイルを取り込める。相対パスは取り込み元のファイルから解決し、再帰は最大 4 段。取り込んだファイルは一緒に読み込まれるため、長いファイルの整理には役立つがコンテキストの消費は減らない</li><li>読み込まれたかは、まず /context(fullscreen では /context all)の内訳で確かめる。/memory はユーザーとプロジェクトのメモリファイルの場所を一覧し、開いて編集でき、auto memory の切り替えもできる。下の階層の CLAUDE.md は必要時に読み込まれるので起動時の内訳には出ない</li><li>claude -p は対話のセッションと同じように CLAUDE.md などを見つけて読み込む。--bare を付けると CLAUDE.md、フック、スキルなどの自動検出を飛ばす</li><li>2 つの指示が矛盾すると、Claude はどちらかを任意に選ぶことがある。CLAUDE.md、下の階層の CLAUDE.md、.claude/rules/ を定期的に見直す</li><li>決まった時点で必ず実行したいこと(コミットの前、ファイルの編集の後など)はフックにする。組織として強制する規則は、管理設定の permissions.deny などに書く</li><li>ベストプラクティスは、Claude がコードから読み取れないこと(テストや型検査のコマンド、紛らわしい箇所、リポジトリにない決定、2 回直したこと)だけを書くよう勧め、アーキテクチャやファイル構成を書く助言は古いものとしている。/init で出発点を作れる(既にあるときは上書きせず改善を提案する)</li><li>個人の、そのプロジェクトだけの指示は CLAUDE.local.md に書いて .gitignore に加える。全プロジェクトに当てはまる個人のルールは ~/.claude/rules/ に置ける</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code の各セッションは新しいコンテキストで始まり、CLAUDE.md はセッションをまたいで持ち越す永続的な指示を書く Markdown のファイルです。置き場所でスコープが決まり、管理ポリシー(組織全体)、ユーザー(~/.claude/CLAUDE.md、自分の全プロジェクト)、プロジェクト(./CLAUDE.md か ./.claude/CLAUDE.md、バージョン管理でチームと共有)、ローカル(./CLAUDE.local.md、自分だけ)があります。作業ディレクトリとその上の階層の CLAUDE.md は起動時に読み込まれ、下の階層のものは Claude がその下のファイルを読む・書く・編集するときに読み込まれます。見つかったファイルは上書きし合わず、連結されます。CLAUDE.md は強制される設定ではなくコンテキストとして扱われるため、確かめられる具体的な指示を短く書き、1 ファイル 200 行未満を目安にします。コードベースの一部にだけ関係する指示はパスを絞ったルールに、複数の手順からなる作業はスキルに移します。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">How Claude remembers your project</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> ・ <a href="https://code.claude.com/docs/en/debug-your-config" target="_blank" rel="noopener">Debug your configuration</a> ・ <a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Run Claude Code programmatically</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 12 問</div>
+<div class="tmeta">このトピックの問題 15 問</div>
 </article>
 <article class="topic" id="t-claude-code-config-scopes">
 <h4>Claude Code の設定の置き場所と共有の範囲(プロジェクトと個人)</h4>
 <ul class="points"><li>設定の優先順位は高い順に、管理設定、コマンドライン(--settings)、プロジェクトの個人、共有のプロジェクト、ユーザー。permissions.allow のような多くのリストは上書きせず統合される</li><li>.claude/settings.local.json は、Claude Code が書くときに git の除外に加える。手で作ったときは自分で .gitignore に加える。権限の確認で &quot;Yes, and don&#39;t ask again&quot; を選ぶと、allow ルールがこのファイルに保存される</li><li>settings.json の権限やフックは Claude Code が直接適用し、Claude が従うかに関係なく強制される。CLAUDE.md や .claude/rules/ は強制されない指示</li><li>同じ名前のスキルは Enterprise、個人、プロジェクトの順に優先する。同じ名前のサブエージェントは、管理設定、--agents、.claude/agents/、~/.claude/agents/、プラグインの順に優先する</li><li>~/.claude/CLAUDE.md はプロジェクトの CLAUDE.md と一緒に読み込まれ、矛盾するとどちらに従うかは決まらない。応答のスタイルやコミットの形式のように、どこでも当てはまる好みだけを書く</li><li>そのプロジェクトだけの個人の指示は ./CLAUDE.local.md に書き、.gitignore に加える</li><li>.claude/commands/ と ~/.claude/commands/ は単一ファイルのコマンドで、今も動く。新しく作るならスキルが勧められている</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code は、指示、設定、スキル、サブエージェント、メモリを、プロジェクトのディレクトリとホームディレクトリの ~/.claude から読み込みます。公式ドキュメント(Explore the .claude directory)は、プロジェクトのファイルは git にコミットしてチームと共有し、~/.claude のファイルは自分の全プロジェクトに適用される個人の設定だと説明しています。同じ種類のファイルに、共有用と個人用の置き場所が対になっています。CLAUDE.md はプロジェクト(./CLAUDE.md か ./.claude/CLAUDE.md)とユーザー(~/.claude/CLAUDE.md)、設定は共有のプロジェクト(.claude/settings.json)、プロジェクトの個人(.claude/settings.local.json)、ユーザー(~/.claude/settings.json)、スキルは .claude/skills/ と ~/.claude/skills/、サブエージェントは .claude/agents/ と ~/.claude/agents/、MCP サーバーはプロジェクトの .mcp.json と個人の ~/.claude.json です。組織全体には、管理設定や管理ポリシーの CLAUDE.md を配布できます。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/claude-directory" target="_blank" rel="noopener">Explore the .claude directory</a> ・ <a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">Settings files and precedence</a> ・ <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">How Claude remembers your project</a> ・ <a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Extend Claude with skills</a> ・ <a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener">Create custom subagents</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 11 問</div>
+<div class="tmeta">このトピックの問題 12 問</div>
 </article>
 
 </section>
@@ -333,7 +333,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>allowed-tools: スキルを呼び出したターンの間、列挙したツールを確認なしで使えるよう許可する。次のメッセージを送ると許可は消える。使えるツールを制限するものではない</li><li>disallowed-tools: スキルが有効な間、列挙したツールを使えるツールから取り除く。次のメッセージを送ると制限は消える。すべてのスキルとプロンプトで止めるなら、権限設定の deny ルールを使う</li><li>argument-hint: 補完のときに期待する引数を示す(例 [issue-number])。引数は本文の $ARGUMENTS、位置で取り出す $ARGUMENTS[N] や $N で受け取る</li><li>context: fork: スキルを新しいサブエージェントで実行する。種類は agent で選び(Explore、Plan、general-purpose、.claude/agents/ の定義など。省略時は general-purpose)、サブエージェントは会話の履歴を見ない。結果はメインの会話に返る</li><li>disable-model-invocation: true にすると Claude は自分では呼び出さない(デプロイのように副作用のある作業向け)。user-invocable: false にすると Claude だけが呼び出せる</li><li>呼び出されたスキルの内容は 1 つのメッセージとして会話に入り、その後のターンでも残る。Claude Code はスキルのファイルを後のターンで読み直さない</li><li>Claude Code のスキルは Agent Skills のオープンな標準に従い、呼び出しの制御やサブエージェントでの実行などを拡張している</li></ul>
 <details class="sum"><summary>概要</summary><p>スキルは、SKILL.md に書いた指示で Claude ができることを広げる仕組みです。Claude は関係があるときにスキルを使い、利用者は /skill-name で直接呼び出せます。カスタムコマンドはスキルに統合され、既存の .claude/commands/ のファイルも引き続き動きますが、新しく作るものには補助ファイルも置けるスキルが勧められています。置き場所で読み込まれる範囲が決まり、個人用は ~/.claude/skills/&lt;skill-name&gt;/SKILL.md(自分の全プロジェクト)、プロジェクト用は .claude/skills/&lt;skill-name&gt;/SKILL.md(コミットしてチームと共有)、ほかに Enterprise やプラグインなどがあります。同じ名前のスキルがあると、Enterprise が個人より、個人がプロジェクトより優先されます。CLAUDE.md と違い、スキルの本文は使われるときにだけ読み込まれるため、チームの手順や長い参照資料に向きます。フロントマターはすべて任意で、Claude がいつ使うかを判断する description だけが推奨されています。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">Extend Claude with skills</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 8 問</div>
+<div class="tmeta">このトピックの問題 11 問</div>
 </article>
 
 </section>
@@ -351,7 +351,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>plan モードには Shift+Tab、プロンプトの先頭の /plan、claude --permission-mode plan で入る。プロジェクトの既定にするには .claude/settings.json の defaultMode を plan にする</li><li>計画ができると、auto モードで進める、編集を 1 つずつ承認して進める、計画を続ける、から選ぶ。承認すると plan モードを抜け、選んだモードで編集に移る。Ctrl+G で計画をエディタで直せる</li><li>モードは基準を決めるもので、その上に権限ルールを重ねる。deny ルールは bypassPermissions を含むすべてのモードで効き、明示した ask ルールは auto モードでも確認を求める</li><li>開始のモードは、--permission-mode、設定の permissions.defaultMode、組み込みの既定の順に決まる。組み込みの既定は、対話型のターミナルと VS Code では v2.1.283 以降 auto、claude -p と Agent SDK では default(Manual)</li><li>Manual の claude -p では、承認が要る呼び出しは allow ルール、フック、canUseTool などで承認しない限り拒否される(v2.1.302 以降)</li><li>CI の例: claude -p &quot;run the test suite&quot; --permission-mode dontAsk --allowedTools &quot;Bash(npm test)&quot; &quot;Read&quot;</li><li>auto モードは権限の確認を減らすが、安全を保証するものではないと明記されている。組織は auto モードを無効にできる</li></ul>
 <details class="sum"><summary>概要</summary><p>権限モードは、Claude がセッションの中で確認なしに行える操作の範囲を決めます。Manual(設定値は default)は作業ディレクトリ内のファイルの読み取りなど承認の要らない操作だけを確認なしで行い、acceptEdits は読み取り、ファイルの編集、一般的なファイル操作のコマンド、auto は背景の安全確認つきですべて、dontAsk は事前に許可したもの以外で確認が要る操作を拒否(CI やスクリプト向け)、bypassPermissions はすべて(隔離されたコンテナや VM のみ)を確認なしで行います。plan モードでは、Claude はファイルを読み、調査のためのシェルコマンドを実行して計画を書きますが、ソースは編集せず、計画を承認するまで編集は止められます。モードの表は plan を「変更の前にコードベースを探索する」用途とし、コマンドの一覧は /plan を大きな変更の前に plan モードへ切り替えるものとしています。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">Choose a permission mode</a> ・ <a href="https://code.claude.com/docs/en/common-workflows" target="_blank" rel="noopener">Common workflows</a> ・ <a href="https://code.claude.com/docs/en/commands" target="_blank" rel="noopener">Commands</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 6 問</div>
+<div class="tmeta">このトピックの問題 7 問</div>
 </article>
 
 </section>
@@ -389,14 +389,14 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>--output-format json の通常の応答では、テキストの結果は result フィールドに入る。total_cost_usd とモデルごとの費用の内訳も含まれる(クライアント側の推定値)</li><li>--json-schema を使った応答では、構造化された出力は structured_output フィールドに入る。Claude が依頼を断った場合など、有効な出力なしで終わるとこのフィールドは付かないので、使う前に存在を確かめる</li><li>--allowedTools は、列挙したツールを確認なしで使えるようにする(事前の許可)。使えるツールを絞るのは --tools</li><li>--permission-mode で、セッション全体の権限モード(auto、dontAsk、acceptEdits など)を指定できる</li><li>--max-turns でエージェントのターン数を制限できる(print モードのみ。既定は無制限)</li><li>claude mcp serve は、Claude Code 自体を MCP サーバーとして起動し、他のアプリケーションから接続させるためのもの</li><li>-p でも、利用者が呼び出すスキルとカスタムコマンドは使え、プロンプトに /skill-name を含めると展開される。--bare はスキルの自動検出も飛ばす。--bare はスクリプトや SDK の呼び出しに勧められ、将来 -p の既定になる予定</li><li>-p では信頼の確認(workspace trust)のダイアログが出ない。信頼していないフォルダでの -p では、.claude/settings.json の permissions.allow は使われない(deny と ask は効く)。許可するツールは --allowedTools などで渡す</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code は、-p(--print)フラグを付けると非対話で実行できます。公式ドキュメントはこれを Agent SDK の CLI としての使い方と位置付け、スクリプトや CI/CD での利用を想定しています。成功すると終了コード 0、失敗すると 0 以外で終わるため、スクリプトで分岐できます。--output-format で出力の形を選べ、text(既定)、json(結果、セッション ID、メタデータを含む JSON)、stream-json(逐次届く改行区切りの JSON)があります。決まったスキーマに沿った出力が必要なときは、--output-format json と --json-schema を組み合わせ、応答の structured_output フィールドから取り出します。--bare を付けると、フック、スキル、MCP サーバー、CLAUDE.md などの自動検出を飛ばして起動を速くできます。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/headless" target="_blank" rel="noopener">Run Claude Code programmatically</a> ・ <a href="https://code.claude.com/docs/en/cli-reference" target="_blank" rel="noopener">CLI reference</a> ・ <a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener">Configure permissions</a> ・ <a href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener">Connect Claude Code to tools via MCP</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 17 問</div>
+<div class="tmeta">このトピックの問題 18 問</div>
 </article>
 <article class="topic" id="t-claude-code-code-review">
 <h4>Claude によるコードレビューと指摘の調整(Code Review・REVIEW.md)</h4>
 <ul class="points"><li>REVIEW.md で、Important とする指摘の種類と、Nit にとどめる種類(書式、命名、リファクタリングの提案など)を定義し直せる</li><li>Nit の件数に上限を設ける(「1 回のレビューで Nit は 5 件まで」)と、レビューが行動につながる量に保たれる</li><li>CI が既に強制していること(lint、整形、型エラー)や生成ファイル、ロックファイルを指摘の対象から外す</li><li>誤りと分かる指摘が多い種類には、投稿の前に根拠を求める(例: 振る舞いの主張には、名前からの推測ではなくソースの file:line の引用を付ける)</li><li>毎回確かめてほしいチームの規則(新しい API のルートには結合テストがある、など)を書き足せる</li><li>REVIEW.md はベースまたは既定のブランチから読み、プルリクエスト自身の変更からは読まない。/code-review は CLAUDE.md を読み、REVIEW.md は読まない</li><li>Claude Code のベストプラクティス: 仕様に照らしたレビューを頼むときは「skip style」を外さない。問題を探すよう頼まれたレビュアーは必ず何かを見つける</li><li>次のレビューは、以前の指摘への返信を読み、修正されたと判断した指摘のスレッドを解決する。差分が変わらないプッシュ(空のコミットなど)で、Important の指摘のスレッドが誰にも解決されていなければ、新しいレビューを始めず前回の結果を残すことがある</li></ul>
 <details class="sum"><summary>概要</summary><p>Claude Code の Code Review は、GitHub のプルリクエストを Claude がレビューするサービスで、Team と Enterprise のプランで Owner が有効にします。複数のエージェントが差分と周辺のコードを並行して調べ(Find)、検証の段階が候補の指摘をコードと照らして誤検知を除き(Verify)、残った指摘を重複を除いて重大度で順位づけし(Rank)、行ごとのコメントと要約、チェックランとして投稿します(Post)。レビューがプルリクエストを承認したりブロックしたりすることはなく、マージの判断はチームに残ります。既定では正しさ、つまり本番を壊すバグに集中し、書式の好みやテストの網羅の不足は対象にしません。何を指摘させるかは、リポジトリの CLAUDE.md(すべての作業の文脈)と REVIEW.md(レビュー専用の指示)で調整します。自分の CI で Claude を動かす方法(GitHub Actions、GitLab CI/CD)や、セッションの中で実行する /code-review もあります。</p></details>
 <div class="src"><a href="https://code.claude.com/docs/en/code-review" target="_blank" rel="noopener">Code Review</a> ・ <a href="https://code.claude.com/docs/en/code-review-customize" target="_blank" rel="noopener">Customize Code Review</a> ・ <a href="https://code.claude.com/docs/en/code-review-pull-requests" target="_blank" rel="noopener">Read and request reviews on a pull request</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 14 問</div>
+<div class="tmeta">このトピックの問題 15 問</div>
 </article>
 <div class="also"><span class="muted">あわせて読む</span><ul><li><a href="#t-agent-credentials">エージェントに渡す認証情報(MCP の環境変数展開と CI のシークレット)</a> <span class="muted">(2.4 で説明)</span></li></ul></div>
 </section>
@@ -412,7 +412,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>出力の形式と制約を具体的に書く</li><li>手順の順序や網羅が重要なときは、番号付きリストや箇条書きで順を追った指示にする</li><li>指示には理由や動機を添える。Claude は説明から一般化できる(例: 「省略記号を使うな」より、「読み上げエンジンが発音できないので省略記号を使わない」)</li><li>Key test: 背景をほとんど知らない同僚が迷うプロンプトは、Claude も迷う</li><li>Claude Opus 4.5 と Claude Opus 4.6 は以前のモデルよりシステムプロンプトへの反応がよく、「CRITICAL: You MUST use this tool when...」のような強い言い回しで overtrigger しうる。「Use this tool when...」のような普通の言い方にする</li><li>Claude Code のベストプラクティス: IMPORTANT や大文字の強調を足すのは古い助言。現在のモデルは普通に書いた 1 行に従い、強調を重ねると規則を過剰に当てはめやすい。曲げられない規則はフックや deny ルールにする</li><li>調査の作業では、何をもって成功した答えとするかの基準を明確にし、複数の情報源で確かめるよう促す</li></ul>
 <details class="sum"><summary>概要</summary><p>Prompting best practices は、Claude は明確で明示的な指示によく応えるとし、Claude を「優秀だが、あなたの規範や仕事の流れについての背景を持たない新しい従業員」と考えるよう勧めています。望むことを正確に説明するほど結果は良くなり、作業が厳密に求める以上のことをしてほしいときは、曖昧なプロンプトから推し量らせずに明示的に頼みます。分かりやすさを確かめる Key test は、作業の背景をほとんど知らない同僚にプロンプトを見せて従ってもらうことで、相手が迷うなら Claude も迷う、というものです。指示の背景や動機(なぜその振る舞いが重要か)を添えると、Claude は目的についての情報を得て的を絞った応答ができ、説明から一般化もできます。一方、強い言い回しや強調は基準の代わりになりません。Claude Opus 4.5 と Claude Opus 4.6 は強い言い回しで overtrigger しうるとされ、Claude Code のベストプラクティスも、IMPORTANT や大文字での強調を積み増す助言はもう不要で、強調はむしろ規則の過剰な適用を招くとしています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> ・ <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Best practices for Claude Code</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 5 問</div>
+<div class="tmeta">このトピックの問題 6 問</div>
 </article>
 <article class="topic" id="t-output-format-control">
 <h4>出力形式の制御</h4>
@@ -431,14 +431,14 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>例は関連性、多様性、構造化の 3 点を満たすように作る</li><li>&lt;example&gt; タグで囲み、複数の例は &lt;examples&gt; タグにまとめる</li><li>3〜5 件の例が最良の結果の目安</li><li>Claude に例の関連性と多様性を評価させたり、最初の例をもとに追加の例を作らせたりできる</li><li>出力の例を示すことは、抽象的な指示より効果的(Increase output consistency)</li><li>例外的な事例の長い一覧を詰め込まず、多様で典型的な例を厳選する(Effective context engineering for AI agents)</li><li>例は思考とも併用できる。問題、適用する方法、期待する答えの形で示した例は、Claude の思考の進め方にも影響する</li></ul>
 <details class="sum"><summary>概要</summary><p>例は、Claude の出力の形式、口調、構造を導く最も確実な方法の 1 つで、よく作られた数件の例(few-shot または multishot prompting)は正確さと一貫性を高めます。Prompting best practices は、例を次の 3 点を満たすように作るよう勧めています。関連性(実際の用途を忠実に映す)、多様性(エッジケースを含め、Claude が意図しないパターンを拾わない程度にばらつかせる)、構造化(&lt;example&gt; タグで囲み、複数なら &lt;examples&gt; タグに入れて、指示と区別できるようにする)。最良の結果には 3〜5 件を目安にします。記事 Effective context engineering for AI agents は、few-shot を引き続き強く勧める一方、従うべき規則をすべて言い表そうとして例外的な事例の長い一覧をプロンプトに詰め込むことは勧めず、期待する振る舞いを効果的に描く、多様で典型的な(canonical)例を厳選するよう勧めています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices" target="_blank" rel="noopener">Prompting best practices</a> ・ <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> ・ <a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency" target="_blank" rel="noopener">Increase output consistency</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 11 問</div>
+<div class="tmeta">このトピックの問題 12 問</div>
 </article>
 <article class="topic" id="t-increase-consistency">
 <h4>出力の一貫性を高める</h4>
 <ul class="points"><li>スキーマへの準拠を保証したいときは Structured outputs を使う(制約付きデコード)</li><li>structured outputs は JSON 出力(output_config.format)と strict tool use(strict: true)の 2 つ</li><li>出力形式を JSON、XML、独自のテンプレートで正確に定める</li><li>望む出力の例を示す。抽象的な指示より効果的</li><li>一貫した文脈が必要な作業では、検索で決まった情報に基づかせる</li><li>複雑な作業は小さな下位作業に分け、各プロンプトが 1 つの下位作業を扱うようにする</li><li>prefill は Claude 4.6 以降のモデルと Claude Mythos Preview では使えない</li></ul>
 <details class="sum"><summary>概要</summary><p>Increase output consistency は、Claude の応答の一貫性を高める方法をまとめたページです。冒頭で、特定の JSON スキーマに必ず従う有効な JSON が必要なら、プロンプトの工夫ではなく Structured outputs を使うよう勧めています。structured outputs は制約付きデコードによってスキーマに合う応答を保証し、JSON 出力(output_config.format)と strict tool use(strict: true)の 2 つの機能があります。プロンプトの手法としては、JSON、XML、独自のテンプレートで出力形式を正確に定める、望む出力の例を示す(抽象的な指示より効果的)、チャットボットやナレッジベースのように一貫した文脈が必要な作業では検索(retrieval)で応答を決まった情報に基づかせる、複雑な作業を小さな下位作業に分けてプロンプトを連鎖させる、役割を演じるアプリケーションではシステムプロンプトで役割を定める、が挙げられています。Assistant ターンの事前入力(prefill)も載っていますが、Claude 4.6 以降のモデルと Claude Mythos Preview では使えません。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency" target="_blank" rel="noopener">Increase output consistency</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 5 問</div>
+<div class="tmeta">このトピックの問題 6 問</div>
 </article>
 
 </section>
@@ -450,21 +450,21 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>例外: 拒否(stop_reason が &quot;refusal&quot;)のときは、拒否の文がスキーマより優先される。HTTP 200 が返り、生成したトークンは課金される</li><li>例外: max_tokens で打ち切られた(stop_reason が &quot;max_tokens&quot;)ときは、出力が不完全でスキーマに合わないことがある。max_tokens を上げて再試行する</li><li>enum と const の文字列の大文字・小文字は保証されない。比較は大文字・小文字を区別せずに行う</li><li>Citations とは併用できず、引用を有効にした文書と output_config.format を同時に指定すると 400 エラー。メッセージの事前入力(prefill)とも併用できない</li><li>バッチ処理、トークンのカウント、ストリーミングとは併用できる</li><li>文法の制約は Claude の直接の出力だけにかかり、ツールの呼び出しや thinking には及ばない</li><li>SDK のヘルパー(Python の client.messages.parse() など)は、型からスキーマを作り、応答を検証して解析済みの値を返す</li><li>prefill に対応しないモデルでは、構造化出力やシステムプロンプトでの指示が prefill の代わりになる</li></ul>
 <details class="sum"><summary>概要</summary><p>構造化出力は、制約付きデコードによって、Claude の出力を指定したスキーマに従わせる機能です。2 つの機能があります。JSON outputs は、リクエストの output_config.format に type: &quot;json_schema&quot; とスキーマを指定し、Claude の応答(何を言うか)をスキーマに合う JSON にします。strict tool use は、ツール定義に strict: true を付け、ツールの名前と入力(関数をどう呼ぶか)をスキーマで検証します。両者は別の問題を解くもので、別々にも同じリクエストでも使えます。JSON の構文エラーがなく、型と必須フィールドが保証され、スキーマ違反のための再試行が要らなくなると説明されています。構造化出力を使わず、プロンプトだけに頼ると、不正な JSON、必須フィールドの欠落、型の不一致が起こりえます。ただし、拒否したときと max_tokens で打ち切られたときは、出力がスキーマに合わないことがあります。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a> ・ <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Strict tool use</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/citations" target="_blank" rel="noopener">Citations</a> ・ <a href="https://platform.claude.com/docs/en/api/errors" target="_blank" rel="noopener">Claude API errors</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 15 問</div>
+<div class="tmeta">このトピックの問題 16 問</div>
 </article>
 <article class="topic" id="t-strict-tool-use">
 <h4>strict tool use(スキーマに厳密に従う入力)</h4>
 <ul class="points"><li>保証されるのは「入力の形」。ツールを呼ぶかどうかは別の話で、呼び出しの強制は tool_choice の役割</li><li>数値の範囲(minimum、maximum)や文字列の長さ(minLength、maxLength)などの制約、再帰的なスキーマ、oneOf などは使えない。使うと 400 エラーになる</li><li>SDK の補助機能は、使えない制約をスキーマから外して説明文に移し、additionalProperties: false を付けて送る</li><li>スキーマは最大 24 時間キャッシュされる。HIPAA の対象だが、スキーマの定義に保護対象の健康情報(PHI)を入れてはいけない</li><li>すべてのモデルで使える</li></ul>
 <details class="sum"><summary>概要</summary><p>ツール定義に strict: true を指定すると、モデルのトークン生成をスキーマに合う出力だけに制約する仕組み(文法で制約したサンプリング)によって、Claude のツール入力が JSON Schema に必ず合うようになります。strict がないと、Claude が &quot;2&quot; のような型の違う値を返したり、必須のフィールドを省いたりして、関数が実行時エラーになることがあります。strict: true は、ツール定義の最上位に name、description、input_schema と並べて指定します。tool_use ブロックの input は input_schema に厳密に従い、name も必ず有効なものになります。対応するスキーマは JSON 出力(output_config.format)と共通の JSON Schema のサブセットで、オブジェクトでは additionalProperties を false にする必要があります。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use" target="_blank" rel="noopener">Strict tool use</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a> <span class="checked">確認日 2026-11-20</span></div>
-<div class="tmeta">このトピックの問題 4 問</div>
+<div class="tmeta">このトピックの問題 5 問</div>
 </article>
 <article class="topic" id="t-structured-output-schema-design">
 <h4>構造化出力のスキーマ設計(対応範囲・複雑さの上限・任意フィールド)</h4>
 <ul class="points"><li>リクエスト全体の上限: strict: true のツールは 20 個、任意のパラメータは 24 個、union 型(anyOf や [&quot;string&quot;, &quot;null&quot;] のような型の配列)のパラメータは 16 個。個々の上限内でも、文法が大きすぎると「Schema is too complex for compilation」の 400 エラーになり、コンパイルには 180 秒の時間切れがある</li><li>任意のパラメータは 1 つごとに文法の状態空間の一部をおよそ 2 倍にする。API のページは、複雑さを下げるために、できるものは required にし、妥当な既定値があるパラメータは必須にして Claude に既定値を明示させることを勧めている</li><li>Agent SDK の助言: スキーマを絞る(深い入れ子で必須フィールドの多いスキーマは満たしにくい。単純に始めて必要に応じて足す)、タスクに合わせる(スキーマが求める情報がタスクにないかもしれないなら、そのフィールドを任意にする)、明確なプロンプトを使う</li><li>出力のプロパティは、スキーマの順を保ちつつ、必須のものが先、任意のものが後に並ぶ。順が大事なら、すべてを必須にするか、解析の側で並べ替えに対応する</li><li>SDK のヘルパーは、API が対応しない制約(minimum、maxLength など)をスキーマから外してフィールドの説明に書き足して送り、検証するヘルパーは応答を元の制約で確かめる</li><li>Agent SDK では、format キーワード(例: &quot;format&quot;: &quot;email&quot;)は注釈として受け付けられるが、SDK の検証では強制されない。何度試しても合う出力が得られないと、結果の subtype は error_max_structured_output_retries になる</li><li>コンパイルした文法は最後の利用から 24 時間キャッシュされる。スキーマの構造を変えるとキャッシュは外れるが、name や description だけの変更では外れない</li></ul>
 <details class="sum"><summary>概要</summary><p>構造化出力(JSON outputs と strict tool use)は、JSON Schema のすべてを受け付けるわけではありません。基本の型、enum と const、anyOf と allOf、$ref、required、文字列の format(date-time、date、email、uuid など)、簡単な正規表現の pattern は使えますが、再帰的なスキーマ、oneOf、数値の制約(minimum、maximum など)、文字列の長さの制約(minLength、maxLength)は使えず、使うと 400 エラーになります。スキーマは文法にコンパイルされ、複雑なスキーマほど文法が大きくなるので、API は複雑さの上限を設けています。上限に当たるときの対策として、Structured outputs のページは、strict にするツールを重要なものに絞る、任意のパラメータを減らす、入れ子を平らにする、リクエストを分ける、を順に挙げています。Agent SDK の構造化出力では、SDK が出力をスキーマで検証し、合わなければ再度促します。ドキュメントは、深い入れ子で必須フィールドの多いスキーマは満たしにくいとして、スキーマを絞って単純に始めること、情報がそろわないかもしれないフィールドは任意にすることを勧めています。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" target="_blank" rel="noopener">Structured outputs</a> ・ <a href="https://code.claude.com/docs/en/agent-sdk/structured-outputs" target="_blank" rel="noopener">Get structured output from agents</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 6 問</div>
+<div class="tmeta">このトピックの問題 8 問</div>
 </article>
 
 </section>
@@ -495,7 +495,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>1 つのバッチは 100,000 件か 256 MB の、先に達したほうが上限。custom_id は英数字、ハイフン、アンダースコアの 1〜64 文字</li><li>完了は状態を定期的に取得して(ポーリング)確かめ、すべての処理が終わったら results_url から結果を取得する。取り消すと canceling を経て ended になる</li><li>結果の種別は succeeded、errored、canceled、expired の 4 つ。errored、canceled、expired のリクエストは課金されない</li><li>結果は .jsonl 形式で、作成から 29 日間取得できる</li><li>ビジョン、ツール使用(サーバーツールを含む)、複数ターンの会話、拡張思考などはバッチに入れられる。stream: true、speed、fallbacks、max_tokens: 0 は使えず、max_tokens は 1 以上が必要。fast モードとも併用できない</li><li>params の検証は非同期で、エラーはバッチ全体の処理が終わってから返る。先に Messages API で形を確かめる。投入後のバッチは変更できず、変えるときは取り消して投入し直す</li><li>バッチはワークスペースに属し、同じワークスペースの API リクエストからしか参照できない</li><li>プロンプトキャッシュと併用でき、割引は重なる。ただし命中はベストエフォートで、命中率は利用の形によって 30〜98% 程度</li><li>命中率を上げるには、すべてのリクエストに同じ cache_control ブロックを入れる。バッチは 5 分以上かかることがあるため、1 時間のキャッシュの利用が勧められている</li><li>最適化ガイドは、誰も待っていないリクエスト(評価の実行、バックフィル、定期ジョブ)をバッチに回し、対話の経路は通常の API に残すよう勧めている</li></ul>
 <details class="sum"><summary>概要</summary><p>Message Batches API は、即時の応答が要らない大量の Messages リクエストを、まとめて非同期に処理する API です。すべての利用が標準の API 料金の 50% で課金されます。大規模な評価、コンテンツのモデレーション、大量のデータの分析や要約などが用途の例です。各リクエストは custom_id と、通常の Messages API のパラメータを持つ params で構成され、独立に処理されるので、1 件の失敗は他のリクエストに影響せず、種類の異なるリクエストも混ぜられます。バッチの processing_status は in_progress から始まり、すべての処理が終わると ended になります。多くのバッチは 1 時間以内に終わり、結果は全件の処理が終わるか 24 時間が経つかの早いほうで取得でき、24 時間以内に処理が終わらなければ期限切れになります。結果の順序は作成時の順序と一致しないことがあるため、custom_id で突き合わせます。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" target="_blank" rel="noopener">Batch processing</a> ・ <a href="https://platform.claude.com/docs/en/api/rate-limits" target="_blank" rel="noopener">Rate limits</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener">Prompt caching</a> ・ <a href="https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence" target="_blank" rel="noopener">Optimizing for cost and intelligence</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 5 問</div>
+<div class="tmeta">このトピックの問題 6 問</div>
 </article>
 <article class="topic" id="t-choosing-a-model">
 <h4>モデルの選び方(Claude Code での指定を含む)</h4>
@@ -524,7 +524,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>最小限は短いという意味ではない。例外的な事例の長い一覧は勧めず、多様で典型的な例を厳選する</li><li>just in time: 軽い識別子(ファイルパス、保存したクエリ、Web リンクなど)を持たせ、ツールで実行時に読み込む。実行時の探索は事前に計算したデータの取得より遅く、両者を組み合わせる方式もある</li><li>コンパクションは長期の一貫性を保つ最初の手段。残すものと捨てるものの選択が要で、削りすぎると後で重要になる細かい文脈を失う。最も軽い形はツールの結果の消去</li><li>Claude Code では、会話の履歴を要約して重要な点(設計上の決定、未解決のバグ、実装の詳細)を残し、直近に参照した 5 つのファイルと合わせて続ける</li><li>構造化したメモの例は、Claude Code の to-do リストや、独自のエージェントが保つ NOTES.md。API の memory tool はクライアント側で動き、Claude がファイル操作を要求してアプリケーションが実行する。セッションをまたいで文脈を保つのに使える</li><li>サブエージェントは数万トークン以上を使って調べても、返すのは要約(多くは 1,000〜2,000 トークン)だけ。詳しい探索の文脈はサブエージェントの中に閉じる</li><li>使い分け: 往復の多い作業はコンパクション、区切りが明確な反復的な開発はメモ、並行した探索が効く複雑な調査や分析はマルチエージェント</li><li>API のコンパクションは、古いターンを、サーバーで Claude が書いた要約に置き換える。いつ要約するかを自分で決める on-demand と、入力トークンが設定したしきい値に達すると API が行う方式がある</li><li>コンテキストウィンドウが大きくなっても、汚染と関連性の問題は残る</li></ul>
 <details class="sum"><summary>概要</summary><p>記事「Effective context engineering for AI agents」は、コンテキストエンジニアリングを、推論の間に最適なトークン(情報)の集合を選び、保ち続ける戦略の集まりとし、プロンプトエンジニアリングの自然な発展と位置付けています。トークンが増えるほどモデルがそこから情報を正確に思い出す力は下がり(context rot)、LLM には「注意の予算」があるため、コンテキストは収穫逓減のある有限の資源として扱います。指針は、望む結果の可能性を最大にする、最小限で情報価値の高いトークンの集合を見つけることです。システムプロンプトは、壊れやすい if-else の論理を書き込むことと、具体的な手がかりのない曖昧な指示の中間の「適切な高度」で書きます。数十分から数時間に及ぶ長時間のタスクでは、トークン数がコンテキストウィンドウを超えるため、コンパクション(上限に近づいた会話を要約して新しいコンテキストを始める)、構造化したメモ(コンテキストの外にメモを書き残して後で読み戻す)、サブエージェントの構成の 3 つの手法を使います。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective context engineering for AI agents</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/compaction" target="_blank" rel="noopener">Compaction overview</a> ・ <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool" target="_blank" rel="noopener">Memory tool</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 19 問</div>
+<div class="tmeta">このトピックの問題 20 問</div>
 </article>
 <article class="topic" id="t-context-windows">
 <h4>コンテキストウィンドウ</h4>
@@ -582,7 +582,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>人の採点の方法の例: 専門家のレビュー、クラウドソーシングによる判定、抜き取り(spot-check sampling)、A/B テスト、評価者間の一致</li><li>モデルによる採点は柔軟で規模を広げられるが、非決定的で、精度のために人の採点者との較正が必要。LLM の採点者は人の専門家と密に較正する</li><li>公式ドキュメントは、LLM による採点は、まず信頼性を確かめてから規模を広げるよう勧めている</li><li>記事によると、仕組みが安定すれば、人によるレビューはときどき行えば足りる</li><li>多くの用途では、品質、一貫性、遅延、費用など、複数の観点での評価が必要</li><li>境界事例の例: 関係のない、または存在しない入力、長すぎる入力、人でも判断が分かれる曖昧な事例</li><li>利用者に問題を見つけてもらうことに主に頼ると、利用者に悪影響が出うる</li></ul>
 <details class="sum"><summary>概要</summary><p>記事 Demystifying evals for AI agents は、エージェントの性能を知るには、自動の評価に加えて、本番の監視、利用者のフィードバック、A/B テスト、会話記録を人が読む確認、人による体系的な評価を組み合わせるよう勧めています。自動の評価は実際の使われ方と合わないと誤った安心感を生みえ、本番の監視は問題が利用者に届いてから気付く後追いになり、利用者のフィードバックはまばらで自己選択的で、深刻な問題に偏ります。会話記録を人が読むと、自動の検査が見逃す細かな品質の問題を見つけられますが、時間がかかり規模を広げにくい方法です。記事は、フィードバックを絶えず振り分け、会話記録を毎週抜き出して読むことを勧め、人による体系的な評価は LLM の採点者の較正や主観的な出力の評価に充てるとしています。公式ドキュメント(Define success criteria and build evaluations)は、評価を実際のタスクの分布に合わせて境界事例も含めるよう勧め、人による採点は最も柔軟で質が高い一方、遅く高価だとしています。</p></details>
 <div class="src"><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener">Demystifying evals for AI agents</a> ・ <a href="https://platform.claude.com/docs/en/test-and-evaluate/develop-tests" target="_blank" rel="noopener">Define success criteria and build evaluations</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 4 問</div>
+<div class="tmeta">このトピックの問題 5 問</div>
 </article>
 <div class="also"><span class="muted">あわせて読む</span><ul><li><a href="#t-success-criteria-evals">成功の基準と評価(eval)の作り方</a> <span class="muted">(4.4 で説明)</span></li></ul></div>
 </section>
@@ -601,7 +601,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul class="points"><li>「分からない」と答えることを明示的に許す</li><li>20k トークンを超える文書では、作業の前に一語一句の引用を抜き出させ、その引用に基づいて作業させる</li><li>主張ごとに引用と出典を示させる。裏付けの引用が見つからない主張は取り下げさせる</li><li>発展的な手法: 思考(display: &quot;summarized&quot;)による確認、Best-of-N、反復的な改善、外部知識の制限</li><li>これらの技法はハルシネーションを大きく減らすが、なくしはしない。影響の大きい判断では重要な情報を必ず検証する</li><li>API の Citations 機能: 文書ごとに citations.enabled=true を指定すると、応答の各主張に、それを支える文書の正確な箇所の引用が付く。すべての現行モデルが対応する</li><li>Citations の位置: PDF はページ番号(1 始まり)、プレーンテキストは文字の位置(0 始まり)、カスタムコンテンツはブロックの番号(0 始まり)</li></ul>
 <details class="sum"><summary>概要</summary><p>最も高度な言語モデルでも、事実と異なる文や、与えた文脈と食い違う文を生成することがあり、これをハルシネーションと呼びます。公式ドキュメントは基本の対策を 3 つ挙げています。Claude に「分からない」と言うことを明示的に許すと、誤った情報を大きく減らせます。20k トークンを超える長い文書を扱うタスクでは、作業の前に文書から一語一句そのままの引用を抜き出させ、それに基づいて作業させると、応答が実際の本文に根拠を置きます。主張ごとに引用と出典を示させると応答を検証でき、生成した後に各主張を裏付ける引用を探させ、見つからない主張は取り下げさせることもできます。発展的な手法として、display: &quot;summarized&quot; の思考で推論を確かめる、同じプロンプトを複数回実行して比べる Best-of-N、出力を次のプロンプトの入力にして確かめる反復、提供した文書の情報だけを使い一般知識を使わないよう指示する外部知識の制限があります。これらの手法でもハルシネーションはなくならないため、影響の大きい判断では重要な情報を必ず確かめます。</p></details>
 <div class="src"><a href="https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations" target="_blank" rel="noopener">Reduce hallucinations</a> ・ <a href="https://platform.claude.com/docs/en/build-with-claude/citations" target="_blank" rel="noopener">Citations</a> <span class="checked">確認日 2026-11-21</span></div>
-<div class="tmeta">このトピックの問題 9 問</div>
+<div class="tmeta">このトピックの問題 11 問</div>
 </article>
 <article class="topic" id="t-pdf-support">
 <h4>PDF サポート</h4>
@@ -619,33 +619,75 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <p class="muted">本番では 4 つのシナリオが無作為に出題されます。主な分野は公式試験ガイドの記載です。</p>
 <article class="topic">
 <h4>カスタマーサポート対応エージェント <small class="muted">Customer Support Resolution Agent</small></h4>
-<div class="tmeta">主な分野: <a href="#d-1">1. エージェント設計とオーケストレーション</a>、<a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 38 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、EC サイトのカスタマーサポート対応エージェントを構築している。エージェントは返品、請求に関する問い合わせ、アカウントの問題を扱う。MCP 経由で get_customer(顧客の照会と本人確認)、lookup_order(注文の照会)、process_refund(返金処理)、escalate_to_human(人の担当者への引き継ぎ)の 4 つのツールを使える。目標は、問い合わせの 80% 以上を初回の対応で解決し、必要な場合だけ適切に人へ引き継ぐことである。</p></details>
+<div class="tmeta">主な分野: <a href="#d-1">1. エージェント設計とオーケストレーション</a>、<a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 46 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、EC サイトのカスタマーサポート対応エージェントを構築している。エージェントは返品、請求に関する問い合わせ、アカウントの問題を扱い、平日には 1 日に約 3,000 件の問い合わせを受ける。MCP 経由で get_customer(顧客の照会と本人確認)、lookup_order(注文の照会)、process_refund(返金処理)、escalate_to_human(人の担当者への引き継ぎ)の 4 つのツールを使える。目標は、問い合わせの 80% 以上を初回の対応で解決し、必要な場合だけ適切に人へ引き継ぐことである。
+
+制約: process_refund は実行すると取り消せない。社内の規程では、一定額を超える返金には人の承認が必要である。引き継ぎを受ける人の担当者は、エージェントとの会話の記録を見られない。
+
+運用を始めてから、次の問題が報告されている。
+・本人確認を済ませる前や、確認した顧客とは別の人の注文に対して、返金の処理へ進む事例がある。
+・簡単に解決できる案件を人に回す一方で、規程に定めのない要求を自分の判断で処理してしまう。
+・同姓同名の顧客がいるときに、別の顧客の記録を使って回答することがある。</p></details>
 </article>
 <article class="topic">
 <h4>Claude Code によるチーム開発 <small class="muted">Code Generation with Claude Code</small></h4>
-<div class="tmeta">主な分野: <a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 36 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたのチームは Claude Code を使って開発を進めている。コードの生成、リファクタリング、デバッグ、ドキュメント作成に利用しており、チーム共通の規約を守らせつつ、カスタムコマンドや CLAUDE.md の設定、プランモードの使い分けを整備する必要がある。</p></details>
+<div class="tmeta">主な分野: <a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 41 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたのチーム(開発者 12 人)は、TypeScript のモノレポ(packages/ 以下に 9 つのパッケージ)で Claude Code を使って開発を進めている。コードの生成、リファクタリング、デバッグ、ドキュメント作成に利用しており、チーム共通の規約を守らせつつ、カスタムコマンドやスキル、CLAUDE.md の設定、プランモードの使い分けを整備する必要がある。
+
+制約: 共有する設定はリポジトリに入れ、クローンした全員に同じように効く必要がある。個人の好みの設定はチームに持ち込まない。
+
+運用の中で、次の問題が起きている。
+・メンバーによって、Claude Code がチームの規約に従ったり従わなかったりする。
+・CLAUDE.md に規約や手順を書き足し続けた結果、ファイルが長くなり、守られない指示が増えた。
+・長い調査のセッションの後半で、前半に見つけた具体的な事実ではなく一般論で答えるようになる。</p></details>
 </article>
 <article class="topic">
 <h4>マルチエージェント調査システム <small class="muted">Multi-Agent Research System</small></h4>
-<div class="tmeta">主な分野: <a href="#d-1">1. エージェント設計とオーケストレーション</a>、<a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 35 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、マルチエージェントの調査システムを構築している。コーディネーターのエージェントが、Web 検索、文書分析、統合、レポート作成をそれぞれ担当するサブエージェントに作業を割り振る。システムは与えられたテーマを調査し、出典付きの包括的なレポートを作成する。</p></details>
+<div class="tmeta">主な分野: <a href="#d-1">1. エージェント設計とオーケストレーション</a>、<a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 41 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、マルチエージェントの調査システムを構築している。コーディネーターのエージェントが、Web 検索、文書分析、統合、レポート作成をそれぞれ担当するサブエージェントに作業を割り振る。システムは与えられたテーマを調査し、出典付きの包括的なレポートを作成する。社内の企画部門から、週に約 40 件の調査の依頼が来る。単純な事実の確認から、数時間かかる業界の動向調査までさまざまである。
+
+制約: レポートの主張には、すべて出典を付ける必要がある。サブエージェントは自分のコンテキストを持ち、コーディネーターが渡したもの以外は知らない。
+
+運用の中で、次の問題が起きている。
+・テーマの一部の観点が、レポートから抜け落ちることがある。
+・統合の過程で、どの主張がどの出典に基づくのかが分からなくなる。
+・検索の失敗と「該当する情報がない」が区別されず、根拠の薄い結論が書かれる。</p></details>
 </article>
 <article class="topic">
 <h4>開発者向け生産性ツール <small class="muted">Developer Productivity with Claude</small></h4>
-<div class="tmeta">主な分野: <a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-1">1. エージェント設計とオーケストレーション</a> ・ このシナリオの問題 35 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、開発者の生産性を高めるエージェントを構築している。エージェントは不慣れなコードベースの調査、レガシーシステムの理解、定型コードの生成、定型作業の自動化を支援する。組み込みツール(Read、Write、Edit、Bash、Grep、Glob)に加え、MCP サーバー経由で社内システムにも接続する。</p></details>
+<div class="tmeta">主な分野: <a href="#d-2">2. ツール設計と MCP 統合</a>、<a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-1">1. エージェント設計とオーケストレーション</a> ・ このシナリオの問題 40 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Agent SDK を使い、開発者の生産性を高めるエージェントを構築している。エージェントは不慣れなコードベースの調査、レガシーシステムの理解、定型コードの生成、定型作業の自動化を支援する。組み込みツール(Read、Write、Edit、Bash、Grep、Glob)に加え、MCP サーバー経由で社内システム(コード検索など)にも接続する。対象には、十年以上保守されてきた数千ファイル規模のシステムも含まれる。
+
+制約: 破壊的なコマンドや本番環境への変更は、モデルの判断に任せず確実に止める必要がある。
+
+運用の中で、次の問題が起きている。
+・ビルドのログや広い検索の結果がコンテキストを埋め、調査の後半で判断が鈍る。
+・高機能な社内のコード検索ツールがあるのに、エージェントが Grep ばかり使う。
+・前日のセッションを再開すると、その後に変わったファイルを古い内容のまま扱うことがある。</p></details>
 </article>
 <article class="topic">
 <h4>CI/CD への Claude Code の組み込み <small class="muted">Claude Code for Continuous Integration</small></h4>
-<div class="tmeta">主な分野: <a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-4">4. プロンプト設計と構造化出力</a> ・ このシナリオの問題 34 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Code を CI/CD パイプラインに組み込んでいる。プルリクエストの自動コードレビュー、テストの生成、レビュー結果のコメント投稿を行う。誤検知を抑えつつ、開発者がそのまま行動できる指摘を返すようにプロンプトと設定を設計する必要がある。</p></details>
+<div class="tmeta">主な分野: <a href="#d-3">3. Claude Code の設定とワークフロー</a>、<a href="#d-4">4. プロンプト設計と構造化出力</a> ・ このシナリオの問題 38 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude Code を CI/CD パイプラインに組み込んでいる。プルリクエストの自動コードレビュー、テストの生成、レビュー結果のコメント投稿を行う。対象のリポジトリには、1 日に約 150 件のプルリクエストが作られる。誤検知を抑えつつ、開発者がそのまま行動できる指摘を返すようにプロンプトと設定を設計する必要がある。
+
+制約: CI のジョブは対話なしで実行され、途中で人が承認することはできない。レビューのジョブにはファイルの変更をさせない。マージ前の検査は開発者が結果を待っているため、すぐに返す必要がある。
+
+運用の中で、次の問題が起きている。
+・些細な指摘や根拠の薄い指摘が多く、開発者が指摘を読まなくなっている。
+・コミットを追加するたびに、同じ指摘が重複して投稿される。
+・大きなプルリクエストでは、ファイルによって分析の深さがばらつく。</p></details>
 </article>
 <article class="topic">
 <h4>構造化データ抽出システム <small class="muted">Structured Data Extraction</small></h4>
-<div class="tmeta">主な分野: <a href="#d-4">4. プロンプト設計と構造化出力</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 34 問</div>
-<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude を使い、請求書や契約書などの非定型文書から情報を抽出するシステムを構築している。抽出結果は JSON スキーマで検証し、下流の業務システムに取り込む。高い精度を保ちながら、文書の欠損や形式のばらつきといった例外を適切に扱う必要がある。</p></details>
+<div class="tmeta">主な分野: <a href="#d-4">4. プロンプト設計と構造化出力</a>、<a href="#d-5">5. コンテキスト管理と信頼性</a> ・ このシナリオの問題 40 問</div>
+<details class="sum"><summary>シナリオ本文</summary><p>あなたは Claude を使い、請求書、契約書、領収書などの非定型文書から情報を抽出するシステムを構築している。毎晩約 1 万件の文書を処理し、抽出結果は JSON スキーマで検証したうえで、下流の業務システムに取り込む。高い精度を保ちながら、文書の欠損や形式のばらつきといった例外を適切に扱う必要がある。
+
+制約: 抽出結果は、文書の受け取りから決められた時間内に業務システムに渡す必要がある。人による確認の担当者は少なく、全件は確認できない。
+
+運用の中で、次の問題が起きている。
+・原本に書かれていない値が、もっともらしく埋められていることがある。
+・明細の合計が、請求書に書かれた総額と合わないことがある。
+・全体の精度は高いが、一部の文書の種類では誤りが目立つ。</p></details>
 </article>
 </section>
 
@@ -655,7 +697,7 @@ footer{margin:3rem 0 1rem;font-size:.78rem;color:var(--muted)}
 <ul><li>ファインチューニング、Claude の内部構造や学習、Constitutional AI や RLHF</li><li>API の認証・請求・アカウント管理、OAuth やキーのローテーション、クラウドプロバイダーの設定</li><li>MCP サーバーのデプロイ</li><li>埋め込みとベクトルデータベース</li><li>computer use、画像入力(vision)、ストリーミング</li><li>レート制限と料金、ベンチマーク、プロンプトキャッシュの内部、トークン化</li></ul>
 </section>
 
-<footer>node scripts/build-learn.mjs で生成(2026-12-01)。トピックは公式資料をもとに書いたもので、実際の試験問題や Anthropic の公認教材ではない。仕様が変わっていることがあるため、各カードの公式資料で最新の内容を確認すること。</footer>
+<footer>node scripts/build-learn.mjs で生成(2026-12-02)。トピックは公式資料をもとに書いたもので、実際の試験問題や Anthropic の公認教材ではない。仕様が変わっていることがあるため、各カードの公式資料で最新の内容を確認すること。</footer>
 </main>
 <script>
 document.getElementById('jump').addEventListener('change',function(e){var el=document.getElementById(e.target.value);if(el)el.scrollIntoView();e.target.value=''});
