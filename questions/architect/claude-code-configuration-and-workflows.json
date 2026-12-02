@@ -1881,5 +1881,244 @@
    "claude-code-skills",
    "claude-md"
   ]
+ },
+ {
+  "id": "arch-cc-046",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "チームの命名規約(コンポーネントは PascalCase、フックは use で始める)とテストの実行コマンドを、Claude Code が守るメンバーと守らないメンバーがいる。調べると、規約とコマンドは、最初に Claude Code を導入したメンバーの ~/.claude/CLAUDE.md に書かれていた。守るのは、そのファイルをコピーして使っている 4 人だけで、リポジトリの CLAUDE.md にはビルドのコマンドしかない。最近加わった 3 人は、規約を一度も守られたことがない。対応として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "規約とテストのコマンドを、リポジトリの CLAUDE.md か .claude/rules/ のファイルに移し、コミットして共有する",
+    "why": "正しい。プロジェクトの CLAUDE.md とルールはバージョン管理でチームに共有され、クローンした全員の Claude Code に読み込まれる。"
+   },
+   {
+    "id": "b",
+    "text": "規約を書いたメンバーの ~/.claude/CLAUDE.md を社内の共有フォルダに置き、各メンバーに自分の ~/.claude/ へコピーしてもらう",
+    "why": "ユーザーの CLAUDE.md は個人の設定で、チームに共有する仕組みに乗らない。規約が変わるたびに配り直しが必要で、版がずれていく。"
+   },
+   {
+    "id": "c",
+    "text": "規約を CLAUDE.local.md に書き、リポジトリにコミットして、全員のローカルに配る",
+    "why": "CLAUDE.local.md は個人のプロジェクト用の設定で、.gitignore に加えるものとされている。チームで共有する規約の置き場所ではない。"
+   },
+   {
+    "id": "d",
+    "text": "移した後、各メンバーに /context を実行してもらい、Memory files の内訳にプロジェクトの CLAUDE.md が含まれているかを確かめる",
+    "why": "正しい。/context で、そのセッションに読み込まれている指示のファイルを確かめられる。"
+   },
+   {
+    "id": "e",
+    "text": "規約をまとめた文章を用意し、各メンバーが毎回のセッションの最初のプロンプトに貼り付けて伝える運用にする",
+    "why": "手作業に頼るので、貼り忘れれば守られない。CLAUDE.md はセッションの開始時に自動で読み込まれる。"
+   }
+  ],
+  "answer": [
+   "a",
+   "d"
+  ],
+  "explanation": "正解は a と d です。Claude Code のドキュメント(How Claude remembers your project)によると、プロジェクトの CLAUDE.md はチームで共有する指示で、ソース管理を通じてチームのメンバーに届きます。~/.claude/CLAUDE.md は自分だけのすべてのプロジェクト向けの設定、CLAUDE.local.md は個人のプロジェクト用の設定で .gitignore に加えるものとされています。読み込まれているファイルは /context の内訳で確かめられます。\n\n見分け方: 個人のファイルを配る(b)と、共有の仕組みに乗らず版がずれます。CLAUDE.local.md(c)は個人用です。毎回貼り付ける(e)のは手作業に頼り、CLAUDE.md の自動の読み込みを使っていません。",
+  "refs": [
+   "https://code.claude.com/docs/en/memory",
+   "https://code.claude.com/docs/en/context-window"
+  ],
+  "topics": [
+   "claude-md",
+   "claude-code-config-scopes"
+  ]
+ },
+ {
+  "id": "arch-cc-047",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "ルートの CLAUDE.md が約 700 行になった。内訳は、ビルドとテストのコマンド(30 行)、全体の命名規約(40 行)、テストファイルの書き方の規約(約 250 行)、月に 1 回のリリースの手順(約 300 行)などである。テストファイルは、9 つのパッケージそれぞれの src/ の中で、実装のファイルの隣に置かれている。最近は、ビルドのコマンドのような基本的な指示まで守られないことがある。整理の方法として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "テストの規約とリリースの手順を別のファイルに分け、CLAUDE.md からは @ 記法で取り込むようにする",
+    "why": "取り込んだファイルは、CLAUDE.md と一緒にコンテキストに読み込まれる。ファイルは分かれても、毎回読み込まれる量は減らない。"
+   },
+   {
+    "id": "b",
+    "text": "テストの規約を .claude/rules/ のファイルに移し、フロントマターの paths に **/*.test.ts のようなパターンを書く",
+    "why": "正しい。パスで絞ったルールは、一致するファイルを扱うときだけ読み込まれる。散らばったテストファイルにも一致する。"
+   },
+   {
+    "id": "c",
+    "text": "テストの規約を 9 つのパッケージそれぞれの CLAUDE.md に書き分け、パッケージの中で作業するときに読み込ませる",
+    "why": "パッケージの中の作業なら、テスト以外のファイルを扱うときにも読み込まれる。同じ規約を 9 か所に複製することにもなる。"
+   },
+   {
+    "id": "d",
+    "text": "リリースの手順をスキルにして、リリースのときに /release のように呼び出して使う",
+    "why": "正しい。スキルの本文は使うときにだけ読み込まれるので、たまにしか使わない長い手順に向く。"
+   },
+   {
+    "id": "e",
+    "text": "すべての項目を ~/.claude/CLAUDE.md に移し、プロジェクトの CLAUDE.md は空にして、読み込む量を減らす",
+    "why": "ユーザーの CLAUDE.md は個人の設定で、チームに共有されない。毎回読み込まれる量も変わらない。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。Claude Code のドキュメント(How Claude remembers your project)によると、.claude/rules/ のルールはフロントマターの paths で対象を絞れ、絞ったルールは一致するファイルを扱うときだけ読み込まれます。一方、@ 記法で取り込んだファイルは、取り込んだ CLAUDE.md と一緒にコンテキストに読み込まれます。スキルのドキュメントによると、スキルの本文は CLAUDE.md と違って使うときにだけ読み込まれるので、長い手順は必要になるまでほとんど負担になりません。\n\n見分け方: @ 記法(a)は毎回読み込まれる量を減らしません。パッケージごとの CLAUDE.md(c)は、テスト以外の作業でも読み込まれ、規約の複製も生じます。ユーザーの CLAUDE.md(e)はチームに共有されません。",
+  "refs": [
+   "https://code.claude.com/docs/en/memory",
+   "https://code.claude.com/docs/en/skills",
+   "https://code.claude.com/docs/en/best-practices"
+  ],
+  "topics": [
+   "claude-md",
+   "claude-code-skills"
+  ]
+ },
+ {
+  "id": "arch-cc-048",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "cicd",
+  "stem": "CI のジョブで claude -p を実行し、テストを実行させて、失敗の原因を分析した結果を JSON で受け取っている。現在、(1) テストを実行する Bash の呼び出しが承認を得られずに拒否され、分析が完了しない。(2) 結果は説明の文章の中に JSON が埋め込まれた形で返り、後続のスクリプトの解析が 1 割ほど失敗する。権限モードは指定していない。このジョブではファイルを変更させない。ジョブの設定として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "--allowedTools で、テストを実行するコマンドの Bash の呼び出し(例: \"Bash(npm test *)\")を事前に許可する",
+    "why": "正しい。必要なコマンドだけを確認なしで実行できるようにする。"
+   },
+   {
+    "id": "b",
+    "text": "--dangerously-skip-permissions を付けて、すべてのツールの呼び出しを確認なしで実行できるようにする",
+    "why": "任意のコマンドやファイルの変更まで確認なしで通る。必要な範囲を超えて権限を与え、ファイルを変更させないという方針にも反する。"
+   },
+   {
+    "id": "c",
+    "text": "--output-format json と --json-schema を指定し、結果の structured_output フィールドから JSON を読む",
+    "why": "正しい。スキーマに沿った出力が、説明の文章と分かれたフィールドで返る。"
+   },
+   {
+    "id": "d",
+    "text": "プロンプトに「JSON 以外は出力しないこと」と書き、後続のスクリプトでは最初の { から最後の } までを切り出して解析する",
+    "why": "指示が守られるかは確率的で、切り出しも説明の中の括弧で失敗しうる。スキーマを指定した出力の仕組みが用意されている。"
+   },
+   {
+    "id": "e",
+    "text": "ジョブを対話モードの claude で実行し、承認を求められたら自動で y を送るスクリプトを組み合わせる",
+    "why": "すべての呼び出しを無条件に承認することになり、画面の表示に依存して不安定でもある。非対話の実行には -p が用意されている。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Claude Code のドキュメント(Run Claude Code programmatically)によると、--allowedTools に列挙したツールは確認なしで実行でき、権限ルールの書き方で Bash の特定のコマンドだけを指定できます(使えるツールを制限するものではありません)。権限モードを指定しない -p の実行では、承認が必要な呼び出しは、何かが承認しない限り拒否されます。また、--output-format json と --json-schema を指定すると、スキーマに沿った出力が structured_output フィールドに入り、セッション ID や使用量などの情報とともに返ります。\n\n見分け方: すべての確認を省く(b)のは、必要な範囲を超えた権限です。指示と切り出し(d)は確率的で壊れやすい方法です。対話モードに自動で応答する(e)のは、すべてを無条件に承認する不安定な方法です。",
+  "refs": [
+   "https://code.claude.com/docs/en/headless",
+   "https://code.claude.com/docs/en/permissions"
+  ],
+  "topics": [
+   "claude-code-headless",
+   "claude-code-permissions"
+  ]
+ },
+ {
+  "id": "arch-cc-049",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "今週の作業の候補が 5 つある。Claude Code に任せるにあたり、実装の前に plan モードでコードベースを調べ、計画を確かめてから進めるのが特に適しているものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "決済のパッケージを 3 つのサービスに分割する。サービスの境界の切り方に複数の案があり、数十のファイルに影響する",
+    "why": "正しい。影響が大きく方針が複数あるので、調べて方針を比べ、計画を確かめてから変更する。"
+   },
+   {
+    "id": "b",
+    "text": "README の誤字を 2 か所直す。どこを直すかは、すでに分かっている",
+    "why": "すぐ終わる小さな修正で、計画を立てる価値がない。依頼して結果を確かめれば足りる。"
+   },
+   {
+    "id": "c",
+    "text": "日付のライブラリを別のものに置き換える。使われている箇所の数も、置き換えの影響の範囲も、まだ分かっていない",
+    "why": "正しい。影響の範囲が分からないので、変更の前に調べて計画を立てる。"
+   },
+   {
+    "id": "d",
+    "text": "スタックトレースが 1 つのファイルの 1 行を示している、原因の明らかな null の参照のバグを直し、再発を防ぐテストを 1 つ足す",
+    "why": "原因と場所が分かっている小さな修正である。テストを足すとしても、ファイルと症状を伝えて直させ、結果を確かめれば足りる。"
+   },
+   {
+    "id": "e",
+    "text": "新しい API のエンドポイントのログ出力に、リクエスト ID の項目を 1 つ足す",
+    "why": "変更の範囲がはっきりした小さな作業で、計画の段階を挟む必要は小さい。"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "explanation": "正解は a と c です。Claude Code のドキュメント(Choose a permission mode)は、plan モードの用途を変更の前にコードベースを探索することとし、コマンドの一覧も /plan を大きな変更の前に plan モードへ切り替えるものとしています。Claude Academy の講座 Claude Code in action も、すぐ終わる作業なら依頼して結果を確かめればよく、多くのファイルにわたる長い作業では書き始める前に plan モードで範囲を決めるよう勧めています。\n\n見分け方: 誤字の修正(b)、原因の明らかな 1 行のバグ(d)、1 項目の追加(e)は、範囲がはっきりした小さな作業で、計画の段階を挟む価値は小さいです。",
+  "refs": [
+   "https://code.claude.com/docs/en/permission-modes",
+   "https://code.claude.com/docs/en/commands",
+   "https://academy.claude.com/courses/claude-code-in-action/steering-long-sessions"
+  ],
+  "topics": [
+   "claude-code-permission-modes"
+  ]
+ },
+ {
+  "id": "arch-cc-050",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "チームのリポジトリに 2 つのスキルがある。/deploy-staging はステージング環境へのデプロイを行う。先週、ある開発者が「テストが通ったね」と書いただけで、Claude が自分の判断でこのスキルを実行し、デプロイが始まった。/survey はコードベース全体を調べて報告するスキルで、実行すると数百のファイルの検索結果がメインの会話に流れ込み、その後の作業の質が落ちる。フロントマターの変更として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "/deploy-staging に user-invocable: false を付けて、スキルの実行のしかたを制限する",
+    "why": "Claude だけが呼び出せるようにする設定で、人のメニューから隠れる。Claude の判断での実行は止まらない。"
+   },
+   {
+    "id": "b",
+    "text": "/deploy-staging に disable-model-invocation: true を付け、人が呼び出したときだけ実行されるようにする",
+    "why": "正しい。デプロイのように副作用があり、実行の時機を人が決めたいスキルに使う。"
+   },
+   {
+    "id": "c",
+    "text": "/survey に allowed-tools: Read, Grep を付けて、使うツールを絞り、検索結果が流れ込む量を減らす",
+    "why": "allowed-tools は、列挙したツールを確認なしで使えるように許可するもので、使えるツールを制限しない。流れ込む量も変わらない。"
+   },
+   {
+    "id": "d",
+    "text": "/survey に context: fork を付け、サブエージェントのコンテキストで実行させて、会話には結果だけを受け取る",
+    "why": "正しい。調査の途中の出力はサブエージェントのコンテキストに残り、会話には結果だけが届く。"
+   },
+   {
+    "id": "e",
+    "text": "2 つのスキルを ~/.claude/skills/ に移し、各自が必要なときにだけ自分の環境に入れて使うようにする",
+    "why": "個人のスキルになり、チームに共有されない。自動で実行される問題も、出力が流れ込む問題も解決しない。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。Claude Code のスキルのドキュメントによると、disable-model-invocation: true を付けたスキルは人だけが呼び出せ、/deploy のように副作用があり、実行の時機を自分で決めたいものに使います(コードの準備ができたように見えたから Claude がデプロイする、という事態を避けるため)。user-invocable: false は逆に Claude だけが呼び出せる設定で、背景知識のスキルに使います。context: fork はスキルを新しいサブエージェントで実行し、完了するとその結果が会話に届きます。\n\n見分け方: user-invocable: false(a)は Claude による実行を止めません。allowed-tools(c)は事前の許可で、ツールを制限しません。個人のスキルへの移動(e)は共有をやめるだけです。",
+  "refs": [
+   "https://code.claude.com/docs/en/skills"
+  ],
+  "topics": [
+   "claude-code-skills"
+  ]
  }
 ]
