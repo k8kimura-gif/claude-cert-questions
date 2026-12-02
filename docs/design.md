@@ -2,7 +2,7 @@
 
 ## 1. 対象試験と前提
 
-数値は、Anthropic Partner Academy の認定資格ページ(`anthropic-partners.skilljar.com/page/partner-certifications`)で公開されている公式 Exam Guide(CCDV-F、CCAR-F とも Version 1.0、2026年7月)と 2026-11-15 に照合した。問題数、時間、合格点、分野の配点は、両試験とも下の表と一致している。Exam Guide には分野ごとの出題範囲(Developer はスキルごとの配点、Architect はタスクステートメント)も載っている。
+数値は、Anthropic Partner Academy の認定資格ページ(`anthropic-partners.skilljar.com/page/partner-certifications`)で公開されている公式 Exam Guide(CCDV-F、CCAR-F とも Version 1.0、2026年7月)と 2026-11-15 に照合した。問題数、時間、合格点、分野の配点は、両試験とも下の表と一致している。Exam Guide には分野ごとの出題範囲(Developer はスキルごとの配点、Architect はタスクステートメント)も載っている。CCAR-F のガイドは、その後同じファイル名のまま Version 1.1(Effective November 2026)に差し替わった。2026-12-02 に照合し、問題数、時間、合格点、分野の配点、6 つのシナリオ、30 のタスクステートメントは変わっていなかった。タスクステートメントの細目と問題を突き合わせ、問題のなかった細目に 3 問を足した。
 
 | | Developer – Foundations (CCDV-F) | Architect – Foundations (CCAR-F) |
 |---|---|---|
