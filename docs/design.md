@@ -51,6 +51,8 @@ claude-cert-questions/
 │       └── <domain>.json     # 各問題は scenarioId を持つ
 ├── index.html, app.js, styles.css, sw.js   # PWA 本体。ビルド不要の静的ファイル
 ├── scripts/validate.mjs      # 問題バンクのスキーマ検証(CI で実行)
+├── learn/<資格>.json         # 体系学習ページの材料(試験ガイドの分野・タスクとトピックの割り当て)
+├── docs/learn/<資格>.html     # scripts/build-learn.mjs が生成する体系学習ページ
 └── .github/workflows/pages.yml    # 検証して GitHub Pages へデプロイ
 ```
 

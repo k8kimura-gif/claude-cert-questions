@@ -8,6 +8,8 @@ const INTERVALS = [1, 3, 7, 14]; // 連続正解数ごとの復習間隔(日)
 const RESERVE_DAYS = 2;          // 試験直前は新規問題を出さず、模試と復習に充てる
 const MIN_DAILY = 5;
 const NO_DATE_DAYS = 30;          // 試験日が未定のとき、未出題の問題をこの日数で一巡する
+// 試験範囲を分野とタスクの順に学ぶページ(scripts/build-learn.mjs が生成)がある資格
+const LEARN_PAGE = { architect: 'docs/learn/architect.html' };
 
 // ---------- 小道具 ----------
 const el = (tag, props = {}, ...kids) => {
@@ -207,6 +209,8 @@ routes.home = (msg) => {
     !A.qs.length && el('div', { class: 'notice' }, 'この資格の問題がまだ登録されていません。'),
     el('button', { class: 'btn primary', disabled: !remaining, onclick: () => startSession('today') },
       remaining ? `今日の問題を解く(残り ${remaining} 問)` : '今日の分は完了しました'),
+    LEARN_PAGE[A.cert] && el('button', { class: 'btn', onclick: () => { location.href = LEARN_PAGE[A.cert]; } }, '試験範囲を体系的に学ぶ',
+      el('small', {}, '試験ガイドの分野とタスクの順に、公式資料の要点を読む')),
     el('div', { class: 'card' },
       el('div', { class: 'row' }, el('strong', { class: 'grow' }, 'ひたすら解く'), domainSel),
       el('p', { class: 'muted' }, '回答するとすぐに解説が出ます。やめるまで続きます。'),
