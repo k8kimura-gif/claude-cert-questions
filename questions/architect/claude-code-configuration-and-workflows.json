@@ -2120,5 +2120,242 @@
   "topics": [
    "claude-code-skills"
   ]
+ },
+ {
+  "id": "arch-cc-051",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "ある開発者が、日付ライブラリの移行を 1 つのプロンプトで Claude Code に依頼した。Claude は Edit ツールで packages/core の 6 ファイルを書き換えたうえで、Bash でコードモッドのスクリプト(npx jscodeshift …)を実行し、それまで触れていなかった別の 40 ファイルも書き換えた。型エラーが 200 件を超え、方針の誤りと分かった。その後は Claude にファイルを変更させていない。開発者はその日いったん Claude Code を終了し、翌朝 --resume で同じセッションを再開した。依頼より前に会話で行った約 1 時間の調査の内容は残したい。また、依頼の前からコミットしていない変更は、開発者が手で編集した別の 3 ファイルにだけあり、これも残したい。コードを依頼の前の状態に戻す方法として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "rewind メニューでその依頼のプロンプトを選び、Restore code and conversation を選ぶ。コードモッドが書き換えた 40 ファイルも含めて、依頼の前の状態に戻る",
+    "why": "Bash のコマンドだけが変更したファイルはチェックポイントで追跡されず、会話も戻すかどうかに関係なく元に戻らない。しかも、残したい調査の会話まで依頼の前に巻き戻る。"
+   },
+   {
+    "id": "b",
+    "text": "rewind メニューでその依頼のプロンプトを選び、Summarize from here を選ぶ。以降の会話が要約され、その間の編集も取り消される",
+    "why": "要約はディスク上のファイルを変えない。会話のコンテキストを空けるための操作で、コードを戻す手段ではない。"
+   },
+   {
+    "id": "c",
+    "text": "セッションを終了して再開した後は /rewind を使えないので、git checkout . で作業ツリー全体を最後のコミットの状態に戻す",
+    "why": "チェックポイントは会話と一緒に保存され、再開したセッションでも /rewind を使える。作業ツリー全体を戻すと、残したい手作業の 3 ファイルの変更も消える。"
+   },
+   {
+    "id": "d",
+    "text": "/rewind で rewind メニューを開き、その依頼のプロンプトを選んで Restore code を選ぶ。Edit で書き換えた 6 ファイルが戻り、会話は残る",
+    "why": "正しい。Restore code は会話を残したままファイルの変更を戻し、ファイル編集のツールで変えたファイルはチェックポイントで追跡されている。"
+   },
+   {
+    "id": "e",
+    "text": "コードモッドだけが書き換えた 40 ファイルはチェックポイントで追跡されていないので、それらのファイルだけを指定して Git で依頼の前の状態に戻す",
+    "why": "正しい。Bash のコマンドだけが変更したファイルは追跡されないので、Git などのバージョン管理で戻すよう案内されている。"
+   }
+  ],
+  "answer": [
+   "d",
+   "e"
+  ],
+  "explanation": "正解は d と e です。Claude Code のドキュメント(Checkpointing)によると、ターンを始めるプロンプトごとにチェックポイントが作られ、/rewind(または入力が空のときに Esc を 2 回)で開くメニューの Restore code は、会話を残したままファイルの変更を戻します。チェックポイントは会話と一緒に保存されるので、再開したセッションでも使えます。一方、Bash のコマンドだけが変更したファイルは追跡されず、Git などのバージョン管理で戻すよう書かれています。\n\n見分け方: Restore code and conversation(a)も Bash だけが変えたファイルは戻さず、調査の会話まで巻き戻します。Summarize from here(b)はディスク上のファイルを変えません。再開後も /rewind は使え、作業ツリー全体を戻す(c)と手作業の 3 ファイルの変更も消えます。",
+  "refs": [
+   "https://code.claude.com/docs/en/checkpointing"
+  ],
+  "topics": [
+   "claude-code-sessions",
+   "claude-code-context"
+  ]
+ },
+ {
+  "id": "arch-cc-052",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "ある開発者は feature/payments ブランチで決済の機能を作っており、まだ push していないコミットが 12 件ある。その続きの小さな作業 3 つを、.claude/agents/ に置いた isolation: worktree 付きのカスタムサブエージェントに並列で任せた。ところが 3 つとも、(1) 12 件のコミットの変更が入っていないコードを相手に作業し、(2) テストの実行が、gitignore してある .env.local(ローカルの DB の接続先)がないために失敗した。同じ使い方をチームの全員ができるよう、対策はリポジトリに入れて共有したい。設定の見直しとして適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "worktree.baseRef に \"feature/payments\" とブランチ名を書き、サブエージェントの worktree を作業中のブランチから作らせる",
+    "why": "worktree.baseRef にはブランチ名を設定できない。値は \"fresh\" か \"head\" のどちらかで、特定のブランチから始めるには git で worktree を直接作る。"
+   },
+   {
+    "id": "b",
+    "text": "プロジェクトの .claude/settings.json で worktree.baseRef を \"head\" にし、新しい worktree をローカルの HEAD から分岐させる",
+    "why": "正しい。\"head\" はローカルの HEAD から分岐するので、push していないコミットも worktree に入る。作業中の変更を扱うサブエージェントを分離するときに使うとされている。"
+   },
+   {
+    "id": "c",
+    "text": ".claude/worktrees/ を .gitignore に加え、worktree の中身を追跡外にすることで、.env.local を worktree からも参照できるようにする",
+    "why": "この追加は、worktree の中身がメインのチェックアウトで追跡外のファイルとして表示されないようにするためのもの。gitignore されたファイルを worktree に運ぶ仕組みではない。"
+   },
+   {
+    "id": "d",
+    "text": ".worktreeinclude に src/** も書き、push していないコミットで変えたソースのファイルも、新しい worktree にコピーさせる",
+    "why": "コピーされるのは、パターンに一致し、かつ gitignore されたファイルだけで、追跡されているファイルは複製されない。コミットの内容を運ぶのは worktree の起点である。"
+   },
+   {
+    "id": "e",
+    "text": "リポジトリのルートに .worktreeinclude を置いて .env.local を書き、Claude Code が作る新しい worktree に自動でコピーさせる",
+    "why": "正しい。.worktreeinclude に一致する gitignore されたファイルは、サブエージェントの worktree を含め、Claude Code が git で作る worktree にコピーされる。"
+   }
+  ],
+  "answer": [
+   "b",
+   "e"
+  ],
+  "explanation": "正解は b と e です。Claude Code のドキュメント(worktrees)によると、サブエージェントの worktree も既定ではリポジトリの既定のブランチから分岐します。worktree.baseRef を \"head\" にするとローカルの HEAD から分岐し、push していないコミットも入ります。また、worktree には .env.local のような追跡外のファイルがなく、プロジェクトのルートの .worktreeinclude に書くと、サブエージェントの worktree にも自動でコピーされます。\n\n見分け方: baseRef にブランチ名は書けません(a)。.claude/worktrees/ を .gitignore に加える(c)のは、メインのチェックアウトで追跡外として表示させないためです。.worktreeinclude は gitignore されたファイルだけをコピーし、追跡されたソース(d)は対象外です。",
+  "refs": [
+   "https://code.claude.com/docs/en/worktrees",
+   "https://code.claude.com/docs/en/settings-reference"
+  ],
+  "topics": [
+   "claude-code-parallel-sessions",
+   "claude-code-subagents"
+  ]
+ },
+ {
+  "id": "arch-cc-053",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "codegen",
+  "stem": "チームの /api-migrate スキルの SKILL.md は約 1,300 行ある。冒頭の手順が約 60 行で、続いて 9 つのパッケージ分の API 仕様(約 950 行)と移行の例(約 250 行)があり、最後に「完了前の確認リスト」(テストの実行、変更履歴への追記など 8 項目)がある。現在、(1) どのパッケージの作業で呼び出しても、1,300 行のすべてがコンテキストに入る。(2) 長いセッションで自動の圧縮(auto-compaction)が起きた後は、確認リストが守られないことが多い。スキルの見直しとして適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "API 仕様の要点と確認リストをフロントマターの description と when_to_use に移す。スキルの一覧として常にコンテキストにあるので、圧縮の後も失われない",
+    "why": "description は Claude がいつスキルを使うかを判断するためのもので、when_to_use と合わせて一覧では 1,536 文字で切り詰められる。仕様や手順を置く場所ではない。"
+   },
+   {
+    "id": "b",
+    "text": "API 仕様をプロジェクトのルートの CLAUDE.md に移し、スキルの SKILL.md には手順と確認リストだけを残して短くする",
+    "why": "CLAUDE.md は毎回のセッションで読み込まれるので、API の移行と関係のない作業でも 950 行が載る。Memory のページは CLAUDE.md を 200 行未満に保つよう勧めている。"
+   },
+   {
+    "id": "c",
+    "text": "API 仕様と例をスキルのディレクトリの reference.md と examples.md に分け、SKILL.md から各ファイルの内容と読む場面を書いて参照する",
+    "why": "正しい。補助ファイルは必要なときにだけ読まれ、大きな API 仕様や例をスキルの実行のたびに読み込まずに済む。SKILL.md は 500 行未満に保つよう勧められている。"
+   },
+   {
+    "id": "d",
+    "text": "圧縮の後もスキルの全文が再添付されるので、確認リストは末尾のままでよい。冒頭に「最後の確認リストまで必ず読むこと」と書き足す",
+    "why": "圧縮の後に再添付されるのは各スキルの先頭の 5,000 トークンまでで、複数のスキルで合計 25,000 トークンの枠を分け合う。末尾の確認リストは落ちうる。"
+   },
+   {
+    "id": "e",
+    "text": "確認リストを SKILL.md の先頭近く(冒頭の手順の直後)に移し、圧縮の後に守られなくなったときは、スキルを呼び直して全文を戻す",
+    "why": "正しい。圧縮の後はスキルの先頭しか残らないことがあるので、最も重要な指示は先頭近くに置き、守られなくなったら呼び直すよう案内されている。"
+   }
+  ],
+  "answer": [
+   "c",
+   "e"
+  ],
+  "explanation": "正解は c と e です。Claude Code のスキルのドキュメントによると、スキルのディレクトリに補助ファイルを置くと、大きな API 仕様や例をスキルの実行のたびに読み込まずに済み、SKILL.md からは各ファイルの内容と読む場面を書いて参照します。SKILL.md は 500 行未満に保つよう勧められています。また、自動の圧縮の後は、呼び出したスキルの先頭 5,000 トークンまでが再添付されるので、最も重要な指示は先頭近くに置き、守られなくなったら呼び直すよう案内されています。\n\n見分け方: description と when_to_use(a)は使う場面の判断のためのもので、一覧では 1,536 文字で切られます。CLAUDE.md(b)は毎回のセッションで読み込まれます。再添付は全文ではなく先頭だけです(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/skills",
+   "https://code.claude.com/docs/en/memory"
+  ],
+  "topics": [
+   "claude-code-skills"
+  ]
+ },
+ {
+  "id": "arch-cc-054",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "cicd",
+  "stem": "レビューのジョブは、プルリクエストのブランチをチェックアウトしたディレクトリで claude -p を実行する。外部の協力者のフォークからのプルリクエストも対象になる。API キーは環境変数 ANTHROPIC_API_KEY で渡し、レビューの観点は CI 側で管理するファイルを --append-system-prompt-file で渡している。このジョブは、リポジトリの CLAUDE.md、フック、スキル、MCP サーバーを使わない。先週、あるプルリクエストが .claude/settings.json にフックを、.mcp.json に MCP サーバーを書き足しており、レビューのジョブの中でそのフックのスクリプトが実行され、そのサーバーにも接続していた。ランナーで workspace trust のダイアログを受け入れたことはない。リポジトリから来るフックと .mcp.json のサーバーを、どちらも CI で動かさないための対応として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ランナーでは workspace trust を一度も受け入れていないので、プロジェクトのフックはもともと実行されない。.mcp.json のサーバーにだけ対策を加える",
+    "why": "claude -p で信頼していないフォルダでも、設定ファイルのフックは使われる。trust の前に使われないのは permissions.allow のルールなどである。"
+   },
+   {
+    "id": "b",
+    "text": "claude -p に --bare を付けて起動し、リポジトリにあるフック、スキル、カスタムコマンド、サブエージェント、.mcp.json のサーバーの自動検出を飛ばす",
+    "why": "正しい。bare モードではプロジェクトのフックや .mcp.json のサーバーを読み込まない。API キーを環境変数で渡しているので、認証にも問題はない。"
+   },
+   {
+    "id": "c",
+    "text": "claude -p に --setting-sources user を付けて起動し、リポジトリにあるプロジェクトの設定ファイルと .mcp.json を読ませない",
+    "why": "正しい。信頼していないリポジトリで claude -p を実行する前の対策として、プロジェクトの設定ファイルも .mcp.json も読まない指定として挙げられている。"
+   },
+   {
+    "id": "d",
+    "text": "ランナーのユーザー設定 ~/.claude/settings.json に \"disableAllHooks\": true を書き、フックの実行も MCP サーバーへの接続も止める",
+    "why": "ユーザー設定だけでは足りず、リポジトリのプロジェクト設定が優先されて false に戻せる。フックを止める設定で、.mcp.json のサーバーへの接続も止まらない。"
+   },
+   {
+    "id": "e",
+    "text": "claude -p に --settings '{\"disableAllHooks\": true}' を渡す。リポジトリから来るフックも .mcp.json のサーバーも、これ 1 つで無効になる",
+    "why": "その実行のフックは止まるが、.mcp.json のサーバーは claude -p では承認の有無にかかわらず確認なしで接続される。"
+   }
+  ],
+  "answer": [
+   "b",
+   "c"
+  ],
+  "explanation": "正解は b と c です。Claude Code のドキュメント(Configure permissions の What runs before you trust a folder)によると、trust のダイアログを出さない claude -p では、設定ファイルのフックが使われ、.mcp.json のサーバーも確認なしで接続されます。対策として、プロジェクトの設定ファイルも .mcp.json も読まない --setting-sources user と、プロジェクトのフックや .mcp.json のサーバーなどを飛ばす --bare が挙げられています。\n\n見分け方: trust を受け入れていなくてもフックは使われます(a)。ユーザー設定の disableAllHooks(d)はプロジェクト設定で false に戻され、--settings の disableAllHooks(e)はフックを止めるだけで、どちらも .mcp.json のサーバーは止めません。",
+  "refs": [
+   "https://code.claude.com/docs/en/permissions",
+   "https://code.claude.com/docs/en/headless"
+  ],
+  "topics": [
+   "claude-code-headless",
+   "claude-code-permissions"
+  ]
+ },
+ {
+  "id": "arch-cc-055",
+  "cert": "architect",
+  "domain": "claude-code-configuration-and-workflows",
+  "type": "multi",
+  "scenarioId": "devtools",
+  "stem": "エージェントを保守するチーム(15 人)は、プロジェクトの .claude/settings.json の permissions.deny に \"Read(./config/prod.env)\" を書いてコミットしている(本番の接続情報のファイル)。Claude の Read ツールによる読み取りは、これまで正しく拒否されている。ところが先週、設定の不具合を調べていた Claude が、リポジトリの node scripts/check-config.js(設定ファイルを自分で開いて値を検証するスクリプト)を Bash で実行し、その出力に prod.env の値が表示された。原因の説明と対策として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Read の deny ルールは、組み込みのファイルツールと、Claude Code が解析できる Bash のコマンド(cat など)に効く。ファイルを自分で開くスクリプトの読み取りには効かない",
+    "why": "正しい。Node や Python のスクリプトのように、サブプロセスが自分でファイルを開く読み取りは、Read の deny ルールでは止まらないと明記されている。"
+   },
+   {
+    "id": "b",
+    "text": "deny に Bash(node *) を加え、設定を検証するスクリプトを Bash から実行できないようにする。これで、どのような呼び出し方をしても、prod.env がスクリプトから読まれることは確実になくなる",
+    "why": "Bash のルールはコマンドの文字列に照合され、別の形の呼び出し(フルパスや sh -c など)は止まらず、プログラムの周りのセキュリティの境界ではない。"
+   },
+   {
+    "id": "c",
+    "text": "Read の deny ルールをやめて sandbox.filesystem.denyRead に一本化する。OS のレベルで止まるので、Read ツールの読み取りも 1 か所で防げる",
+    "why": "サンドボックスが包むのはシェルのコマンドで、Read などの組み込みのツールは権限ルールに従う。denyRead では Read ツールを止められない。"
+   },
+   {
+    "id": "d",
+    "text": "一部のメンバーのユーザー設定にある Bash(node *) の allow が、プロジェクトの deny より優先されたのが原因である。deny を managed settings に移し、どの層からも上書きできないようにする",
+    "why": "どこかの層で拒否されたものは、ほかの層の allow で許可できない。原因は優先順位ではなく、Read の deny ルールがスクリプトの読み取りに届かないことにある。"
+   },
+   {
+    "id": "e",
+    "text": "Read の deny ルールは残し、サンドボックスを有効にして sandbox.filesystem.denyRead に同じファイルを加え、allowUnsandboxedCommands を false にする",
+    "why": "正しい。サンドボックスは OS がシェルのコマンドとその子プロセスに強制し、サンドボックスの外での再試行を止めれば、コマンドはサンドボックスの中で動く。"
+   }
+  ],
+  "answer": [
+   "a",
+   "e"
+  ],
+  "explanation": "正解は a と e です。Claude Code のドキュメント(Configure permissions)によると、Read と Edit の deny ルールは組み込みのファイルツールと、Claude Code が解析できる Bash のコマンド(cat など)に効きますが、Node のスクリプトのように自分でファイルを開くサブプロセスの読み取りは止めません。OS の制限を加えるには、サンドボックスを有効にしてサンドボックスの外での再試行を止めるよう書かれています。Sandboxing のページによると、サンドボックスはシェルのコマンドとその子プロセスに OS が強制します。\n\n見分け方: Bash のルール(b)はコマンドの文字列への照合で、別の形の呼び出しを止めません。denyRead は Read ツールを止めないので、deny ルールは残します(c)。拒否はどの層の allow にも上書きされず、優先順位の問題ではありません(d)。",
+  "refs": [
+   "https://code.claude.com/docs/en/permissions",
+   "https://code.claude.com/docs/en/sandboxing"
+  ],
+  "topics": [
+   "claude-code-permissions"
+  ]
  }
 ]
