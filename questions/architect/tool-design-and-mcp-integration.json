@@ -1924,5 +1924,247 @@
    "writing-tools-for-agents",
    "define-tools"
   ]
+ },
+ {
+  "id": "arch-tool-046",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "devtools",
+  "stem": "社内の MCP サーバーの get_build_log(build_id) は、ビルドのログを全文(平均約 6 万行)で返す。code_search(query) は、一致したすべての箇所を、リポジトリの UUID、コミットのハッシュ、blob の ID など約 20 項目とともに返す。失敗の調査で要るのはたいていログのエラーの前後だけで、検索で要るのはファイルのパス、行番号、抜粋だけだが、1 回の調査でこれらの結果がコンテキストの大半を占めている。ただし、検索結果のコミットのハッシュを後続のツールの呼び出しに渡す場面も週に数回ある。MCP サーバーのツールの設計の見直しとして適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "ログや検索の結果が途中で切られたりファイルに退避されたりしないよう、MCP のツールの出力の上限を大きく引き上げ、どの結果も全文がそのまま会話に入るようにする",
+    "why": "上限を引き上げると、会話に入る結果の量はむしろ増え、コンテキストを埋める問題が悪化する。記事は、量が多くなりうる応答には、範囲の選択や絞り込みを既定値とともに実装するよう勧めている。"
+   },
+   {
+    "id": "b",
+    "text": "コンテキストに収まるよう、get_build_log は常にログの先頭の 200 行だけを返すようにし、切り詰めたことや残りの行数は結果に書かずにそのまま返す",
+    "why": "記事は、応答を切り詰めるなら、エージェントを導く案内を添えるよう勧めている。黙って切ると、続きがあることも絞り込み方もエージェントには分からない。"
+   },
+   {
+    "id": "c",
+    "text": "get_build_log に、失敗したステップ、ログのレベル、取り出す行の範囲を指定する引数を設け、指定がなければエラーの前後だけを返す既定値にする",
+    "why": "正しい。記事は、多くのコンテキストを使いうる応答に、範囲の選択や絞り込みなどを妥当な既定値とともに実装するよう勧めている。"
+   },
+   {
+    "id": "d",
+    "text": "code_search に page と limit の引数を加えるが、既定値は置かず、limit を指定しない呼び出しには従来どおり一致した全件をまとめて返すようにする",
+    "why": "記事が求めるのは、妥当な既定値を伴うページ分割や絞り込みである。既定で全件を返すと、limit を指定しない呼び出しでは何も変わらない。"
+   },
+   {
+    "id": "e",
+    "text": "code_search に response_format(concise か detailed)の引数を設け、ふだんはパスと行と抜粋だけ、ハッシュが要るときは detailed で返す",
+    "why": "正しい。記事は、応答の詳しさをエージェントが選べる response_format の enum を勧めており、後続の呼び出しに要る ID は detailed の応答から得られる。"
+   }
+  ],
+  "answer": [
+   "c",
+   "e"
+  ],
+  "explanation": "正解は c と e です。Anthropic の記事 Writing effective tools for agents は、多くのコンテキストを使いうるツールの応答には、ページ分割、範囲の選択、絞り込み、切り詰めを、妥当な既定値とともに組み合わせて実装するよう勧めています(c)。また、エージェントが自然言語の情報と技術的な ID の両方を必要とする場合に備え、response_format の enum で \"concise\" と \"detailed\" を切り替えられるようにし、後続の呼び出しに要る ID は \"detailed\" の応答から得る例を挙げています(e)。\n\n見分け方: 出力の上限を引き上げる(a)と、会話に入る量がかえって増えます。記事は、切り詰めるなら案内を添えるよう勧めており、黙って切る(b)のはこれに反します。既定値のないページ分割(d)は、指定しない呼び出しでは全件を返したままです。",
+  "refs": [
+   "https://www.anthropic.com/research/writing-tools-for-agents",
+   "https://code.claude.com/docs/en/mcp"
+  ],
+  "topics": [
+   "writing-tools-for-agents",
+   "context-engineering"
+  ]
+ },
+ {
+  "id": "arch-tool-047",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "devtools",
+  "stem": "エージェントを保守するチームの社内 MCP サーバー ops は、ツールのほかに、障害報告の下書きを作るプロンプト incident_report(引数は障害番号、重大度、任意の概要)と、サービスごとの手順書を runbook://payments のような URI のリソースとして公開している。ops はプロジェクトの .mcp.json に定義済みである。チームは日々の調査に使う Claude Code の対話のセッションでこれらを使いたい。また、夜間に claude -p で動かしている定型の点検ジョブでも、手順書を参照させたいという声がある。Claude Code での ops のプロンプトとリソースの扱いについて、正しいものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "夜間の claude -p のジョブでも、プロンプトの文に @ops:runbook://payments と書いておけば、対話のときと同じように手順書の内容が取り込まれる",
+    "why": "ドキュメントによると、claude -p ではリソースの @ メンションはただの文字列のまま残る。自動で取得されて添付されるのは、対話のセッションで参照したときである。"
+   },
+   {
+    "id": "b",
+    "text": "プロンプトはコマンドとして現れ、/mcp__ops__incident_report INC-2031 high のように、引数を空白で区切って続けて実行できる",
+    "why": "正しい。MCP のプロンプトはコマンドとして現れ、引数は空白で区切ってコマンドの後に渡す。"
+   },
+   {
+    "id": "c",
+    "text": "概要の引数には「決済 API の応答遅延」のような空白を含む文も、重大度の後に続けてそのまま書けば、Claude Code が途中で区切らずに 1 つの引数として渡す",
+    "why": "ドキュメントによると、Claude Code は引数を空白で区切るので、各引数は空白を含まない 1 語になる。空白を含む文は 1 つの引数として渡らない。"
+   },
+   {
+    "id": "d",
+    "text": "対話のセッションでは @ops:runbook://payments のように @ メンションで参照でき、参照したリソースは自動で取得されて添付として会話に入る",
+    "why": "正しい。リソースは @server:protocol://resource/path の形で参照し、参照すると自動で取得されて添付として含まれる。"
+   },
+   {
+    "id": "e",
+    "text": "リソースは利用者が @ で指定したときにしか会話に入らず、Claude が自分の判断でリソースの一覧を見たり内容を読み取ったりするための手段は用意されない",
+    "why": "ドキュメントによると、サーバーが対応していれば、Claude Code は MCP のリソースを一覧し読み取るためのツールを自動で用意する。"
+   }
+  ],
+  "answer": [
+   "b",
+   "d"
+  ],
+  "explanation": "正解は b と d です。Claude Code の MCP のドキュメントによると、MCP サーバーのプロンプトはコマンドとして使え、/ のメニューに /servername:promptname (MCP) として表示され、/mcp__servername__promptname と入力しても実行できます。引数はコマンドの後に空白で区切って渡します(b)。リソースは @server:protocol://resource/path の形の @ メンションで参照でき、参照すると自動で取得されて添付として含まれます(d)。\n\n見分け方: claude -p では、リソースの @ メンションはただの文字列のまま残ります(a)。引数は空白で分割されるので、各引数は空白を含まない 1 語になります(c)。サーバーが対応していれば、Claude Code はリソースを一覧し読み取るツールを自動で用意します(e)。",
+  "refs": [
+   "https://code.claude.com/docs/en/mcp"
+  ],
+  "topics": [
+   "claude-code-mcp",
+   "mcp-architecture"
+  ]
+ },
+ {
+  "id": "arch-tool-048",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "support",
+  "stem": "「荷物はいつ届くか」という問い合わせが平日 1 日に約 900 件ある。最近、配送状況を返す get_shipment と過去の対応メモを返す get_customer_notes を MCP サーバーに追加した。get_customer で本人確認を済ませた後、エージェントは毎回 lookup_order、get_shipment、get_customer_notes を同じ順に呼んでおり、1 件あたりのツールの呼び出しは平均 4.3 回になる。また、lookup_order は注文の状態を \"ST07\"、配送業者を \"C3\" のような社内のコードで返す。先週の会話を 500 件抜き取ると、顧客に「ステータスは ST07 です」と答えたり、ST07(発送準備中)を配達完了と取り違えたりした会話が 31 件あった。本人確認の手順は変えないものとする。ツールの設計の見直しとして適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "呼ぶ順番(lookup_order、get_shipment、get_customer_notes)をシステムプロンプトに明記し、毎回その順に漏れなく呼ばせる",
+    "why": "順番を固定しても呼び出しの回数は減らず、社内のコードの読み違えにも効かない。記事は、頻繁に連鎖する処理をツールの中でまとめるよう勧めている。"
+   },
+   {
+    "id": "b",
+    "text": "漏れのないよう、まとめたツールが顧客の全期間の注文、すべての配送記録、すべての対応メモをそのまま返すようにする",
+    "why": "記事の例は、顧客の最近の関係する情報をまとめて返すもので、全件ではない。Define tools も、次の判断に要る項目だけを返し、膨らんだ応答はコンテキストを無駄にするとしている。"
+   },
+   {
+    "id": "c",
+    "text": "1 回の応答を小さく保つため、lookup_order を get_order_status、get_order_items、get_order_carrier にさらに細かく分ける",
+    "why": "呼び出しの回数はさらに増える。Define tools は、関係する操作をより少ないツールにまとめるよう勧めている。"
+   },
+   {
+    "id": "d",
+    "text": "本人確認で確定した顧客 ID を受け取り、最近の注文、配送状況、対応メモのうち関係するものを 1 回で返す get_customer_context を用意する",
+    "why": "正しい。記事は、頻繁に連鎖する複数段階の処理を 1 回の呼び出しで扱う例として、顧客の最近の関係する情報をまとめて返す get_customer_context を挙げている。"
+   },
+   {
+    "id": "e",
+    "text": "状態や配送業者を、ST07 や C3 のようなコードではなく「発送準備中」や業者の名前で返し、後続の呼び出しに要る注文番号は残す",
+    "why": "正しい。記事は、エージェントは不可解な識別子よりも、自然言語の名前や語のほうをはるかにうまく扱えるとしている。"
+   }
+  ],
+  "answer": [
+   "d",
+   "e"
+  ],
+  "explanation": "正解は d と e です。Anthropic の記事 Writing effective tools for agents は、ツールが複数の操作を内部でまとめ、頻繁に連鎖する複数段階の処理を 1 回の呼び出しで扱えるとし、get_customer_by_id、list_transactions、list_notes の代わりに、顧客の最近の関係する情報をまとめて返す get_customer_context を例に挙げています(d)。また、エージェントは不可解な識別子より、自然言語の名前や語をはるかにうまく扱うとしています(e)。\n\n見分け方: 順番を固定する(a)だけでは、回数もコードの読み違えも変わりません。全期間の全件を返す(b)のは、Define tools が避けるよう述べる膨らんだ応答です。さらに分ける(c)と呼び出しが増え、関係する操作をより少ないツールにまとめるという Define tools の勧めにも反します。",
+  "refs": [
+   "https://www.anthropic.com/research/writing-tools-for-agents",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+  ],
+  "topics": [
+   "writing-tools-for-agents",
+   "define-tools"
+  ]
+ },
+ {
+  "id": "arch-tool-049",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "extract",
+  "stem": "請求書の抽出では、Claude Opus 5.5 に extract_invoice(strict: true、tool_choice は auto)を呼ばせ、その入力を抽出結果として受け取っている。抜き取りの 400 件を原本と照らすと、次の 2 種類の誤りが目立った。(1) 最上位の項目の名前が date、number、amount で、date に支払期日、number に発注番号、amount に税抜の小計が入っていた(本来は請求日、請求書番号、税込の総額)。(2) 明細(配列の中のオブジェクト)で、単価と金額の取り違えや、納品日の表記が 2026-11-03 と 2026/11/3 で混在する誤りがある。どの出力もスキーマには合っている。各項目の説明は 1〜2 文ずつ書いてある。ツールの定義の改善として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "extract_invoice が毎回確実に呼ばれるよう、tool_choice を {\"type\": \"tool\", \"name\": \"extract_invoice\"} に変えて呼び出しを強制する",
+    "why": "問題はツールが呼ばれないことではなく、呼ばれた後の値の入れ違いである。しかも Define tools の表では、Claude Opus 5.5 は any と tool の指定に 400 エラーを返す。"
+   },
+   {
+    "id": "b",
+    "text": "最上位の項目を invoice_date、invoice_number、total_amount_including_tax のように改め、説明にも支払期日、発注番号、小計とは別だと書く",
+    "why": "正しい。記事は入力の引数を曖昧さのない名前にするよう勧め(user ではなく user_id)、Define tools は各引数の意味を説明に書くよう勧めている。"
+   },
+   {
+    "id": "c",
+    "text": "取り違えはスキーマで防げるので、strict: true に加えて、最上位の項目と明細の項目をすべて required に列挙しておく",
+    "why": "strict が保証するのはスキーマへの適合で、この出力はすでにスキーマに合っている。どの値をどの項目に入れるかという意味の取り違えは、スキーマの検証では防げない。"
+   },
+   {
+    "id": "d",
+    "text": "input_examples に、正しい例と並べて、数量に「3個」と単位を付けた誤りの例(数量の型に合わないもの)も対比として加える",
+    "why": "Define tools によると、各例は input_schema に照らして正しくなければならず、正しくない例があると API は通常 400 エラーを返す。"
+   },
+   {
+    "id": "e",
+    "text": "ツールの定義に input_examples を加え、明細を含み、納品日を決まった表記で書いた、スキーマに合う入力の例を示す",
+    "why": "正しい。Define tools は、入れ子のオブジェクトや形式に敏感な引数を持つツールには、スキーマに合う例を input_examples で示せるとしている。"
+   }
+  ],
+  "answer": [
+   "b",
+   "e"
+  ],
+  "explanation": "正解は b と e です。Anthropic の記事 Writing effective tools for agents は、期待する入力を明確に記述して曖昧さを避け、特に入力の引数は曖昧さのない名前にする(user ではなく user_id)よう勧めています。Define tools も、各引数の意味を説明に書くよう求めています(b)。また Define tools は、複雑な入力、入れ子のオブジェクト、形式に敏感な引数を持つツールには、input_examples でスキーマに合う例を示せるとしています(e)。\n\n見分け方: 呼ばれないことは問題ではなく、Define tools の表では Claude Opus 5.5 は any と tool に 400 エラーを返します(a)。strict はスキーマへの適合を保証するもので、意味の取り違えは防げません(c)。例はスキーマに合っていなければならず、正しくない例には通常 400 エラーが返ります(d)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+   "https://www.anthropic.com/research/writing-tools-for-agents",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+  ],
+  "topics": [
+   "define-tools",
+   "writing-tools-for-agents",
+   "strict-tool-use"
+  ]
+ },
+ {
+  "id": "arch-tool-050",
+  "cert": "architect",
+  "domain": "tool-design-and-mcp-integration",
+  "type": "multi",
+  "scenarioId": "research",
+  "stem": "検索のサブエージェントが行う大量の検索は、Messages API に web search ツールを付けて呼ぶ小さな関数で処理している。この関数は、HTTP のステータスが 200 なら検索は成功したとみなし、web_search_tool_result に結果のブロックが見つからなければ「該当なし」として返す。また、stop_reason が tool_use 以外なら、応答を最終結果として扱う。先月のレポート約 160 件を調べると、レート制限に当たった検索が「該当なし」として扱われた例と、長い調査が途中で pause_turn で返り、その時点の不完全な要約がそのまま統合に渡った例があった。この関数の直し方として適切なものを2つ選んでください。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "web search のレート制限や内部エラーは HTTP の 429 や 5xx で返るので、関数はステータスコードを見て、再試行するか該当なしとして返すかを決める",
+    "why": "web search ツールがレート制限などのエラーに当たっても、API は 200 を返し、エラーは応答の本文の中で表される。ステータスコードでは区別できない。"
+   },
+   {
+    "id": "b",
+    "text": "pause_turn は検索の回数が max_uses の上限に達したことを示すので、max_uses を引き上げたうえで、同じリクエストを最初からやり直す",
+    "why": "上限を超えた検索は、max_uses_exceeded のエラーコードを持つ結果として返る。pause_turn は、長く続く検索のターンを API が一時停止したことを示す。"
+   },
+   {
+    "id": "c",
+    "text": "content が web_search_tool_result_error なら error_code を添えて失敗として返し、空のリスト(該当なし)とは分ける",
+    "why": "正しい。エラーのときの content はエラーのオブジェクト 1 つで、成功したが一致がない検索は空の content のリストを返す。"
+   },
+   {
+    "id": "d",
+    "text": "stop_reason が pause_turn なら、その応答を変えずに同じ tools で次のリクエストに含め、別の stop_reason になるまで上限付きで続けさせる",
+    "why": "正しい。ドキュメントは、一時停止した応答をそのまま同じツールとともに送り返し、別の stop_reason になるまで、回数に上限を設けて続けるよう案内している。"
+   },
+   {
+    "id": "e",
+    "text": "続きのリクエストでは入力のトークンを節約するため、前の検索結果のブロックから encrypted_content を取り除いてから応答を送り返す",
+    "why": "encrypted_content が欠けていたり変更されていたりすると、リクエストは 400 の検証エラーで失敗する。結果のブロックは受け取ったとおりに送り返す。"
+   }
+  ],
+  "answer": [
+   "c",
+   "d"
+  ],
+  "explanation": "正解は c と d です。web search ツールのドキュメントによると、レート制限などのエラーでも API は 200 を返し、エラーは content のエラーのオブジェクト(web_search_tool_result_error と error_code)で表されます。一致のない検索は、エラーではなく空の content のリストを返します(c)。API は長い検索のターンを一時停止して pause_turn を返すことがあり、Server tools のページは、その応答をそのまま同じツールとともに送り返し、別の stop_reason になるまで回数に上限を設けて続けるよう案内しています(d)。\n\n見分け方: エラーでも HTTP は 200 です(a)。max_uses を超えた検索は max_uses_exceeded のエラーとして返り、pause_turn とは別です(b)。encrypted_content が欠けると 400 になります(e)。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+   "https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools"
+  ],
+  "topics": [
+   "tool-use-basics",
+   "stop-reasons",
+   "tool-error-responses"
+  ]
  }
 ]
