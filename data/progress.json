@@ -4,12 +4,263 @@
   "source": "muse-space:claudezi-ge-kuizu",
   "repo": "k8kimura-gif/claude-cert-questions",
   "path": "data/progress.json",
-  "exportedAt": "2026-11-30T03:32:31.078Z",
+  "exportedAt": "2026-12-06T00:40:04.137Z",
   "summary": {
-    "answered": 755,
-    "correct": 660,
+    "answered": 758,
+    "correct": 663,
     "accuracyPercent": 87,
     "certs": {
+      "architect": {
+        "code": "CCAR-F",
+        "name": "Architect – Foundations",
+        "answered": 11,
+        "correct": 10,
+        "accuracyPercent": 91,
+        "askedCount": 155,
+        "sessionCount": 5,
+        "completedSessionCount": 3,
+        "lastAnsweredAt": "2026-12-03T22:34:22.579Z",
+        "confRated": 11,
+        "sureOkPercent": 91,
+        "unsureOk": 0,
+        "sureNg": 1,
+        "domains": [
+          {
+            "id": "agentic-architecture-and-orchestration",
+            "ja": "エージェント設計とオーケストレーション",
+            "weight": 27,
+            "answered": 2,
+            "correct": 2,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "claude-code-configuration-and-workflows",
+            "ja": "Claude Code の設定とワークフロー",
+            "weight": 20,
+            "answered": 3,
+            "correct": 2,
+            "accuracyPercent": 67,
+            "unsureOk": 0,
+            "sureNg": 1
+          },
+          {
+            "id": "prompt-engineering-and-structured-output",
+            "ja": "プロンプト設計と構造化出力",
+            "weight": 20,
+            "answered": 2,
+            "correct": 2,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "tool-design-and-mcp-integration",
+            "ja": "ツール設計と MCP 統合",
+            "weight": 18,
+            "answered": 3,
+            "correct": 3,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "context-management-and-reliability",
+            "ja": "コンテキスト管理と信頼性",
+            "weight": 15,
+            "answered": 1,
+            "correct": 1,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          }
+        ]
+      },
+      "architect-pro": {
+        "code": "CCAR-P",
+        "name": "Architect – Professional",
+        "answered": 2,
+        "correct": 2,
+        "accuracyPercent": 100,
+        "askedCount": 10,
+        "sessionCount": 1,
+        "completedSessionCount": 1,
+        "lastAnsweredAt": "2026-11-29T05:17:17.450Z",
+        "confRated": 2,
+        "sureOkPercent": 100,
+        "unsureOk": 0,
+        "sureNg": 0,
+        "domains": [
+          {
+            "id": "solution-design-and-architecture",
+            "ja": "ソリューション設計とアーキテクチャ",
+            "weight": 17,
+            "answered": 1,
+            "correct": 1,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "models-prompting-and-context-engineering",
+            "ja": "モデル・プロンプト・コンテキスト設計",
+            "weight": 13,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "integration",
+            "ja": "統合",
+            "weight": 19,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "evaluation-testing-and-optimization",
+            "ja": "評価・テスト・最適化",
+            "weight": 16,
+            "answered": 1,
+            "correct": 1,
+            "accuracyPercent": 100,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "governance-safety-and-risk",
+            "ja": "ガバナンス・安全性・リスク管理",
+            "weight": 14,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "stakeholder-communication-and-lifecycle",
+            "ja": "ステークホルダー対応とライフサイクル管理",
+            "weight": 14,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "developer-productivity-and-operational-enablement",
+            "ja": "開発者の生産性と運用の整備",
+            "weight": 7,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          }
+        ]
+      },
+      "developer-pro": {
+        "code": "CCDV-P",
+        "name": "Developer – Professional",
+        "answered": 0,
+        "correct": 0,
+        "accuracyPercent": null,
+        "askedCount": 0,
+        "sessionCount": 0,
+        "completedSessionCount": 0,
+        "lastAnsweredAt": null,
+        "confRated": 0,
+        "sureOkPercent": null,
+        "unsureOk": 0,
+        "sureNg": 0,
+        "domains": [
+          {
+            "id": "advanced-agent-architecture-and-orchestration",
+            "ja": "高度なエージェント設計とオーケストレーション",
+            "weight": 17,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "production-integration-reliability-and-knowledge-grounding",
+            "ja": "本番の統合・信頼性・ナレッジグラウンディング",
+            "weight": 20,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "observability-and-production-monitoring",
+            "ja": "オブザーバビリティと本番監視",
+            "weight": 12,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "advanced-debugging-and-incident-response",
+            "ja": "高度なデバッグとインシデント対応",
+            "weight": 10,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "evaluation-engineering-and-quality-assurance",
+            "ja": "評価エンジニアリングと品質保証",
+            "weight": 12,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "cost-and-latency-optimization-at-scale",
+            "ja": "大規模でのコストとレイテンシの最適化",
+            "weight": 8,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "runtime-guardrails-and-production-security",
+            "ja": "実行時のガードレールと本番のセキュリティ",
+            "weight": 11,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          },
+          {
+            "id": "agent-fleet-operations-for-software-delivery",
+            "ja": "ソフトウェア開発でのエージェント群の運用",
+            "weight": 10,
+            "answered": 0,
+            "correct": 0,
+            "accuracyPercent": null,
+            "unsureOk": 0,
+            "sureNg": 0
+          }
+        ]
+      },
       "associate": {
         "code": "CCAO-F",
         "name": "Associate – Foundations",
@@ -193,261 +444,246 @@
             "sureNg": 1
           }
         ]
-      },
-      "developer-pro": {
-        "code": "CCDV-P",
-        "name": "Developer – Professional",
-        "answered": 0,
-        "correct": 0,
-        "accuracyPercent": null,
-        "askedCount": 0,
-        "sessionCount": 0,
-        "completedSessionCount": 0,
-        "lastAnsweredAt": null,
-        "confRated": 0,
-        "sureOkPercent": null,
-        "unsureOk": 0,
-        "sureNg": 0,
-        "domains": [
-          {
-            "id": "advanced-agent-architecture-and-orchestration",
-            "ja": "高度なエージェント設計とオーケストレーション",
-            "weight": 17,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "production-integration-reliability-and-knowledge-grounding",
-            "ja": "本番の統合・信頼性・ナレッジグラウンディング",
-            "weight": 20,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "observability-and-production-monitoring",
-            "ja": "オブザーバビリティと本番監視",
-            "weight": 12,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "advanced-debugging-and-incident-response",
-            "ja": "高度なデバッグとインシデント対応",
-            "weight": 10,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "evaluation-engineering-and-quality-assurance",
-            "ja": "評価エンジニアリングと品質保証",
-            "weight": 12,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "cost-and-latency-optimization-at-scale",
-            "ja": "大規模でのコストとレイテンシの最適化",
-            "weight": 8,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "runtime-guardrails-and-production-security",
-            "ja": "実行時のガードレールと本番のセキュリティ",
-            "weight": 11,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "agent-fleet-operations-for-software-delivery",
-            "ja": "ソフトウェア開発でのエージェント群の運用",
-            "weight": 10,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          }
-        ]
-      },
-      "architect": {
-        "code": "CCAR-F",
-        "name": "Architect – Foundations",
-        "answered": 8,
-        "correct": 7,
-        "accuracyPercent": 88,
-        "askedCount": 43,
-        "sessionCount": 3,
-        "completedSessionCount": 3,
-        "lastAnsweredAt": "2026-11-29T06:07:20.414Z",
-        "confRated": 8,
-        "sureOkPercent": 88,
-        "unsureOk": 0,
-        "sureNg": 1,
-        "domains": [
-          {
-            "id": "agentic-architecture-and-orchestration",
-            "ja": "エージェント設計とオーケストレーション",
-            "weight": 27,
-            "answered": 1,
-            "correct": 1,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "claude-code-configuration-and-workflows",
-            "ja": "Claude Code の設定とワークフロー",
-            "weight": 20,
-            "answered": 1,
-            "correct": 0,
-            "accuracyPercent": 0,
-            "unsureOk": 0,
-            "sureNg": 1
-          },
-          {
-            "id": "prompt-engineering-and-structured-output",
-            "ja": "プロンプト設計と構造化出力",
-            "weight": 20,
-            "answered": 2,
-            "correct": 2,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "tool-design-and-mcp-integration",
-            "ja": "ツール設計と MCP 統合",
-            "weight": 18,
-            "answered": 3,
-            "correct": 3,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "context-management-and-reliability",
-            "ja": "コンテキスト管理と信頼性",
-            "weight": 15,
-            "answered": 1,
-            "correct": 1,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          }
-        ]
-      },
-      "architect-pro": {
-        "code": "CCAR-P",
-        "name": "Architect – Professional",
-        "answered": 2,
-        "correct": 2,
-        "accuracyPercent": 100,
-        "askedCount": 10,
-        "sessionCount": 1,
-        "completedSessionCount": 1,
-        "lastAnsweredAt": "2026-11-29T05:17:17.450Z",
-        "confRated": 2,
-        "sureOkPercent": 100,
-        "unsureOk": 0,
-        "sureNg": 0,
-        "domains": [
-          {
-            "id": "solution-design-and-architecture",
-            "ja": "ソリューション設計とアーキテクチャ",
-            "weight": 17,
-            "answered": 1,
-            "correct": 1,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "models-prompting-and-context-engineering",
-            "ja": "モデル・プロンプト・コンテキスト設計",
-            "weight": 13,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "integration",
-            "ja": "統合",
-            "weight": 19,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "evaluation-testing-and-optimization",
-            "ja": "評価・テスト・最適化",
-            "weight": 16,
-            "answered": 1,
-            "correct": 1,
-            "accuracyPercent": 100,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "governance-safety-and-risk",
-            "ja": "ガバナンス・安全性・リスク管理",
-            "weight": 14,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "stakeholder-communication-and-lifecycle",
-            "ja": "ステークホルダー対応とライフサイクル管理",
-            "weight": 14,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          },
-          {
-            "id": "developer-productivity-and-operational-enablement",
-            "ja": "開発者の生産性と運用の整備",
-            "weight": 7,
-            "answered": 0,
-            "correct": 0,
-            "accuracyPercent": null,
-            "unsureOk": 0,
-            "sureNg": 0
-          }
-        ]
       }
     }
   },
   "progress": {
+    "architect": {
+      "answers": {
+        "arch-agent-031": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-23",
+          "due": "2026-11-26",
+          "c": 1
+        },
+        "arch-agent-044": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-12-04",
+          "due": "2026-12-07",
+          "c": 1
+        },
+        "arch-cc-004": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-12-04",
+          "due": "2026-12-07",
+          "c": 1
+        },
+        "arch-cc-010": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-12-04",
+          "due": "2026-12-07",
+          "c": 1
+        },
+        "arch-cc-043": {
+          "n": 1,
+          "correct": 0,
+          "streak": 0,
+          "ok": 0,
+          "last": "2026-11-29",
+          "due": "2026-11-30",
+          "c": 1
+        },
+        "arch-ctx-001": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-27",
+          "due": "2026-11-30",
+          "c": 1
+        },
+        "arch-prompt-031": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-29",
+          "due": "2026-12-02",
+          "c": 1
+        },
+        "arch-prompt-037": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-29",
+          "due": "2026-12-02",
+          "c": 1
+        },
+        "arch-tool-010": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-27",
+          "due": "2026-11-30",
+          "c": 1
+        },
+        "arch-tool-015": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-24",
+          "due": "2026-11-27",
+          "c": 1
+        },
+        "arch-tool-031": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-29",
+          "due": "2026-12-02",
+          "c": 1
+        }
+      },
+      "log": [
+        {
+          "d": "2026-11-23",
+          "q": "arch-agent-031",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-24",
+          "q": "arch-tool-015",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-27",
+          "q": "arch-ctx-001",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-27",
+          "q": "arch-tool-010",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-29",
+          "q": "arch-prompt-031",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-29",
+          "q": "arch-tool-031",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-29",
+          "q": "arch-cc-043",
+          "ok": 0,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-29",
+          "q": "arch-prompt-037",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-12-04",
+          "q": "arch-cc-010",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-12-04",
+          "q": "arch-cc-004",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-12-04",
+          "q": "arch-agent-044",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        }
+      ],
+      "mocks": [],
+      "mock": null,
+      "lastMock": null,
+      "day": null
+    },
+    "architect-pro": {
+      "answers": {
+        "arp-evl-006": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-29",
+          "due": "2026-12-02",
+          "c": 1
+        },
+        "arp-sol-002": {
+          "n": 1,
+          "correct": 1,
+          "streak": 1,
+          "ok": 1,
+          "last": "2026-11-23",
+          "due": "2026-11-26",
+          "c": 1
+        }
+      },
+      "log": [
+        {
+          "d": "2026-11-23",
+          "q": "arp-sol-002",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        },
+        {
+          "d": "2026-11-29",
+          "q": "arp-evl-006",
+          "ok": 1,
+          "m": "space",
+          "c": 1
+        }
+      ],
+      "mocks": [],
+      "mock": null,
+      "lastMock": null,
+      "day": null
+    },
+    "developer-pro": {
+      "answers": {},
+      "log": [],
+      "mocks": [],
+      "mock": null,
+      "lastMock": null,
+      "day": null
+    },
     "associate": {
       "answers": {
         "asc-cfg-001": {
@@ -11171,197 +11407,68 @@
         ]
       },
       "day": null
-    },
-    "developer-pro": {
-      "answers": {},
-      "log": [],
-      "mocks": [],
-      "mock": null,
-      "lastMock": null,
-      "day": null
-    },
-    "architect": {
-      "answers": {
-        "arch-agent-031": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-23",
-          "due": "2026-11-26",
-          "c": 1
-        },
-        "arch-cc-043": {
-          "n": 1,
-          "correct": 0,
-          "streak": 0,
-          "ok": 0,
-          "last": "2026-11-29",
-          "due": "2026-11-30",
-          "c": 1
-        },
-        "arch-ctx-001": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-27",
-          "due": "2026-11-30",
-          "c": 1
-        },
-        "arch-prompt-031": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-29",
-          "due": "2026-12-02",
-          "c": 1
-        },
-        "arch-prompt-037": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-29",
-          "due": "2026-12-02",
-          "c": 1
-        },
-        "arch-tool-010": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-27",
-          "due": "2026-11-30",
-          "c": 1
-        },
-        "arch-tool-015": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-24",
-          "due": "2026-11-27",
-          "c": 1
-        },
-        "arch-tool-031": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-29",
-          "due": "2026-12-02",
-          "c": 1
-        }
-      },
-      "log": [
-        {
-          "d": "2026-11-23",
-          "q": "arch-agent-031",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-24",
-          "q": "arch-tool-015",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-27",
-          "q": "arch-ctx-001",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-27",
-          "q": "arch-tool-010",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-29",
-          "q": "arch-prompt-031",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-29",
-          "q": "arch-tool-031",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-29",
-          "q": "arch-cc-043",
-          "ok": 0,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-29",
-          "q": "arch-prompt-037",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        }
-      ],
-      "mocks": [],
-      "mock": null,
-      "lastMock": null,
-      "day": null
-    },
-    "architect-pro": {
-      "answers": {
-        "arp-evl-006": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-29",
-          "due": "2026-12-02",
-          "c": 1
-        },
-        "arp-sol-002": {
-          "n": 1,
-          "correct": 1,
-          "streak": 1,
-          "ok": 1,
-          "last": "2026-11-23",
-          "due": "2026-11-26",
-          "c": 1
-        }
-      },
-      "log": [
-        {
-          "d": "2026-11-23",
-          "q": "arp-sol-002",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        },
-        {
-          "d": "2026-11-29",
-          "q": "arp-evl-006",
-          "ok": 1,
-          "m": "space",
-          "c": 1
-        }
-      ],
-      "mocks": [],
-      "mock": null,
-      "lastMock": null,
-      "day": null
     }
   },
   "sessions": {
+    "architect": [
+      {
+        "id": 2,
+        "status": "completed",
+        "createdAt": "2026-11-14T13:18:13.820Z",
+        "completedAt": "2026-11-21T05:56:07.131Z",
+        "totalQuestions": 5,
+        "answered": 0,
+        "correct": 0
+      },
+      {
+        "id": 31,
+        "status": "completed",
+        "createdAt": "2026-11-23T11:51:44.515Z",
+        "completedAt": "2026-11-29T05:16:30.797Z",
+        "totalQuestions": 17,
+        "answered": 5,
+        "correct": 5
+      },
+      {
+        "id": 53,
+        "status": "completed",
+        "createdAt": "2026-11-29T05:55:41.993Z",
+        "completedAt": "2026-11-29T06:14:13.871Z",
+        "totalQuestions": 21,
+        "answered": 3,
+        "correct": 2
+      },
+      {
+        "id": 54,
+        "status": "in_progress",
+        "createdAt": "2026-12-02T13:38:49.204Z",
+        "completedAt": null,
+        "totalQuestions": 43,
+        "answered": 3,
+        "correct": 3
+      },
+      {
+        "id": 55,
+        "status": "in_progress",
+        "createdAt": "2026-12-05T05:02:30.334Z",
+        "completedAt": null,
+        "totalQuestions": 69,
+        "answered": 0,
+        "correct": 0
+      }
+    ],
+    "architect-pro": [
+      {
+        "id": 32,
+        "status": "completed",
+        "createdAt": "2026-11-23T11:52:27.453Z",
+        "completedAt": "2026-11-29T05:17:20.125Z",
+        "totalQuestions": 10,
+        "answered": 2,
+        "correct": 2
+      }
+    ],
+    "developer-pro": [],
     "associate": [
       {
         "id": 17,
@@ -11805,47 +11912,6 @@
         "totalQuestions": 1,
         "answered": 1,
         "correct": 1
-      }
-    ],
-    "developer-pro": [],
-    "architect": [
-      {
-        "id": 2,
-        "status": "completed",
-        "createdAt": "2026-11-14T13:18:13.820Z",
-        "completedAt": "2026-11-21T05:56:07.131Z",
-        "totalQuestions": 5,
-        "answered": 0,
-        "correct": 0
-      },
-      {
-        "id": 31,
-        "status": "completed",
-        "createdAt": "2026-11-23T11:51:44.515Z",
-        "completedAt": "2026-11-29T05:16:30.797Z",
-        "totalQuestions": 17,
-        "answered": 5,
-        "correct": 5
-      },
-      {
-        "id": 53,
-        "status": "completed",
-        "createdAt": "2026-11-29T05:55:41.993Z",
-        "completedAt": "2026-11-29T06:14:13.871Z",
-        "totalQuestions": 21,
-        "answered": 3,
-        "correct": 2
-      }
-    ],
-    "architect-pro": [
-      {
-        "id": 32,
-        "status": "completed",
-        "createdAt": "2026-11-23T11:52:27.453Z",
-        "completedAt": "2026-11-29T05:17:20.125Z",
-        "totalQuestions": 10,
-        "answered": 2,
-        "correct": 2
       }
     ]
   }
