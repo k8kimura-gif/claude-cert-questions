@@ -13,49 +13,258 @@
    "name": "Solution Design and Architecture",
    "ja": "ソリューション設計とアーキテクチャ",
    "weight": 18,
-   "mockCount": 13
+   "mockCount": 13,
+   "skills": [
+    {
+     "id": "delegation",
+     "name": "Task Delegation Between Claude and Humans",
+     "ja": "Claude と人の分担"
+    },
+    {
+     "id": "e2e-architecture",
+     "name": "End-to-End Architecture Evaluation",
+     "ja": "エンドツーエンドの構成の評価"
+    },
+    {
+     "id": "pattern-selection",
+     "name": "Architectural Pattern Selection",
+     "ja": "アーキテクチャのパターンの選択"
+    },
+    {
+     "id": "orchestrator-decomposition",
+     "name": "Orchestrator and Subagent Decomposition",
+     "ja": "オーケストレーターとサブエージェントの分解"
+    },
+    {
+     "id": "value-decisions",
+     "name": "Value-Based Architectural Decisions",
+     "ja": "価値に基づく設計判断"
+    },
+    {
+     "id": "surface-runtime",
+     "name": "Deployment Surface and Agent Runtime Selection",
+     "ja": "デプロイ面とランタイムの選択"
+    }
+   ]
   },
   {
    "id": "models-prompting-and-context-engineering",
    "name": "Claude Models, Prompting, and Context Engineering",
    "ja": "モデル・プロンプト・コンテキスト設計",
    "weight": 13,
-   "mockCount": 9
+   "mockCount": 9,
+   "skills": [
+    {
+     "id": "model-tier",
+     "name": "Model Tier Selection",
+     "ja": "モデルの階層の選択"
+    },
+    {
+     "id": "system-prompt-diagnosis",
+     "name": "System Prompt Diagnosis and Revision",
+     "ja": "システムプロンプトの診断と改訂"
+    },
+    {
+     "id": "prompting-technique",
+     "name": "Prompting Technique Selection",
+     "ja": "プロンプト技法の選択"
+    },
+    {
+     "id": "context-token-economics",
+     "name": "Context Composition and Token Economics",
+     "ja": "コンテキストの構成とトークンの経済性"
+    },
+    {
+     "id": "cache-packaging",
+     "name": "Cache Breakpoints and Reusable Packaging",
+     "ja": "キャッシュのブレークポイントと再利用できる部品化"
+    },
+    {
+     "id": "reasoning-context-lifecycle",
+     "name": "Reasoning Effort and Context Lifecycle",
+     "ja": "推論の量とコンテキストのライフサイクル"
+    }
+   ]
   },
   {
    "id": "integration",
    "name": "Integration",
    "ja": "統合",
    "weight": 21,
-   "mockCount": 15
+   "mockCount": 15,
+   "skills": [
+    {
+     "id": "least-privilege-tools",
+     "name": "Least-Privilege Tool Configuration",
+     "ja": "最小権限のツール構成"
+    },
+    {
+     "id": "authn-authz",
+     "name": "Authentication and Authorization Posture",
+     "ja": "認証と認可の態勢"
+    },
+    {
+     "id": "binding-constraint",
+     "name": "Relieving the Binding Performance Constraint",
+     "ja": "拘束している性能の制約の解消"
+    },
+    {
+     "id": "instrumentation",
+     "name": "Instrumentation and Monitoring Gaps",
+     "ja": "計測と監視の欠落"
+    },
+    {
+     "id": "retrieval-architecture",
+     "name": "Retrieval Architecture Selection",
+     "ja": "検索方式の選択"
+    },
+    {
+     "id": "connection-mechanism",
+     "name": "Connection Mechanism Selection",
+     "ja": "接続方式の選択"
+    },
+    {
+     "id": "progressive-discovery",
+     "name": "Progressive Discovery vs. Monolithic Context Loading",
+     "ja": "段階的な発見と一括の読み込み"
+    },
+    {
+     "id": "reliability-controls",
+     "name": "Production Reliability Controls",
+     "ja": "本番の信頼性の制御"
+    }
+   ]
   },
   {
    "id": "evaluation-testing-and-optimization",
    "name": "Evaluation, Testing, and Optimization",
    "ja": "評価・テスト・最適化",
    "weight": 17,
-   "mockCount": 12
+   "mockCount": 12,
+   "skills": [
+    {
+     "id": "eval-coverage-gaps",
+     "name": "Evaluation Coverage Gaps",
+     "ja": "評価の網羅の欠落"
+    },
+    {
+     "id": "evals-from-business",
+     "name": "Deriving Evaluations from Business Processes",
+     "ja": "業務からの評価の導出"
+    },
+    {
+     "id": "llm-judge-bias",
+     "name": "LLM-as-Judge Design and Bias",
+     "ja": "LLM による採点の設計と偏り"
+    },
+    {
+     "id": "experimental-design",
+     "name": "Experimental Design for Configuration Comparison",
+     "ja": "構成を比べる実験の設計"
+    },
+    {
+     "id": "root-cause-traces",
+     "name": "Root-Cause Isolation from Logs and Traces",
+     "ja": "ログとトレースからの原因の切り分け"
+    },
+    {
+     "id": "cost-latency",
+     "name": "Cost and Latency Optimization",
+     "ja": "費用と待ち時間の最適化"
+    },
+    {
+     "id": "model-migration",
+     "name": "Model Version Migration",
+     "ja": "モデルの版の移行"
+    }
+   ]
   },
   {
    "id": "governance-safety-and-risk",
    "name": "Governance, Safety, and Risk Management",
    "ja": "ガバナンス・安全性・リスク管理",
    "weight": 16,
-   "mockCount": 11
+   "mockCount": 11,
+   "skills": [
+    {
+     "id": "guardrail-placement",
+     "name": "Guardrail Placement",
+     "ja": "ガードレールの配置"
+    },
+    {
+     "id": "injection-controls",
+     "name": "Prompt Injection Surface and Controls",
+     "ja": "プロンプトインジェクションの面と制御"
+    },
+    {
+     "id": "risk-ranking",
+     "name": "Risk Assessment and Ranking",
+     "ja": "リスクの評価と順位付け"
+    },
+    {
+     "id": "hitl-checkpoints",
+     "name": "Human-in-the-Loop Checkpoints",
+     "ja": "人の確認を挟む位置"
+    },
+    {
+     "id": "compliance-controls",
+     "name": "Architectural Controls for Compliance Obligations",
+     "ja": "コンプライアンスの義務に対する制御"
+    },
+    {
+     "id": "bias-source",
+     "name": "Bias Source Identification and Mitigation",
+     "ja": "偏りの発生源の切り分けと緩和"
+    }
+   ]
   },
   {
    "id": "stakeholder-communication-and-lifecycle",
    "name": "Stakeholder Communication and Lifecycle Management",
    "ja": "ステークホルダー対応とライフサイクル管理",
    "weight": 7,
-   "mockCount": 5
+   "mockCount": 5,
+   "skills": [
+    {
+     "id": "unsupportable-commitments",
+     "name": "Unsupportable Commitments in Requirements and SLAs",
+     "ja": "要件と SLA の守れない約束"
+    },
+    {
+     "id": "adr",
+     "name": "Architecture Decision Records",
+     "ja": "アーキテクチャ決定記録"
+    },
+    {
+     "id": "handoff",
+     "name": "Operational Handoff Completeness",
+     "ja": "運用の引き継ぎの完全さ"
+    }
+   ]
   },
   {
    "id": "developer-productivity-and-operational-enablement",
    "name": "Developer Productivity and Operational Enablement",
    "ja": "開発者の生産性と運用の整備",
    "weight": 8,
-   "mockCount": 5
+   "mockCount": 5,
+   "skills": [
+    {
+     "id": "workflow-distribution",
+     "name": "Packaging and Distributing Claude Code Workflows",
+     "ja": "Claude Code のワークフローの配布"
+    },
+    {
+     "id": "sdk-code-config",
+     "name": "Agent SDK and Claude Code Configuration",
+     "ja": "Agent SDK と Claude Code の設定"
+    },
+    {
+     "id": "ai-code-accountability",
+     "name": "Accountability for AI-Generated Code",
+     "ja": "AI が書いたコードの責任"
+    }
+   ]
   }
  ]
 }

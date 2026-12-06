@@ -38,7 +38,8 @@
   ],
   "topics": [
    "choosing-a-model"
-  ]
+  ],
+  "skill": "adr"
  },
  {
   "id": "arp-stk-010",
@@ -78,7 +79,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-011",
@@ -118,7 +120,8 @@
   ],
   "topics": [
    "rate-limits"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-015",
@@ -158,7 +161,8 @@
   ],
   "topics": [
    "building-effective-agents"
-  ]
+  ],
+  "skill": "adr"
  },
  {
   "id": "arp-stk-017",
@@ -198,7 +202,8 @@
   ],
   "topics": [
    "api-pricing"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-018",
@@ -238,7 +243,8 @@
   ],
   "topics": [
    "api-pricing"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-019",
@@ -279,7 +285,8 @@
   "topics": [
    "service-tiers",
    "rate-limits"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-020",
@@ -319,7 +326,8 @@
   ],
   "topics": [
    "api-pricing"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-021",
@@ -359,7 +367,8 @@
   ],
   "topics": [
    "rate-limits"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-022",
@@ -401,7 +410,8 @@
   "topics": [
    "workspaces",
    "rate-limits"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-023",
@@ -442,7 +452,8 @@
   ],
   "topics": [
    "usage-cost-analytics-api"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-024",
@@ -482,7 +493,8 @@
   ],
   "topics": [
    "beta-headers"
-  ]
+  ],
+  "skill": "adr"
  },
  {
   "id": "arp-stk-025",
@@ -524,7 +536,8 @@
   "topics": [
    "data-residency",
    "api-pricing"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-028",
@@ -564,7 +577,8 @@
   ],
   "topics": [
    "workspaces"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-029",
@@ -609,7 +623,8 @@
    "workspaces",
    "prompt-caching",
    "usage-cost-analytics-api"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-030",
@@ -650,7 +665,8 @@
   ],
   "topics": [
    "service-tiers"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-031",
@@ -690,7 +706,8 @@
   ],
   "topics": [
    "api-pricing"
-  ]
+  ],
+  "skill": "unsupportable-commitments"
  },
  {
   "id": "arp-stk-032",
@@ -730,6 +747,7 @@
   ],
   "topics": [
    "models-overview"
-  ]
+  ],
+  "skill": "adr"
  }
 ]

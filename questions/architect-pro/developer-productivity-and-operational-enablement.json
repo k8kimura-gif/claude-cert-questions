@@ -39,7 +39,8 @@
   "topics": [
    "claude-md",
    "claude-code-hooks"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-002",
@@ -79,7 +80,8 @@
   ],
   "topics": [
    "claude-md"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-003",
@@ -119,7 +121,8 @@
   ],
   "topics": [
    "claude-code-costs"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-004",
@@ -161,7 +164,8 @@
   "topics": [
    "claude-code-costs",
    "claude-code-monitoring"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-005",
@@ -202,7 +206,8 @@
   "topics": [
    "claude-code-costs",
    "claude-code-hooks"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-006",
@@ -242,7 +247,8 @@
   ],
   "topics": [
    "claude-code-headless"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-007",
@@ -282,7 +288,8 @@
   ],
   "topics": [
    "claude-code-headless"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-008",
@@ -322,7 +329,8 @@
   ],
   "topics": [
    "claude-code-monitoring"
-  ]
+  ],
+  "skill": "workflow-distribution"
  },
  {
   "id": "arp-dev-009",
@@ -362,7 +370,8 @@
   ],
   "topics": [
    "claude-code-hooks"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-010",
@@ -403,7 +412,8 @@
   "topics": [
    "claude-code-subagents",
    "claude-code-costs"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-011",
@@ -443,7 +453,8 @@
   ],
   "topics": [
    "claude-code-skills"
-  ]
+  ],
+  "skill": "workflow-distribution"
  },
  {
   "id": "arp-dev-012",
@@ -485,7 +496,8 @@
   "topics": [
    "claude-code-config-scopes",
    "claude-code-permissions"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-013",
@@ -527,7 +539,8 @@
   ],
   "topics": [
    "claude-code-plugins"
-  ]
+  ],
+  "skill": "workflow-distribution"
  },
  {
   "id": "arp-dev-014",
@@ -567,7 +580,8 @@
   ],
   "topics": [
    "claude-code-github-actions"
-  ]
+  ],
+  "skill": "workflow-distribution"
  },
  {
   "id": "arp-dev-015",
@@ -608,7 +622,8 @@
   ],
   "topics": [
    "claude-code-output-styles"
-  ]
+  ],
+  "skill": "workflow-distribution"
  },
  {
   "id": "arp-dev-016",
@@ -648,7 +663,8 @@
   ],
   "topics": [
    "claude-code-permissions"
-  ]
+  ],
+  "skill": "sdk-code-config"
  },
  {
   "id": "arp-dev-017",
@@ -688,6 +704,7 @@
   ],
   "topics": [
    "claude-code-hooks"
-  ]
+  ],
+  "skill": "ai-code-accountability"
  }
 ]

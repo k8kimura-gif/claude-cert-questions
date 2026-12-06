@@ -37,7 +37,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-002",
@@ -77,7 +78,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-003",
@@ -117,7 +119,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-004",
@@ -158,7 +161,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-005",
@@ -200,7 +204,8 @@
   "topics": [
    "success-criteria-evals",
    "eval-grading"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-006",
@@ -240,7 +245,8 @@
   ],
   "topics": [
    "eval-grading"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-007",
@@ -280,7 +286,8 @@
   ],
   "topics": [
    "eval-grading"
-  ]
+  ],
+  "skill": "llm-judge-bias"
  },
  {
   "id": "arp-evl-008",
@@ -320,7 +327,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-009",
@@ -362,7 +370,8 @@
   "topics": [
    "eval-grading",
    "human-review-and-monitoring"
-  ]
+  ],
+  "skill": "llm-judge-bias"
  },
  {
   "id": "arp-evl-010",
@@ -402,7 +411,8 @@
   ],
   "topics": [
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-011",
@@ -442,7 +452,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "experimental-design"
  },
  {
   "id": "arp-evl-012",
@@ -482,7 +493,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "experimental-design"
  },
  {
   "id": "arp-evl-013",
@@ -523,7 +535,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-evl-014",
@@ -564,7 +577,8 @@
   "topics": [
    "eval-grading",
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-evl-015",
@@ -604,7 +618,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-evl-016",
@@ -645,7 +660,8 @@
   "topics": [
    "human-review-and-monitoring",
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-evl-017",
@@ -685,7 +701,8 @@
   ],
   "topics": [
    "prompt-caching"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-018",
@@ -725,7 +742,8 @@
   ],
   "topics": [
    "usage-cost-analytics-api"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-019",
@@ -768,7 +786,8 @@
   "topics": [
    "batch-processing",
    "prompt-caching"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-020",
@@ -808,7 +827,8 @@
   ],
   "topics": [
    "reduce-latency"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-021",
@@ -850,7 +870,8 @@
   "topics": [
    "reduce-latency",
    "cost-optimization"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-022",
@@ -893,7 +914,8 @@
   "topics": [
    "reduce-latency",
    "fast-mode"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-023",
@@ -935,7 +957,8 @@
   "topics": [
    "fast-mode",
    "batch-processing"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-024",
@@ -976,7 +999,8 @@
   ],
   "topics": [
    "cost-optimization"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-025",
@@ -1016,7 +1040,8 @@
   ],
   "topics": [
    "cost-optimization"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-026",
@@ -1056,7 +1081,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-027",
@@ -1096,7 +1122,8 @@
   ],
   "topics": [
    "token-counting"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-028",
@@ -1136,7 +1163,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-evl-029",
@@ -1176,7 +1204,8 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "experimental-design"
  },
  {
   "id": "arp-evl-030",
@@ -1217,7 +1246,8 @@
   "topics": [
    "eval-grading",
    "success-criteria-evals"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-031",
@@ -1258,7 +1288,8 @@
   "topics": [
    "agent-evals-by-type",
    "eval-grading"
-  ]
+  ],
+  "skill": "llm-judge-bias"
  },
  {
   "id": "arp-evl-032",
@@ -1299,7 +1330,8 @@
   "topics": [
    "agent-evals-by-type",
    "eval-grading"
-  ]
+  ],
+  "skill": "evals-from-business"
  },
  {
   "id": "arp-evl-033",
@@ -1340,7 +1372,8 @@
   "topics": [
    "prompt-caching",
    "reduce-latency"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-034",
@@ -1383,7 +1416,8 @@
    "api-pricing",
    "batch-processing",
    "prompt-caching"
-  ]
+  ],
+  "skill": "cost-latency"
  },
  {
   "id": "arp-evl-035",
@@ -1424,7 +1458,8 @@
   "topics": [
    "agent-evals-by-type",
    "agent-evals"
-  ]
+  ],
+  "skill": "eval-coverage-gaps"
  },
  {
   "id": "arp-stk-001",
@@ -1464,7 +1499,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-002",
@@ -1504,7 +1540,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-003",
@@ -1545,7 +1582,8 @@
   "topics": [
    "model-migration",
    "usage-cost-analytics-api"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-004",
@@ -1585,7 +1623,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-005",
@@ -1627,7 +1666,8 @@
   "topics": [
    "api-versioning",
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-006",
@@ -1667,7 +1707,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-007",
@@ -1707,7 +1748,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-008",
@@ -1748,7 +1790,8 @@
   ],
   "topics": [
    "models-overview"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-012",
@@ -1790,7 +1833,8 @@
   "topics": [
    "service-tiers",
    "opus-5-5-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-013",
@@ -1830,7 +1874,8 @@
   ],
   "topics": [
    "models-overview"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-014",
@@ -1871,7 +1916,8 @@
   ],
   "topics": [
    "opus-5-5-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-016",
@@ -1911,7 +1957,8 @@
   ],
   "topics": [
    "api-versioning"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-026",
@@ -1951,7 +1998,8 @@
   ],
   "topics": [
    "model-migration"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-stk-027",
@@ -1993,7 +2041,8 @@
   "topics": [
    "api-pricing",
    "token-counting"
-  ]
+  ],
+  "skill": "model-migration"
  },
  {
   "id": "arp-evl-036",
@@ -2033,7 +2082,8 @@
   ],
   "topics": [
    "retrieval-augmented-generation"
-  ]
+  ],
+  "skill": "root-cause-traces"
  },
  {
   "id": "arp-evl-037",
@@ -2073,6 +2123,7 @@
   ],
   "topics": [
    "agent-evals"
-  ]
+  ],
+  "skill": "experimental-design"
  }
 ]

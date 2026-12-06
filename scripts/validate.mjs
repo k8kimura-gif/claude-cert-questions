@@ -49,6 +49,7 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
   }
 
   const usedTopics = new Set();
+  const skillCount = {};
   let withTopics = 0;
 
   let scenarios = {};
@@ -94,6 +95,11 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
           for (const t of q.topics) { if (!topics.has(t)) err(`${at}: トピック ${t} が ${tpath} にない`); usedTopics.add(t); }
         }
       }
+      // 公式ガイドのスキル(exams の分野に skills がある資格だけ)。全問に、その分野のスキルを 1 つ付ける
+      if (d.skills) {
+        if (!d.skills.some((s) => s.id === q.skill)) err(`${at}: skill ${q.skill} が分野 ${d.id} のスキルにない`);
+        else skillCount[q.skill] = (skillCount[q.skill] ?? 0) + 1;
+      } else if (q.skill !== undefined) err(`${at}: スキルの定義がない分野に skill がある`);
       if (exam.scenarioBased) {
         if (!(q.scenarioId in scenarios)) err(`${at}: scenarioId ${q.scenarioId} がない`);
         else scenarios[q.scenarioId]++;
@@ -101,6 +107,8 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
     }
   }
   console.log(`  計 ${total} 問`);
+  const thin = exam.domains.flatMap((d) => (d.skills ?? []).filter((s) => (skillCount[s.id] ?? 0) < 3).map((s) => `${s.id} ${skillCount[s.id] ?? 0}`));
+  if (exam.domains.some((d) => d.skills)) console.log(`  スキル ${exam.domains.reduce((n, d) => n + (d.skills?.length ?? 0), 0)} 個。3 問未満: ${thin.length ? thin.join('、') : 'なし'}`);
   if (topics.size) {
     console.log(`  トピック ${topics.size} 件。トピック付きの問題 ${withTopics} / ${total} 問`);
     if (withTopics !== total) err(`${cert}: トピックのない問題が ${total - withTopics} 問ある(${tpath} がある資格では全問に必要)`);

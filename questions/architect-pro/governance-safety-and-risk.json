@@ -37,7 +37,8 @@
   ],
   "topics": [
    "indirect-prompt-injection"
-  ]
+  ],
+  "skill": "injection-controls"
  },
  {
   "id": "arp-gov-002",
@@ -77,7 +78,8 @@
   ],
   "topics": [
    "indirect-prompt-injection"
-  ]
+  ],
+  "skill": "injection-controls"
  },
  {
   "id": "arp-gov-003",
@@ -117,7 +119,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-004",
@@ -157,7 +160,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-005",
@@ -197,7 +201,8 @@
   ],
   "topics": [
    "mitigate-jailbreaks"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-006",
@@ -237,7 +242,8 @@
   ],
   "topics": [
    "reduce-prompt-leak"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-007",
@@ -277,7 +283,8 @@
   ],
   "topics": [
    "reduce-prompt-leak"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-008",
@@ -317,7 +324,8 @@
   ],
   "topics": [
    "mitigate-jailbreaks"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-009",
@@ -357,7 +365,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-010",
@@ -397,7 +406,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-011",
@@ -437,7 +447,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-012",
@@ -477,7 +488,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-013",
@@ -518,7 +530,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-014",
@@ -558,7 +571,8 @@
   ],
   "topics": [
    "data-residency"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-015",
@@ -598,7 +612,8 @@
   ],
   "topics": [
    "usage-policy-high-risk"
-  ]
+  ],
+  "skill": "hitl-checkpoints"
  },
  {
   "id": "arp-gov-016",
@@ -639,7 +654,8 @@
   ],
   "topics": [
    "usage-policy-high-risk"
-  ]
+  ],
+  "skill": "hitl-checkpoints"
  },
  {
   "id": "arp-gov-017",
@@ -682,7 +698,8 @@
   "topics": [
    "claude-code-sandboxing",
    "claude-code-permissions"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-018",
@@ -722,7 +739,8 @@
   ],
   "topics": [
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-019",
@@ -762,7 +780,8 @@
   ],
   "topics": [
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-020",
@@ -803,7 +822,8 @@
   "topics": [
    "claude-code-devcontainer",
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-021",
@@ -844,7 +864,8 @@
   ],
   "topics": [
    "claude-code-cloud-sessions-security"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-022",
@@ -886,7 +907,8 @@
   ],
   "topics": [
    "api-key-types"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-023",
@@ -926,7 +948,8 @@
   ],
   "topics": [
    "usage-policy"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-024",
@@ -967,7 +990,8 @@
   ],
   "topics": [
    "model-training-data"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-025",
@@ -1009,7 +1033,8 @@
   "topics": [
    "reduce-hallucinations",
    "thinking"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-026",
@@ -1051,7 +1076,8 @@
   ],
   "topics": [
    "claude-code-zero-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-027",
@@ -1091,7 +1117,8 @@
   ],
   "topics": [
    "claude-code-sandboxing"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-028",
@@ -1133,7 +1160,8 @@
   "topics": [
    "claude-code-login-restriction",
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-029",
@@ -1173,7 +1201,8 @@
   ],
   "topics": [
    "compliance-api"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-030",
@@ -1215,7 +1244,8 @@
   "topics": [
    "inference-hooks",
    "compliance-api"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-031",
@@ -1255,7 +1285,8 @@
   ],
   "topics": [
    "claude-code-data-usage"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-032",
@@ -1295,6 +1326,7 @@
   ],
   "topics": [
    "indirect-prompt-injection"
-  ]
+  ],
+  "skill": "injection-controls"
  }
 ]

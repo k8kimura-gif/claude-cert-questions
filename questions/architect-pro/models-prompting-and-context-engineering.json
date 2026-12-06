@@ -37,7 +37,8 @@
   ],
   "topics": [
    "prompt-caching"
-  ]
+  ],
+  "skill": "context-token-economics"
  },
  {
   "id": "arp-mod-002",
@@ -78,7 +79,8 @@
   "topics": [
    "prompt-cache-invalidation",
    "prompt-caching"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-003",
@@ -119,7 +121,8 @@
   "topics": [
    "context-windows",
    "thinking"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-004",
@@ -161,7 +164,8 @@
   "topics": [
    "context-windows",
    "context-engineering"
-  ]
+  ],
+  "skill": "context-token-economics"
  },
  {
   "id": "arp-mod-005",
@@ -201,7 +205,8 @@
   ],
   "topics": [
    "context-windows"
-  ]
+  ],
+  "skill": "context-token-economics"
  },
  {
   "id": "arp-mod-006",
@@ -241,7 +246,8 @@
   ],
   "topics": [
    "extended-thinking"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-007",
@@ -282,7 +288,8 @@
   "topics": [
    "extended-thinking",
    "prompt-cache-invalidation"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-008",
@@ -323,7 +330,8 @@
   ],
   "topics": [
    "increase-consistency"
-  ]
+  ],
+  "skill": "prompting-technique"
  },
  {
   "id": "arp-mod-009",
@@ -363,7 +371,8 @@
   ],
   "topics": [
    "prompt-caching"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-010",
@@ -404,7 +413,8 @@
   ],
   "topics": [
    "context-editing"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-011",
@@ -446,7 +456,8 @@
   "topics": [
    "compaction",
    "context-editing"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-012",
@@ -487,7 +498,8 @@
   ],
   "topics": [
    "agent-skills-best-practices"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-013",
@@ -528,7 +540,8 @@
   "topics": [
    "models-overview",
    "thinking-types-by-model"
-  ]
+  ],
+  "skill": "model-tier"
  },
  {
   "id": "arp-mod-014",
@@ -568,7 +581,8 @@
   ],
   "topics": [
    "context-engineering"
-  ]
+  ],
+  "skill": "context-token-economics"
  },
  {
   "id": "arp-mod-015",
@@ -609,7 +623,8 @@
   ],
   "topics": [
    "output-format-control"
-  ]
+  ],
+  "skill": "prompting-technique"
  },
  {
   "id": "arp-mod-016",
@@ -651,7 +666,8 @@
   "topics": [
    "thinking-types-by-model",
    "effort"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-017",
@@ -694,7 +710,8 @@
   "topics": [
    "effort",
    "prompt-cache-invalidation"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-018",
@@ -737,7 +754,8 @@
   "topics": [
    "effort",
    "thinking"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-019",
@@ -779,7 +797,8 @@
   "topics": [
    "thinking",
    "effort"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-020",
@@ -819,7 +838,8 @@
   ],
   "topics": [
    "prompt-caching"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-021",
@@ -859,7 +879,8 @@
   ],
   "topics": [
    "prompt-caching"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-022",
@@ -899,7 +920,8 @@
   ],
   "topics": [
    "output-format-control"
-  ]
+  ],
+  "skill": "system-prompt-diagnosis"
  },
  {
   "id": "arp-mod-023",
@@ -939,7 +961,8 @@
   ],
   "topics": [
    "long-context-prompting"
-  ]
+  ],
+  "skill": "prompting-technique"
  },
  {
   "id": "arp-mod-024",
@@ -980,7 +1003,8 @@
   "topics": [
    "mid-conversation-system-messages",
    "prompt-cache-invalidation"
-  ]
+  ],
+  "skill": "cache-packaging"
  },
  {
   "id": "arp-mod-025",
@@ -1022,7 +1046,8 @@
   "topics": [
    "prompting-claude-haiku-5-5",
    "mid-conversation-system-messages"
-  ]
+  ],
+  "skill": "prompting-technique"
  },
  {
   "id": "arp-mod-026",
@@ -1062,7 +1087,8 @@
   ],
   "topics": [
    "memory-tool"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-027",
@@ -1104,7 +1130,8 @@
   "topics": [
    "memory-tool",
    "agent-state-persistence"
-  ]
+  ],
+  "skill": "reasoning-context-lifecycle"
  },
  {
   "id": "arp-mod-028",
@@ -1144,7 +1171,8 @@
   ],
   "topics": [
    "agentic-workflow-patterns"
-  ]
+  ],
+  "skill": "prompting-technique"
  },
  {
   "id": "arp-mod-029",
@@ -1184,7 +1212,8 @@
   ],
   "topics": [
    "prompting-claude-haiku-5-5"
-  ]
+  ],
+  "skill": "system-prompt-diagnosis"
  },
  {
   "id": "arp-mod-030",
@@ -1224,6 +1253,7 @@
   ],
   "topics": [
    "increase-consistency"
-  ]
+  ],
+  "skill": "system-prompt-diagnosis"
  }
 ]
