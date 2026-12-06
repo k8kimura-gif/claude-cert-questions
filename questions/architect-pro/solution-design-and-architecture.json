@@ -1657,5 +1657,130 @@
    "building-effective-agents"
   ],
   "skill": "value-decisions"
+ },
+ {
+  "id": "arp-sol-041",
+  "cert": "architect-pro",
+  "domain": "solution-design-and-architecture",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "業務の分析で、請求審査の仕事を次の 4 つに分けた。\n\n「(1) 添付書類から事故日、修理項目、見積額を読み取る／(2) 不正の兆候を見つけ、調査会社に調査を依頼するかを決める／(3) 補償の範囲と工賃表から支払額を算定し、支払いを確定する／(4) 支払いを断る請求で、契約者に理由を通知する」\n\n過去 1 年の実績では、(1) の読み取りの誤りの 98% は、後工程の照合で見つかっている。調査の依頼は契約者との関係を大きく損なうことがあり、断りの通知は苦情や訴訟の起点になる。\n\nそれぞれの仕事を Claude、人、協働のどれに割り当てるのが最も適切か。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "(1) Claude／(2) Claude が兆候を判断して調査の依頼まで行い、担当者は週に 1 回まとめて確認する／(3) Claude が算定し担当者が確定／(4) 協働",
+    "why": "調査の依頼は契約者への影響が大きく、取り消しにくい判断です。責任を負う担当者が決めるべきで、週 1 回の事後の確認では、依頼してしまった後の損害を防げません。"
+   },
+   {
+    "id": "b",
+    "text": "(1) Claude／(2) 担当者／(3) 30 万円以下は Claude が算定から支払いの確定まで行い、超えるものは担当者が確定する／(4) Claude が下書きし、担当者が送る",
+    "why": "確定した支払いは取り消せません。公式ドキュメントは、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めており、少額でも Claude に確定させる理由になりません。"
+   },
+   {
+    "id": "c",
+    "text": "(1) Claude／(2) Claude が兆候に印を付け、依頼は担当者が決める／(3) Claude が算定し、確定は担当者が承認する／(4) Claude が下書きし担当者が送る",
+    "why": "取り消しのきく読み取りは Claude に任せ、影響の大きい判断と取り消せない支払いは、Claude の下準備のうえで責任を負う担当者が決めます。"
+   },
+   {
+    "id": "d",
+    "text": "(1) Claude／(2)(3)(4) は責任を伴う判断なので、すべて担当者が行う。Claude には算定の結果や通知の下書きなど、判断の材料も出させない",
+    "why": "算定や下書きのように、人が後から確かめられる作業まで人に戻すと、取り消しのきく部分の効率を捨てることになります。行き過ぎた対処です。"
+   }
+  ],
+  "answer": [
+   "c"
+  ],
+  "explanation": "正解は c です。Exam Guide は、業務のどの部分を Claude に任せ、人に残し、協働にするかを、取り消せるか、影響の大きさ、責任の所在で判断するスキルを挙げています。(1) は誤りの大半が後工程で見つかる、取り消しのきく作業です。(2) と (4) は契約者への影響が大きく、責任を負う担当者が決めます。(3) の支払いの確定は取り消せません。Prompting best practices は、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めています。\n\n見分け方: (a) は影響の大きい調査の依頼を Claude に任せ、確認を事後に回しています。(b) は少額でも取り消せない支払いを Claude に確定させています。(d) は人が確かめられる算定や下書きまで人に戻す、行き過ぎた対処です。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+  ],
+  "topics": [
+   "task-delegation"
+  ],
+  "skill": "delegation"
+ },
+ {
+  "id": "arp-sol-042",
+  "cert": "architect-pro",
+  "domain": "solution-design-and-architecture",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "監査部門の求めで、過去 1 年分の請求約 120 万件を、新しい審査基準で点検し直すことになった。急ぎではなく、3 週間で終わればよい。開発チームからは次の提案が出た。\n\n「Message Batches API で費用を半分にする／添付書類は Files API に一度アップロードし、点検のたびに file_id で参照する」\n\nチームは、Claude API に切り替えるか、Claude Platform on AWS を使えば、両方を実現できると説明している。\n\n構成を決める制約と、受け入れるべきトレードオフを正しく述べたものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "データの処理者を AWS に限る制約から Bedrock のままにする。Message Batches と Files API は使えないので、自前のキューで流量を調整し、書類は毎回送る",
+    "why": "Bedrock は AWS の境界の中で使える一方、Message Batches と Files API に対応しません。制約を守り、割引と再利用を諦めるのが受け入れるべきトレードオフです。"
+   },
+   {
+    "id": "b",
+    "text": "Claude Platform on AWS なら課金も認証も AWS で行うので、制約を満たしたまま Message Batches と Files API を使え、費用も半分にできる",
+    "why": "Claude Platform on AWS は Anthropic が運用し、データの処理者は Anthropic です。課金と IAM が AWS でも、処理者を AWS に限る制約は満たせません。"
+   },
+   {
+    "id": "c",
+    "text": "点検は一時的な作業なので、この 3 週間だけ Claude API に切り替えて Message Batches で費用を半分にし、点検が終わったら Bedrock の構成に戻す",
+    "why": "一時的でも、契約者の個人情報と書類を Anthropic が処理することになり、制約に反します。期間が短いことは、制約を緩める理由になりません。"
+   },
+   {
+    "id": "d",
+    "text": "Bedrock のまま、Message Batches API のエンドポイントに切り替えれば、同じリクエストの形のまま 50% の割引を受けられる。この構成ではトレードオフは生じない",
+    "why": "Claude in Amazon Bedrock は Message Batches と Files API に対応していません。「トレードオフは生じない」という言い切りも誤りです。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Claude in Amazon Bedrock のドキュメントによると、Bedrock の Claude は AWS が管理する基盤で動き、AWS のセキュリティ境界の中でアプリを作れます。一方で、Files API や Message Batches などのエンドポイントには対応していません。データの処理者を AWS に限る制約が構成を決めるので、Bedrock を保ち、割引とファイルの再利用を諦めます。クラウドプラットフォームの案内では、Claude Platform on AWS は Anthropic が運用し、データの処理者は Anthropic です。\n\n見分け方: (b) は課金と認証の場所を、データの処理者と取り違えています。(c) は期間の短さを理由に制約を外しています。(d) は Bedrock が対応していない機能を前提にし、トレードオフがないと言い切っています。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock",
+   "https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws"
+  ],
+  "topics": [
+   "cloud-platforms"
+  ],
+  "skill": "surface-runtime"
+ },
+ {
+  "id": "arp-sol-043",
+  "cert": "architect-pro",
+  "domain": "solution-design-and-architecture",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "経営会議に、次の 3 つの案が出ている。今期の経営目標は「請求の受付から支払いまでの平均日数を 9 日から 5 日にする」で、モデルの費用の上限は月 300 万円である。日数の大半は、担当者の手が空くまでの待ちである。\n\n「案 A: 請求の状況を答える契約者向けのチャット。電話の問い合わせを 15% 削減、月 140 万円／案 B: 書類の読み取りと工賃表との照合の自動化。担当者の 1 件あたりの作業を 25 分から 11 分に短縮、月 190 万円／案 C: 過去 10 年の請求と照合する不正の検知。不正な支払いを年 4,000 万円削減する見込み、月 520 万円」\n\n記載された上限のもとで、経営目標を最も前進させる案はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "案 A と案 B を両方入れる。合計の月 330 万円は上限を超えるが、案 A のモデルを安い階層に替えれば、月 300 万円の上限の内に収められる",
+    "why": "安い階層で案 A の品質が保てるかは評価されておらず、根拠のない前提で上限に合わせています。案 A は日数の目標にも直接は効きません。"
+   },
+   {
+    "id": "b",
+    "text": "案 B。日数の大半を占める担当者の待ちを、1 件あたりの作業時間を半分以下にすることで直接減らせ、月 190 万円で上限にも収まる",
+    "why": "目標の指標(日数)に直接効き、月 190 万円で上限の内に収まります。"
+   },
+   {
+    "id": "c",
+    "text": "案 C。削減できる金額が年 4,000 万円と最も大きく、月 520 万円の費用を大きく上回る価値があるので、上限を見直したうえで採用する",
+    "why": "月 520 万円は上限を超えます。不正な支払いの削減は日数の目標とは別の価値で、金額の大きさだけで決めると、記載された上限と目標を無視することになります。"
+   },
+   {
+    "id": "d",
+    "text": "案 A。電話の対応が減れば契約者の満足度が早く上がり、浮いた人手を審査に回せば、受付から支払いまでの日数も縮むと見込める",
+    "why": "電話の 15% 削減は審査の待ちを直接は減らさず、日数への効果は数字で示されていません。浮く人手が審査に回せるという前提も示されていません。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Exam Guide は、記載された費用や SLA の上限のもとで、測定できる事業の成果を最も大きくする案を選ぶスキルを挙げ、効率、変革、生産性、費用、性能の SLA といった価値の柱で案を比べるとしています。この問題の成果は平均日数で、日数の大半は担当者の手が空くまでの待ちです。案 B は 1 件あたりの作業を 25 分から 11 分にして待ちを直接減らし、月 190 万円で上限に収まります。\n\n見分け方: (a) は評価していない安い階層を前提に、上限に合わせています。(c) は上限を超え、目標とも別の価値です。(d) は日数への効果が数字で示されておらず、人手を回せる前提にも根拠がありません。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+  ],
+  "topics": [
+   "value-based-architecture"
+  ],
+  "skill": "value-decisions"
  }
 ]

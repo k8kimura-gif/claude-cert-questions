@@ -1255,5 +1255,90 @@
    "increase-consistency"
   ],
   "skill": "system-prompt-diagnosis"
+ },
+ {
+  "id": "arp-mod-031",
+  "cert": "architect-pro",
+  "domain": "models-prompting-and-context-engineering",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "書類の読み取りに使うモデルを決めるため、過去の請求 500 件で評価した。合格の基準は、支払額に影響する項目の正確さが 99% 以上であることである。読み取りは月に約 12 万件で、この処理に割ける費用は月 200 万円である。審査担当者の画面には、請求の受付から 10 分以内に結果を出せばよい。\n\n「Haiku 5.5: 正確さ 96.8%、1 件 1.2 円、平均 4 秒／Sonnet 5.5: 正確さ 99.3%、1 件 9.5 円、平均 9 秒／Opus 5.5: 正確さ 99.6%、1 件 21 円、平均 15 秒」\n\nすべての制約を満たすモデルの選択と、その理由として正しいものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Haiku 5.5 に、読み取りの例を数件プロンプトに足して使う。費用はほかの案の数分の 1 で済み、基準との正確さの差は例を足すことで埋められる",
+    "why": "評価で測った正確さは 96.8% で、基準の 99% に届きません。例を足して基準を超えるかは測られておらず、未検証の前提で選んでいます。"
+   },
+   {
+    "id": "b",
+    "text": "Opus 5.5。3 つの中で正確さが最も高く、支払額に影響する誤りを最も減らせるので、費用の上限よりも正確さを優先して選ぶべきである",
+    "why": "1 件 21 円では月約 252 万円となり、月 200 万円の上限を超えます。基準を満たす安い選択肢がある以上、上位の階層を選ぶ理由はありません。"
+   },
+   {
+    "id": "c",
+    "text": "Opus 5.5 を Message Batches API で使う。費用が半分の月約 126 万円になり、正確さが最も高いまま、月 200 万円の上限の内に収められる",
+    "why": "Claude は Bedrock から使っており、Claude in Amazon Bedrock は Message Batches に対応していません。前提が成り立ちません。"
+   },
+   {
+    "id": "d",
+    "text": "Sonnet 5.5。正確さ 99.3% で基準を満たし、月約 114 万円で上限に収まる。Haiku 5.5 は基準に届かず、Opus 5.5 は上限を超える",
+    "why": "すべての制約を満たすのは Sonnet 5.5 だけです。待ち時間の制約は 3 つとも満たしています。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Exam Guide は、レイテンシ、費用、品質のすべての制約を満たすモデルの階層を選び、退けた案がそれぞれなぜ合わないかを示すスキルを挙げています。Choosing the right model も、用途に合った評価セットを持つことを、モデル選びで最も重要な手順としています。月 12 万件では、Sonnet 5.5 は約 114 万円、Opus 5.5 は約 252 万円で、待ち時間は 3 つとも 10 分の制約を満たします。\n\n見分け方: (a) は評価で基準に届かなかったモデルを、測っていない改善を前提に選んでいます。(b) は費用の上限を超えます。(c) は Bedrock が対応していない Message Batches を前提にしています。",
+  "refs": [
+   "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model",
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+   "https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock"
+  ],
+  "topics": [
+   "choosing-a-model"
+  ],
+  "skill": "model-tier"
+ },
+ {
+  "id": "arp-mod-032",
+  "cert": "architect-pro",
+  "domain": "models-prompting-and-context-engineering",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "修理の見積書から、部品代と工賃を項目ごとに抜き出す処理で、誤りの内訳を調べた。現在のプロンプトは、指示とスキーマだけの zero-shot で、出力には structured outputs を使っている。\n\n「誤りの内訳(500 件): 部品代と工賃の取り違え 31 件／合計欄の読み落とし 2 件／JSON の形式の誤り 0 件。取り違えは、工賃を部品の行に並べて書く様式の見積書(全体の約 15%)に集中」\n\nシステムプロンプトには「部品代と工賃を取り違えないこと」という一文がすでにある。\n\nトークンの費用を不必要に増やさずに、この失敗を減らす技法はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "拡張思考を有効にして budget_tokens を大きめに取り、見積書の各行が部品と工賃のどちらに当たるかを推論させてから、項目を出力させる",
+    "why": "取り違えは特定の様式を見慣れないことによるもので、推論の量が足りない証拠はありません。全件で思考のトークンが増え、費用が不必要にかさみます。"
+   },
+   {
+    "id": "b",
+    "text": "工賃を部品の行に書く様式も含め、様式の異なる見積書と正しい抜き出し結果の組を 3〜5 件、<example> タグで囲んでプロンプトに加える",
+    "why": "失敗が集中している様式を例で示すと、見分け方を直接教えられます。例は数件で済み、費用の増加も小さく抑えられます。"
+   },
+   {
+    "id": "c",
+    "text": "「部品代と工賃を取り違えないこと」を CRITICAL と書いて強調し、システムプロンプトの冒頭と末尾の両方に、同じ指示を繰り返して書く",
+    "why": "同じ指示はすでにあり、守れていないのは指示が弱いからではなく、様式を見分けられないからです。強調を重ねても、見分け方は示せません。"
+   },
+   {
+    "id": "d",
+    "text": "structured outputs をやめて、tool_choice で抽出用のツールの呼び出しを強制し、スキーマに沿った出力をより確実に得られるようにする",
+    "why": "JSON の形式の誤りはすでに 0 件です。形式を保証する仕組みを替えても、内容の取り違えは減りません。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Prompting best practices は、例は出力の形式や構造を導く最も確かな方法の 1 つで、少数の例(few-shot ／ multishot)が正確さと一貫性を高めるとしています。例は実際の用途に近く、境界事例を含むように多様にし、<example> タグで囲み、3〜5 件にすると良いとされています。誤りは特定の様式に集中しているので、その様式を含む例が直接効きます。\n\n見分け方: (a) は失敗の原因に当たらず、全件の費用を増やします。(c) はすでにある指示の強調で、見分け方を示しません。(d) は 0 件の形式の誤りを対象にしています。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+  ],
+  "topics": [
+   "increase-consistency"
+  ],
+  "skill": "prompting-technique"
  }
 ]

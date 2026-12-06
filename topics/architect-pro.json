@@ -2862,5 +2862,94 @@
    }
   ],
   "checked": "2026-11-24"
+ },
+ {
+  "id": "task-delegation",
+  "title": "Claude と人の分担と、人の承認を挟む位置",
+  "summary": "Professional の Exam Guide は、業務のどの部分を Claude に任せ、人に残し、協働にするかを、取り消せるか(reversibility)、影響の大きさ(stakes)、責任の所在(accountability)で判断するスキルを挙げています。あわせて、取り消せない操作や影響の大きい操作を含むエージェントのワークフローで、人の確認をどこに置くかを判断し、許容できるリスクの経路を滞らせずに実行を止める関門を示すスキルも挙げています。公式ドキュメントの Prompting best practices は、支払いを扱うエージェント向けの指示ブロックを示したうえで、その指示は Claude を導くだけで何も強制しないとし、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めています。記事 Building effective agents は、エージェントが各段階で環境から実際の結果を得て進み具合を判断し、チェックポイントや行き詰まったときに人の確認を待てることを述べています。",
+  "points": [
+   "Exam Guide の判断の軸: 取り消せるか、影響の大きさ、責任の所在",
+   "Exam Guide: 人の確認は、取り消せない操作や影響の大きい操作の前に置き、許容できるリスクの経路は滞らせない",
+   "Prompting best practices: 支払いの指示ブロックは Claude を導くだけで強制しない。お金を動かせるツールの呼び出しは、すべて人が承認する",
+   "Prompting best practices: エージェントに支払わせない構成では、人が実行する支払いを依頼・キューに積むツールだけを渡し、お金を動かせるツールは渡さない",
+   "Building effective agents: エージェントはチェックポイントや行き詰まったときに人のフィードバックを待てる。最大の反復回数などの停止条件で制御を保つ"
+  ],
+  "sources": [
+   {
+    "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+    "title": "Claude Certified Architect – Professional Exam Guide (Version 1.1)"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+    "title": "Prompting best practices"
+   },
+   {
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "title": "Building effective agents"
+   }
+  ],
+  "checked": "2026-12-06"
+ },
+ {
+  "id": "value-based-architecture",
+  "title": "価値に基づく設計判断",
+  "summary": "Professional の Exam Guide は、記載された費用や SLA の上限のもとで、測定できる事業の成果を最も大きくする設計の選択肢を選ぶスキルを挙げています。競合する機能の提案は、効率(efficiency)、変革(transformation)、生産性(productivity)、ソリューションの費用(solution cost)、性能の SLA(performance SLAs)といった、記載された事業の価値の柱に照らして比べます。この種の問題では、まず記載された上限を超える案を除き、残った案のうち、問題文が示す事業の成果の指標に直接効くものを選びます。金額の大きさや流行の技術そのものは、判断の根拠になりません。",
+  "points": [
+   "Exam Guide: 記載された費用や SLA の上限のもとで、測定できる事業の成果を最も大きくする選択肢を選ぶ",
+   "Exam Guide: 価値の柱の例は、効率、変革、生産性、ソリューションの費用、性能の SLA",
+   "上限を超える案は、成果が大きくても選べない(上限を見直す提案は、記載された制約を無視することになる)",
+   "成果は問題文が示す指標(日数、件数、割合など)で測る。別の柱の価値は、その指標への効果が示されない限り決め手にならない",
+   "評価していない前提(安いモデルでも品質が保てる、など)で上限に合わせる案は、根拠がない"
+  ],
+  "sources": [
+   {
+    "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+    "title": "Claude Certified Architect – Professional Exam Guide (Version 1.1)"
+   }
+  ],
+  "checked": "2026-12-06"
+ },
+ {
+  "id": "bias-source-mitigation",
+  "title": "偏りの発生源の切り分けと緩和",
+  "summary": "Professional の Exam Guide は、出力やデータセットが集団の間で異なる結果を示すとき、偏りの証拠を評価し、その発生源に合った緩和策を選ぶスキルを挙げています。発生源は、データの偏り(data bias)、プロンプトの枠組みによる偏り(prompt-framing bias)、評価の設計による偏り(evaluation-design bias)に分けて考えます。たとえば、実際の結果の割合が集団の間で同じなのに出力だけに差があり、プロンプトが集団と結び付く特徴を判断の手がかりに挙げているなら、発生源はプロンプトの枠組みです。差を見つける指標を足すことは監視には役立ちますが、発生源を取り除く緩和策ではありません。",
+  "points": [
+   "Exam Guide: 集団の間の結果の差について証拠を評価し、発生源に合った緩和策を選ぶ",
+   "Exam Guide: データの偏り、プロンプトの枠組みによる偏り、評価の設計による偏りを区別する",
+   "実際の結果(確定した割合など)と出力の差を比べると、差がデータの実態によるものかどうかを判断できる",
+   "プロンプトが集団と結び付く特徴(言語、様式など)を判断の手がかりに挙げていると、プロンプトの枠組みによる偏りが生じうる",
+   "集団ごとの指標の追加は差の検出と監視であり、発生源の除去ではない",
+   "特定の集団だけを自動処理から外すような対処は、発生源に触れない行き過ぎた対処になりうる"
+  ],
+  "sources": [
+   {
+    "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+    "title": "Claude Certified Architect – Professional Exam Guide (Version 1.1)"
+   }
+  ],
+  "checked": "2026-12-06"
+ },
+ {
+  "id": "operational-handoff",
+  "title": "運用の引き継ぎの資料",
+  "summary": "Professional の Exam Guide は、Claude を使うシステムを運用に入れるとき、引き継ぎの資料から、受け取るチームの運用を妨げる前提、依存関係、手順書の欠落を見つけ、それを埋める資料を示すスキルを挙げています。Claude を使うシステムに特有の欠落には、使っているモデルの ID と提供終了の予定、プロンプトや設定を変えるときに回す評価と合格の基準、外部のツールやデータの依存関係などがあります。モデルの提供終了の日付について、公式ドキュメントの Model deprecations は、そのページの日付は Claude API など Anthropic が運営するプラットフォームのもので、Amazon Bedrock と Claude Models on Google Cloud (Google managed) は独自の予定を持ち、状態と日付が異なりうるとしています。",
+  "points": [
+   "Exam Guide: 引き継ぎの資料から、受け取るチームを妨げる前提、依存関係、手順書の欠落を見つけ、埋める資料を示す",
+   "受け取るチームの業務の範囲(契約など)に照らして、その業務に要る前提と手順がそろっているかを確かめる",
+   "Model deprecations: ページの日付は Anthropic が運営するプラットフォーム(Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Microsoft Foundry)のもの",
+   "Model deprecations: Amazon Bedrock と Claude Models on Google Cloud (Google managed) は独自の提供終了の予定を持ち、状態と日付が異なりうる",
+   "モデルの更新の手順には、更新の前に回す回帰の評価と合格の基準を含める"
+  ],
+  "sources": [
+   {
+    "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+    "title": "Claude Certified Architect – Professional Exam Guide (Version 1.1)"
+   },
+   {
+    "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+    "title": "Model deprecations"
+   }
+  ],
+  "checked": "2026-12-06"
  }
 ]

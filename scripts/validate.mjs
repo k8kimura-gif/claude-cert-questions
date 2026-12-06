@@ -53,7 +53,7 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
   let withTopics = 0;
 
   let scenarios = {};
-  if (exam.scenarioBased) {
+  if (exam.scenarioBased || exam.hasScenarios) {
     for (const s of readJson(`questions/${cert}/scenarios.json`)) {
       if (!s.id || !s.title || !s.text) err(`${cert}: シナリオの項目不足 ${s.id}`);
       scenarios[s.id] = 0;
@@ -100,7 +100,9 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
         if (!d.skills.some((s) => s.id === q.skill)) err(`${at}: skill ${q.skill} が分野 ${d.id} のスキルにない`);
         else skillCount[q.skill] = (skillCount[q.skill] ?? 0) + 1;
       } else if (q.skill !== undefined) err(`${at}: スキルの定義がない分野に skill がある`);
-      if (exam.scenarioBased) {
+      if (exam.hasScenarios && q.scenarioId === null) {
+        // 単問(練習と分野別で使い、シナリオの模試には出ない)
+      } else if (exam.scenarioBased || exam.hasScenarios) {
         if (!(q.scenarioId in scenarios)) err(`${at}: scenarioId ${q.scenarioId} がない`);
         else scenarios[q.scenarioId]++;
       } else if (q.scenarioId) err(`${at}: シナリオ形式でない試験に scenarioId がある`);
