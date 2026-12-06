@@ -212,7 +212,7 @@
   "domain": "integration",
   "type": "single",
   "scenarioId": null,
-  "stem": "あるツールが、似た名前のツールと取り違えられたり、不適切な場面で呼ばれたりする。ツール定義の改善として、ドキュメントが「最も重要な要素」とするものはどれか。",
+  "stem": "社内の受発注を扱うエージェントに、次の 2 つのツールの定義がある。\n\n「search_orders: description は \"Search orders.\"／search_order_lines: description は \"Search lines.\"／どちらも引数は query(string)だけ」\n\nログを見ると、明細の数量を確かめる依頼の 3 割で search_orders が呼ばれ、注文の一覧を出す依頼でも search_order_lines が呼ばれていた。ツールの数を増やす予定はなく、ツールの名前は他のシステムとの連携のため変えられない。\n\nツールの選び間違いを減らすうえで、最も効果の大きい改善はどれか。",
   "choices": [
    {
     "id": "a",
