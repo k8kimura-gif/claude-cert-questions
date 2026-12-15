@@ -432,7 +432,25 @@ routes.done = () => {
 // ---------- 模擬試験 ----------
 function buildMock() {
   let ids = [];
-  if (A.exam.scenarioBased) {
+  if (A.exam.scenarioBased && A.exam.hasScenarios) {
+    // 単問と混在する資格(CCAR-P): シナリオの問題だけから、分野の問題数を mockCount どおりにそろえる。
+    // 分野ごとに、それまでに選んだ数が最も少ないシナリオから 1 問ずつ取り、シナリオごとの問題数も均等に近づける
+    const chosen = shuffle(Object.keys(A.scenarios).filter((s) => A.qs.some((q) => q.scenarioId === s))).slice(0, A.exam.scenariosPerExam);
+    const pools = Object.fromEntries(chosen.map((s) => [s, shuffle(A.qs.filter((q) => q.scenarioId === s))]));
+    const picked = Object.fromEntries(chosen.map((s) => [s, []]));
+    for (const d of A.exam.domains) {
+      let need = d.mockCount;
+      for (let progress = true; need > 0 && progress;) {
+        progress = false;
+        for (const s of shuffle(chosen).sort((a, b) => picked[a].length - picked[b].length)) {
+          if (!need) break;
+          const q = pools[s].find((x) => x.domain === d.id && !picked[s].includes(x));
+          if (q) { picked[s].push(q); need--; progress = true; }
+        }
+      }
+    }
+    for (const s of chosen) ids.push(...shuffle(picked[s]).map((q) => q.id));
+  } else if (A.exam.scenarioBased) {
     const chosen = shuffle(Object.keys(A.scenarios).filter((s) => A.qs.some((q) => q.scenarioId === s))).slice(0, A.exam.scenariosPerExam);
     // シナリオごとの問題数を均等にし、その中でドメインの比率を本番に近づける
     const per = Math.ceil(A.exam.questions / chosen.length);
