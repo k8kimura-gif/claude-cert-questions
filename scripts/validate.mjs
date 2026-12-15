@@ -49,10 +49,11 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
   }
 
   const usedTopics = new Set();
+  const skillCount = {};
   let withTopics = 0;
 
   let scenarios = {};
-  if (exam.scenarioBased) {
+  if (exam.scenarioBased || exam.hasScenarios) {
     for (const s of readJson(`questions/${cert}/scenarios.json`)) {
       if (!s.id || !s.title || !s.text) err(`${cert}: シナリオの項目不足 ${s.id}`);
       scenarios[s.id] = 0;
@@ -94,13 +95,22 @@ for (const cert of ['developer', 'developer-pro', 'architect', 'architect-pro', 
           for (const t of q.topics) { if (!topics.has(t)) err(`${at}: トピック ${t} が ${tpath} にない`); usedTopics.add(t); }
         }
       }
-      if (exam.scenarioBased) {
+      // 公式ガイドのスキル(exams の分野に skills がある資格だけ)。全問に、その分野のスキルを 1 つ付ける
+      if (d.skills) {
+        if (!d.skills.some((s) => s.id === q.skill)) err(`${at}: skill ${q.skill} が分野 ${d.id} のスキルにない`);
+        else skillCount[q.skill] = (skillCount[q.skill] ?? 0) + 1;
+      } else if (q.skill !== undefined) err(`${at}: スキルの定義がない分野に skill がある`);
+      if (exam.hasScenarios && q.scenarioId === null) {
+        // 単問(練習と分野別で使い、シナリオの模試には出ない)
+      } else if (exam.scenarioBased || exam.hasScenarios) {
         if (!(q.scenarioId in scenarios)) err(`${at}: scenarioId ${q.scenarioId} がない`);
         else scenarios[q.scenarioId]++;
       } else if (q.scenarioId) err(`${at}: シナリオ形式でない試験に scenarioId がある`);
     }
   }
   console.log(`  計 ${total} 問`);
+  const thin = exam.domains.flatMap((d) => (d.skills ?? []).filter((s) => (skillCount[s.id] ?? 0) < 3).map((s) => `${s.id} ${skillCount[s.id] ?? 0}`));
+  if (exam.domains.some((d) => d.skills)) console.log(`  スキル ${exam.domains.reduce((n, d) => n + (d.skills?.length ?? 0), 0)} 個。3 問未満: ${thin.length ? thin.join('、') : 'なし'}`);
   if (topics.size) {
     console.log(`  トピック ${topics.size} 件。トピック付きの問題 ${withTopics} / ${total} 問`);
     if (withTopics !== total) err(`${cert}: トピックのない問題が ${total - withTopics} 問ある(${tpath} がある資格では全問に必要)`);

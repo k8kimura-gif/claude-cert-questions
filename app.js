@@ -71,7 +71,8 @@ async function getJson(path, fallback) {
 async function loadCert(cert) {
   const exam = await getJson(`exams/${cert}.json`);
   const files = await Promise.all(exam.domains.map((d) => getJson(`questions/${cert}/${d.id}.json`, [])));
-  const scen = exam.scenarioBased ? await getJson(`questions/${cert}/scenarios.json`, []) : [];
+  // hasScenarios: 単問とシナリオの問題が混在する資格。練習ではシナリオを表示し、模試の組み方は scenarioBased で決める
+  const scen = exam.scenarioBased || exam.hasScenarios ? await getJson(`questions/${cert}/scenarios.json`, []) : [];
   const topics = await getJson(`topics/${cert}.json`, []);
   A.cert = cert; A.exam = exam;
   // 別資格の問題が紛れ込んでも出題しない
@@ -364,7 +365,7 @@ function startSession(mode, domain) {
   // シナリオ問題は同じシナリオが続くように並べる
   // 復習は確信して間違えた問題を先頭に、迷って正解した問題、期限が来ただけの問題の順に並べる(安定ソート)
   if (queue && mode === 'review') queue.sort((a, b) => reviewRank(A.p.answers[a]) - reviewRank(A.p.answers[b]));
-  if (queue && A.exam.scenarioBased) queue.sort((a, b) => String(A.byId[a].scenarioId).localeCompare(String(A.byId[b].scenarioId)));
+  if (queue && (A.exam.scenarioBased || A.exam.hasScenarios)) queue.sort((a, b) => String(A.byId[a].scenarioId).localeCompare(String(A.byId[b].scenarioId)));
   sess = { mode, domain: domain || '', queue, recent: [], n: 0, ok: 0, unsure: 0, cur: null };
   nextQuestion();
 }

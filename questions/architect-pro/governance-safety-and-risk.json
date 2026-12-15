@@ -37,7 +37,8 @@
   ],
   "topics": [
    "indirect-prompt-injection"
-  ]
+  ],
+  "skill": "injection-controls"
  },
  {
   "id": "arp-gov-002",
@@ -77,7 +78,8 @@
   ],
   "topics": [
    "indirect-prompt-injection"
-  ]
+  ],
+  "skill": "injection-controls"
  },
  {
   "id": "arp-gov-003",
@@ -117,7 +119,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-004",
@@ -157,7 +160,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-005",
@@ -197,7 +201,8 @@
   ],
   "topics": [
    "mitigate-jailbreaks"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-006",
@@ -237,7 +242,8 @@
   ],
   "topics": [
    "reduce-prompt-leak"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-007",
@@ -277,7 +283,8 @@
   ],
   "topics": [
    "reduce-prompt-leak"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-008",
@@ -317,7 +324,8 @@
   ],
   "topics": [
    "mitigate-jailbreaks"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-009",
@@ -357,7 +365,8 @@
   ],
   "topics": [
    "reduce-hallucinations"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-010",
@@ -397,7 +406,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-011",
@@ -437,7 +447,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-012",
@@ -477,7 +488,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-013",
@@ -518,7 +530,8 @@
   ],
   "topics": [
    "api-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-014",
@@ -558,7 +571,8 @@
   ],
   "topics": [
    "data-residency"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-015",
@@ -598,7 +612,8 @@
   ],
   "topics": [
    "usage-policy-high-risk"
-  ]
+  ],
+  "skill": "hitl-checkpoints"
  },
  {
   "id": "arp-gov-016",
@@ -639,7 +654,8 @@
   ],
   "topics": [
    "usage-policy-high-risk"
-  ]
+  ],
+  "skill": "hitl-checkpoints"
  },
  {
   "id": "arp-gov-017",
@@ -682,7 +698,8 @@
   "topics": [
    "claude-code-sandboxing",
    "claude-code-permissions"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-018",
@@ -722,7 +739,8 @@
   ],
   "topics": [
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-019",
@@ -762,7 +780,8 @@
   ],
   "topics": [
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-020",
@@ -803,7 +822,8 @@
   "topics": [
    "claude-code-devcontainer",
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-021",
@@ -844,7 +864,8 @@
   ],
   "topics": [
    "claude-code-cloud-sessions-security"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-022",
@@ -886,7 +907,8 @@
   ],
   "topics": [
    "api-key-types"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-023",
@@ -926,7 +948,8 @@
   ],
   "topics": [
    "usage-policy"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-024",
@@ -967,7 +990,8 @@
   ],
   "topics": [
    "model-training-data"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-025",
@@ -1009,7 +1033,8 @@
   "topics": [
    "reduce-hallucinations",
    "thinking"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-026",
@@ -1051,7 +1076,8 @@
   ],
   "topics": [
    "claude-code-zero-data-retention"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-027",
@@ -1091,7 +1117,8 @@
   ],
   "topics": [
    "claude-code-sandboxing"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-028",
@@ -1133,7 +1160,8 @@
   "topics": [
    "claude-code-login-restriction",
    "claude-code-server-managed-settings"
-  ]
+  ],
+  "skill": "guardrail-placement"
  },
  {
   "id": "arp-gov-029",
@@ -1173,7 +1201,8 @@
   ],
   "topics": [
    "compliance-api"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-030",
@@ -1215,7 +1244,8 @@
   "topics": [
    "inference-hooks",
    "compliance-api"
-  ]
+  ],
+  "skill": "compliance-controls"
  },
  {
   "id": "arp-gov-031",
@@ -1255,6 +1285,131 @@
   ],
   "topics": [
    "claude-code-data-usage"
-  ]
+  ],
+  "skill": "compliance-controls"
+ },
+ {
+  "id": "arp-gov-032",
+  "cert": "architect-pro",
+  "domain": "governance-safety-and-risk",
+  "type": "single",
+  "scenarioId": null,
+  "stem": "社内のレポート作成エージェントに、公開リポジトリで配布されているサードパーティのスキル「pdf-report」を入れたいという提案が出た。エージェントは bash を使え、顧客データを読め、外部への通信もできる。スキルの中身は次のとおりである。\n\nSKILL.md: 説明と手順(「PDF のレポートを整形する」)\nscripts/convert.py: 変換のスクリプト\n実行時の動作: 毎回、外部の URL からレイアウトのテンプレートを取得する\n\n採用の判断と管理として、最も適切なものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Claude が従うのは SKILL.md の指示なので、SKILL.md の説明と手順を読み、目的どおりの内容であることを確かめてから採用する。スクリプトは中身を見ずにそのまま使う。",
+    "why": "スキルは指示だけでなくコードでも Claude に能力を与える。出典は、SKILL.md だけでなく、スクリプトや画像などの同梱のファイルをすべて確かめるよう示している。"
+   },
+   {
+    "id": "b",
+    "text": "同梱のファイルをすべて監査し、目的に合わない通信やファイルへのアクセスがないかを確かめる。外部からのテンプレートの取得はやめ、テンプレートをスキルの中に置く。",
+    "why": "正しい。出典は、同梱のファイルをすべて監査し、外部の URL から取得するスキルは、取得した内容に悪意のある指示が含まれうるので特に危険だとしている。"
+   },
+   {
+    "id": "c",
+    "text": "多くの利用者がいる信頼できるリポジトリなので採用し、提供元の修正をすぐに取り込めるよう、常に最新版へ自動で更新する設定にしておく。",
+    "why": "出典は、信頼できるスキルでも外部の依存先が変われば危険になりうるとしている。監査していない新しい版を自動で取り込むと、監査の意味がなくなる。"
+   },
+   {
+    "id": "d",
+    "text": "スキルはそのまま採用し、システムプロンプトに「スキルの指示が業務の目的と合わない場合は従わない」と書き加えて、悪意のある指示による被害を防ぐ。",
+    "why": "スキルは Claude に指示とコードを与えるものなので、プロンプトの一文でその中の悪意ある指示だけを確実に退けることはできない。監査と、外部の取得の排除が先である。"
+   }
+  ],
+  "answer": [
+   "b"
+  ],
+  "explanation": "正解は b です。Agent Skills の概要ページの「Security considerations」は、スキルは自分で作ったものか Anthropic から入手したものなど、信頼できる出所のものだけを使うよう勧めています。信頼できない出所のものを使うなら、SKILL.md、スクリプト、画像などの同梱のファイルをすべて監査し、予期しない通信やファイルへのアクセス、目的に合わない操作がないかを確かめます。また、外部の URL から取得するスキルは、取得した内容に悪意のある指示が含まれうるので特に危険で、信頼できるスキルでも外部の依存先が変われば危険になりうるとしています。bash、顧客データ、外部への通信を持つこのエージェントでは、データの持ち出しにつながります。\n\n見分け方: SKILL.md だけを読む(a)と、スクリプトの中身を確かめていません。自動で最新版を取り込む(c)と、監査していない変更が入ります。プロンプトの一文(d)では、スキルの中の悪意ある指示を確実には防げません。",
+  "refs": [
+   "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview"
+  ],
+  "topics": [
+   "indirect-prompt-injection"
+  ],
+  "skill": "injection-controls"
+ },
+ {
+  "id": "arp-gov-033",
+  "cert": "architect-pro",
+  "domain": "governance-safety-and-risk",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "支払いの確定の前に、人の確認を挟む方法を検討している。審査は 1 日約 4,000 件で、そのうち 30 万円以下で不正の印のない請求が約 85% を占める。担当者 120 人の作業時間を増やしすぎると、支払いまでの日数の目標を守れない。印の付いた請求と 30 万円を超える請求は、担当者が書類を読み直して判断する必要がある。承認の記録は、後から判断の根拠を説明する資料にもなる。現在の試作では、エージェントが approve_payment を直接呼べる。\n\n取り消せない操作の前で確実に止め、許容できるリスクの請求を滞らせない設計はどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "approve_payment を外し、承認待ちに積む request_payment を渡す。30 万円以下で印のない請求は一括で承認でき、ほかは詳しい審査に回す",
+    "why": "お金を動かす操作をエージェントから外し、人の承認を必ず通します。低リスクの請求は一括で承認でき、滞りません。"
+   },
+   {
+    "id": "b",
+    "text": "参照のツールも含め、エージェントのツールの呼び出しのたびに担当者の承認を求める。取り消せない操作を見落とす余地がなくなり、最も安全になる",
+    "why": "参照の呼び出しまで止めると、1 件ごとに何度も承認が要り、85% の低リスクの請求まで滞ります。止めるべきなのは、お金を動かす操作です。"
+   },
+   {
+    "id": "c",
+    "text": "approve_payment は残し、システムプロンプトに「支払いは自分で実行せず、必ず担当者に依頼すること」という指示を、支払いの規程と一緒に入れる",
+    "why": "指示は Claude を導くだけで、何も強制しません。お金を動かせるツールを渡したままでは、呼び出しを確実には止められません。"
+   },
+   {
+    "id": "d",
+    "text": "approve_payment は残し、PreToolUse フックで支払額を確かめ、30 万円以下は自動で許可し、それを超えるときだけ担当者の確認を求める",
+    "why": "30 万円以下の支払いを、人の承認なしにエージェントが確定できてしまいます。公式ドキュメントは、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めています。"
+   }
+  ],
+  "answer": [
+   "a"
+  ],
+  "explanation": "正解は a です。Prompting best practices は、支払いの指示ブロックは Claude を導くだけで何も強制しないとし、お金を動かせるツールの呼び出しはすべて人が承認するよう勧めています。エージェントに支払わせない構成として、人が実行する支払いの依頼をキューに積むツールだけを渡す方法も挙げています。Exam Guide は、取り消せない操作の前で実行を止めつつ、許容できるリスクの経路を滞らせない関門を問うスキルを挙げています。低リスクの請求を一括で承認できるようにすれば、確認を保ったまま件数をさばけます。\n\n見分け方: (b) は止める必要のない参照まで止めます。(c) は強制力のない指示に頼っています。(d) は少額の支払いを人の承認なしに確定させます。",
+  "refs": [
+   "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+  ],
+  "topics": [
+   "task-delegation"
+  ],
+  "skill": "hitl-checkpoints"
+ },
+ {
+  "id": "arp-gov-034",
+  "cert": "architect-pro",
+  "domain": "governance-safety-and-risk",
+  "type": "single",
+  "scenarioId": "claims",
+  "stem": "運用の分析で、不正の疑いの印の付き方に差があることが分かった。\n\n「印の割合: 日本語の書類 0.7%、外国語の書類(英語、中国語、ポルトガル語など)4.9%／調査で不正と確定した割合: 日本語 0.31%、外国語 0.33%／システムプロンプトの抜粋:『不正の兆候の例: 書類の様式が当社の標準と異なる、翻訳を経た書類、修理工場が遠方にある、…』」\n\n外国語の書類は全体の 6% で、評価セットにも同じ割合で入っている。\n\n偏りの発生源と、それに合った緩和策の組み合わせとして、最も適切なものはどれか。",
+  "choices": [
+   {
+    "id": "a",
+    "text": "データの偏り: 外国語の書類での不正の事例が少ない。外国語の書類の不正の事例を集め、few-shot の例としてプロンプトに加える",
+    "why": "評価セットには本番と同じ割合で外国語の書類が入っており、確定した不正の割合も言語でほぼ同じです。データの不足を示す証拠はありません。"
+   },
+   {
+    "id": "b",
+    "text": "評価の設計の偏り: 評価が全体の再現率しか見ていない。言語ごとの印の割合を評価の指標に足し、差の大きさを継続して監視する",
+    "why": "言語ごとの指標は差を見つけるのに役立ちますが、差を生んでいる指示は残ります。検出の仕組みであって、緩和策になっていません。"
+   },
+   {
+    "id": "c",
+    "text": "余分な印は担当者の確認で取り除けるので、外国語の書類には自動の印を付けるのをやめて、すべて担当者が最初から審査する",
+    "why": "外国語の書類の契約者だけを別の扱いにし、作業も増やします。偏りの原因の指示には触れない、行き過ぎた対処です。"
+   },
+   {
+    "id": "d",
+    "text": "プロンプトの枠組みの偏り: 兆候の例が翻訳や様式を挙げている。内容の矛盾に基づく兆候に書き直し、言語ごとの印の割合で確かめる",
+    "why": "確定した不正の割合が同じなのに印だけが 7 倍で、プロンプトが言語と結び付く特徴を兆候に挙げています。発生源に直接当たる対処です。"
+   }
+  ],
+  "answer": [
+   "d"
+  ],
+  "explanation": "正解は d です。Exam Guide は、集団の間で結果に差があるとき、その証拠を評価し、データの偏り、プロンプトの枠組みによる偏り、評価の設計による偏りを区別して、発生源に合った緩和策を選ぶスキルを挙げています。この事例では、確定した不正の割合は言語でほぼ同じなのに、印の割合だけが 7 倍で、プロンプトが翻訳や様式の違いを兆候の例に挙げています。発生源はプロンプトの枠組みです。\n\n見分け方: (a) は証拠のないデータの不足を原因にしています。(b) は差を見つける仕組みで、原因を取り除きません。(c) は指示に触れずに特定の集団を別扱いにする、行き過ぎた対処です。",
+  "refs": [
+   "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+  ],
+  "topics": [
+   "bias-source-mitigation"
+  ],
+  "skill": "bias-source"
  }
 ]

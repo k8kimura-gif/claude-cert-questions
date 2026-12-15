@@ -32,6 +32,20 @@
 | Tool Design and MCP Integration | 18% | 11 |
 | Context Management and Reliability | 15% | 9 |
 
+Architect – Professional (CCAR-P) は、2026-12-07 以降の受験向けの公式 Exam Guide(Version 1.1)に合わせている。70 問(うち 10 問は採点外で、どれかは示されない)、120 分、720 / 1000 で合格。模試は時間配分の練習を兼ねて 70 問にする。
+
+| Architect – Professional | 配点 | 模試での問題数 |
+|---|---|---|
+| Solution Design and Architecture | 18% | 13 |
+| Claude Models, Prompting, and Context Engineering | 13% | 9 |
+| Integration | 21% | 15 |
+| Evaluation, Testing, and Optimization | 17% | 12 |
+| Governance, Safety, and Risk Management | 16% | 11 |
+| Stakeholder Communication and Lifecycle Management | 7% | 5 |
+| Developer Productivity and Operational Enablement | 8% | 5 |
+
+Version 1.1 では、分野ごとの出題範囲がスキル(合計 38 個)として書かれている。改訂前に作った問題は API の仕様を問うものが多いので、スキルごとに場面の判断を問う問題があるかを分野ごとに確かめ、ないスキルに問題を足す。
+
 配点・問題数・時間は `exams/*.json` に設定値として持ち、公式ガイドが改訂されたらそこだけ直す。
 
 ## 2. 全体構成
